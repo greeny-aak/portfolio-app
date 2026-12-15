@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><title>Portfolio Lab</title><style>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
 /* ui2.css - "Pink Paper": an editorial, financial-newspaper look. Salmon paper, hairline rules instead of boxes, Georgia headlines,
    Charter figures, oxford-blue portfolio line, claret accents; dark mode is "slate" (warm off-white ink on blue-grey).
    Three pages locked to the screen. Theme: system by default; <html data-theme="dark|light"> forces one. ASCII only. */
@@ -504,6 +504,1717 @@ DARK {
 .x-pick .two { flex: 1 1 auto; overflow: hidden; }
 .x-sheet-body > * { min-width: 0; }
 .x-picks1, .x-pick { min-width: 0; max-width: 100%; }
+.x-row.trd { height: 42px; }
+.x-scrim.closing { animation: fade 0.2s ease reverse both; }
+.x-scrim.closing .x-sheet { animation: sheet-in 0.2s ease reverse both; }
+@media (max-width: 699px), (max-height: 520px) { .x-scrim.closing .x-sheet { animation: sheet-up 0.22s ease-in reverse both; } }
+
+/* ---------- looks other than Pink Paper (looks.css sets the colours): cards, system type, pill controls */
+html[data-look]:not([data-look="paper"]) body { background: var(--page-bg); }
+html[data-look]:not([data-look="paper"]) .x-page { gap: 14px; padding-top: 14px; }
+html[data-look]:not([data-look="paper"]) .x-card { background: var(--card); border: 1px solid var(--card-line); border-radius: var(--radius); box-shadow: var(--card-shadow); }
+html[data-look]:not([data-look="paper"]) .x-head { padding: 12px 14px 4px 16px; min-height: 42px; }
+html[data-look]:not([data-look="paper"]) .x-body { padding: 0 12px 10px 14px; }
+html[data-look]:not([data-look="paper"]) .x-chart { inset: 0 12px 10px 14px; }
+html[data-look]:not([data-look="paper"]) .x-sub { padding: 2px 14px 6px 16px; }
+html[data-look]:not([data-look="paper"]) .x-rows { padding: 0 8px 8px; }
+html[data-look]:not([data-look="paper"]) .x-pane { padding: 0 16px 12px; }
+html[data-look]:not([data-look="paper"]) .x-title { font: 650 15px var(--font-head); letter-spacing: -0.01em; color: var(--ink); }
+html[data-look]:not([data-look="paper"]) .x-kpis { background: var(--card); border: 1px solid var(--card-line); border-radius: var(--radius); box-shadow: var(--card-shadow); }
+html[data-look]:not([data-look="paper"]) .x-kpi { padding: 13px 16px 12px; }
+html[data-look]:not([data-look="paper"]) .x-kpi .l { font: 600 12px var(--font-ui); color: var(--ink3); }
+html[data-look]:not([data-look="paper"]) .x-kpi .v { font: 600 25px/1.15 var(--font-num); letter-spacing: -0.02em; }
+html[data-look]:not([data-look="paper"]) .x-kpi.big .v { font-size: 31px; }
+html[data-look]:not([data-look="paper"]) .x-seg { background: var(--fill); border: 0; border-radius: var(--r-sm); padding: 2px; gap: 2px; }
+html[data-look]:not([data-look="paper"]) .x-seg button { border-radius: calc(var(--r-sm) - 2px); border-left: 0; height: 26px; }
+html[data-look]:not([data-look="paper"]) .x-seg button[aria-pressed="true"] { background: var(--card-solid); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16); }
+html[data-look]:not([data-look="paper"]) .x-chip, html[data-look]:not([data-look="paper"]) .x-key, html[data-look]:not([data-look="paper"]) .x-input,
+html[data-look]:not([data-look="paper"]) .x-select, html[data-look]:not([data-look="paper"]) .x-step { border-radius: var(--r-sm); }
+html[data-look]:not([data-look="paper"]) .x-btn { border-radius: var(--r-sm); background: var(--card-solid); border-color: var(--card-line); color: var(--ink); }
+html[data-look]:not([data-look="paper"]) .x-btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+html[data-look]:not([data-look="paper"]) .x-sec { font: 650 13px var(--font-head); }
+html[data-look]:not([data-look="paper"]) .x-side { background: var(--side-bg); border-right: 1px solid var(--card-line); }
+html[data-look]:not([data-look="paper"]) .x-brand b { font: 700 20px/1 var(--font-head); letter-spacing: -0.02em; }
+html[data-look]:not([data-look="paper"]) .x-brand span, html[data-look]:not([data-look="paper"]) .x-brand em { color: var(--accent); }
+html[data-look]:not([data-look="paper"]) .x-nav .x-nav-i[aria-pressed="true"] { color: var(--accent); border-radius: var(--r-sm); }
+html[data-look]:not([data-look="paper"]) .x-nav .x-nav-i[aria-pressed="true"]::before { display: none; }
+html[data-look]:not([data-look="paper"]) .x-nav-i { border-radius: var(--r-sm); }
+html[data-look]:not([data-look="paper"]) .x-mbar { border-bottom: 1px solid var(--card-line); }
+html[data-look]:not([data-look="paper"]) .x-sheet { background: var(--card-solid); }
+html[data-look]:not([data-look="paper"]) .x-sheet .x-head { border-bottom: 1px solid var(--card-line); }
+html[data-look]:not([data-look="paper"]) .x-sheet .x-head .x-title { font: 650 20px/1.2 var(--font-head); }
+html[data-look]:not([data-look="paper"]) .x-row.is-sel { background: var(--accent-soft); border-radius: var(--r-sm); }
+html[data-look]:not([data-look="paper"]) .x-acctcol { border: 1px solid var(--card-line); border-radius: var(--radius); background: var(--card); }
+html[data-look]:not([data-look="paper"]) .x-sum div { border-radius: var(--r-sm); background: var(--fill2); border-left: 0; }
+html[data-look="mono"] .x-card, html[data-look="terminal"] .x-card, html[data-look="mono"] .x-kpis, html[data-look="terminal"] .x-kpis { border-color: var(--rule); }
+html[data-look="terminal"] .x-brand b { text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ---------- phone tab bar */
+.x-tabs { display: none; }
+@media (max-width: 699px), (max-height: 520px) {
+  .x-tabs { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--card-solid) 92%, transparent); border-top: 1px solid var(--card-line); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); }
+  .x-tabs button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: transparent; color: var(--ink3); font: 600 10.5px var(--font-ui); padding: 4px 0; border-radius: 10px; }
+  .x-tabs button svg { width: 23px; height: 23px; }
+  .x-tabs button[aria-pressed="true"] { color: var(--accent); }
+  .x-tabs button:active { background: var(--fill); }
+  .x-tabs button i { position: absolute; top: 3px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .x-page, .pg-perf, .pg-opt, .pg-hold { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .x-mbar { padding: 0 8px 0 16px; padding-top: env(safe-area-inset-top); }
+  .x-mtitle { font-size: 24px; letter-spacing: -0.02em; }
+  html[data-look]:not([data-look="paper"]) .x-mtitle { font: 750 26px var(--font-head); letter-spacing: -0.03em; }
+  html[data-look]:not([data-look="paper"]) .x-kpi.big .v { font-size: 40px; letter-spacing: -0.03em; }
+  .x-wtab th:nth-child(2), .x-wtab td:nth-child(2) { display: none; }
+}
+
+/* ---------- look picker */
+.x-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding-top: 6px; }
+.x-look { display: flex; flex-direction: column; gap: 8px; align-items: stretch; padding: 10px; border-radius: 12px; border: 2px solid transparent; text-align: left; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.x-look.on { border-color: var(--accent); }
+.x-look b { font: 600 13px var(--font-ui); }
+.x-lk-card { position: relative; display: block; height: 52px; border-radius: 8px; padding: 6px; }
+.x-lk-card svg { display: block; width: 100%; height: 100%; }
+.x-lk-card i { position: absolute; right: 8px; top: 8px; width: 14px; height: 14px; border-radius: 50%; }
+
+/* ---------- add a fund, watch list, briefing */
+.x-search { width: 100%; }
+.x-results { display: flex; flex-direction: column; min-width: 0; }
+.x-res { border-top: 1px solid var(--sep); min-height: 52px; }
+.x-res:first-child { border-top: 0; }
+.x-sheet-body .x-field .x-input.wide { flex: 1 1 auto; min-width: 0; }
+.x-list { margin: 4px 0 10px; padding-left: 18px; } .x-list li { margin: 4px 0; line-height: 1.4; }
+.x-lead { font-size: 15px; line-height: 1.5; margin: 6px 0 12px; }
+.x-cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+.x-brow { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--sep); }
+.x-brow .two { flex: 1; min-width: 0; display: flex; flex-direction: column; } .x-brow .sub { font-size: 12px; color: var(--ink3); white-space: normal; }
+.x-news { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--sep); color: var(--ink); text-decoration: none; }
+.x-news i { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: var(--ink3); }
+.x-news i.pos { background: var(--pos); } .x-news i.neg { background: var(--neg); }
+.x-news .two { display: flex; flex-direction: column; min-width: 0; } .x-news .sub { font-size: 12px; color: var(--ink3); }
+.x-bar { display: grid; grid-template-columns: 130px minmax(0, 1fr) 44px; align-items: center; gap: 8px; height: 24px; font-size: 12.5px; }
+.x-bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink2); }
+.x-bar i { display: block; height: 8px; border-radius: 4px; background: var(--c-port); min-width: 2px; }
+.x-bar b { text-align: right; font-weight: 600; font-family: var(--font-num); }
+.x-stress { margin-bottom: 10px; }
+@media (max-width: 699px) { .x-cols2 { grid-template-columns: minmax(0, 1fr); } .x-stress th:nth-child(2), .x-stress td:nth-child(2) { display: none; } }
+.pg-hold .right.one { grid-template-rows: minmax(0, 1fr); }
+.x-res .two { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.x-res .two > span:first-child { font-size: 14px; font-weight: 600; }
+.x-res .sub { font-size: 12px; color: var(--ink3); }
+.x-sum.x-sum6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 760px) { .x-sum.x-sum6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* looks.css - written by portfolio_lab/tools/make_looks.py from its LOOKS table; do not edit by hand. */
+
+html[data-look="cobalt"] {
+  color-scheme: light;
+  --page-bg: #F3F4F7;
+  --bg: #F3F4F7;
+  --surface: #FFFFFF;
+  --card-solid: #FFFFFF;
+  --raise: #FFFFFF;
+  --card: #FFFFFF;
+  --card-line: rgba(15, 20, 25, 0.09);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
+  --card-top: transparent;
+  --fill: rgba(15, 20, 25, 0.07);
+  --fill2: rgba(15, 20, 25, 0.04);
+  --sep: rgba(15, 20, 25, 0.11);
+  --rule: rgba(15, 20, 25, 0.12);
+  --ink: #0F1419;
+  --ink2: #4A5462;
+  --ink3: #7D8794;
+  --accent: #2F5BEA;
+  --accent-ink: #2F5BEA;
+  --accent-soft: rgba(47, 91, 234, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #0E9F6E;
+  --neg: #E5484D;
+  --pos-fill: rgba(14, 159, 110, 0.12);
+  --neg-fill: rgba(229, 72, 77, 0.12);
+  --c-port: #2F5BEA;
+  --c-sp500: #F59E0B;
+  --c-ftse100: #B4235A;
+  --c-global: #16A34A;
+  --c-6040: #8B5CF6;
+  --c-fund: rgba(15, 20, 25, 0.24);
+  --c-hl: #0F1419;
+  --c-cur: #7D8794;
+  --c-pos: #0E9F6E;
+  --c-neg: #E5484D;
+  --grid: rgba(15, 20, 25, 0.08);
+  --zero: rgba(15, 20, 25, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FFFFFF;
+  --sheet: #FFFFFF;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 16px;
+  --r-sm: 10px;
+  --side-bg: #FFFFFF;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+html[data-look="cobalt"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #0B0E13;
+  --bg: #0B0E13;
+  --surface: #151A22;
+  --card-solid: #151A22;
+  --raise: #151A22;
+  --card: #151A22;
+  --card-line: rgba(232, 236, 242, 0.09);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --card-top: transparent;
+  --fill: rgba(232, 236, 242, 0.07);
+  --fill2: rgba(232, 236, 242, 0.04);
+  --sep: rgba(232, 236, 242, 0.11);
+  --rule: rgba(232, 236, 242, 0.12);
+  --ink: #E8ECF2;
+  --ink2: #A9B2BF;
+  --ink3: #6E7887;
+  --accent: #6E8BFF;
+  --accent-ink: #6E8BFF;
+  --accent-soft: rgba(110, 139, 255, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #3DD68C;
+  --neg: #FF6B6B;
+  --pos-fill: rgba(61, 214, 140, 0.12);
+  --neg-fill: rgba(255, 107, 107, 0.12);
+  --c-port: #7C96FF;
+  --c-sp500: #FBBF24;
+  --c-ftse100: #F472B6;
+  --c-global: #4ADE80;
+  --c-6040: #A78BFA;
+  --c-fund: rgba(232, 236, 242, 0.24);
+  --c-hl: #E8ECF2;
+  --c-cur: #6E7887;
+  --c-pos: #3DD68C;
+  --c-neg: #FF6B6B;
+  --grid: rgba(232, 236, 242, 0.08);
+  --zero: rgba(232, 236, 242, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #151A22;
+  --sheet: #151A22;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 16px;
+  --r-sm: 10px;
+  --side-bg: #151A22;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="cobalt"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #0B0E13;
+    --bg: #0B0E13;
+    --surface: #151A22;
+    --card-solid: #151A22;
+    --raise: #151A22;
+    --card: #151A22;
+    --card-line: rgba(232, 236, 242, 0.09);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --card-top: transparent;
+    --fill: rgba(232, 236, 242, 0.07);
+    --fill2: rgba(232, 236, 242, 0.04);
+    --sep: rgba(232, 236, 242, 0.11);
+    --rule: rgba(232, 236, 242, 0.12);
+    --ink: #E8ECF2;
+    --ink2: #A9B2BF;
+    --ink3: #6E7887;
+    --accent: #6E8BFF;
+    --accent-ink: #6E8BFF;
+    --accent-soft: rgba(110, 139, 255, 0.12);
+    --on-accent: #FFFFFF;
+    --pos: #3DD68C;
+    --neg: #FF6B6B;
+    --pos-fill: rgba(61, 214, 140, 0.12);
+    --neg-fill: rgba(255, 107, 107, 0.12);
+    --c-port: #7C96FF;
+    --c-sp500: #FBBF24;
+    --c-ftse100: #F472B6;
+    --c-global: #4ADE80;
+    --c-6040: #A78BFA;
+    --c-fund: rgba(232, 236, 242, 0.24);
+    --c-hl: #E8ECF2;
+    --c-cur: #6E7887;
+    --c-pos: #3DD68C;
+    --c-neg: #FF6B6B;
+    --grid: rgba(232, 236, 242, 0.08);
+    --zero: rgba(232, 236, 242, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #151A22;
+    --sheet: #151A22;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 16px;
+    --r-sm: 10px;
+    --side-bg: #151A22;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+}
+
+html[data-look="paper"] {
+  color-scheme: light;
+  --page-bg: #FFF1E5;
+  --bg: #FFF1E5;
+  --surface: #FFF9F3;
+  --card-solid: #FFF9F3;
+  --raise: #FFF9F3;
+  --card: transparent;
+  --card-line: rgba(26, 24, 23, 0.16);
+  --card-shadow: none;
+  --card-top: transparent;
+  --fill: rgba(26, 24, 23, 0.07);
+  --fill2: rgba(26, 24, 23, 0.04);
+  --sep: rgba(26, 24, 23, 0.11);
+  --rule: #1A1817;
+  --ink: #1A1817;
+  --ink2: #4D4845;
+  --ink3: #7A716B;
+  --accent: #990F3D;
+  --accent-ink: #990F3D;
+  --accent-soft: rgba(153, 15, 61, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #0A7A43;
+  --neg: #C0262D;
+  --pos-fill: rgba(10, 122, 67, 0.12);
+  --neg-fill: rgba(192, 38, 45, 0.12);
+  --c-port: #0F5499;
+  --c-sp500: #D9651A;
+  --c-ftse100: #8F1D52;
+  --c-global: #3C8C2E;
+  --c-6040: #7656A8;
+  --c-fund: rgba(26, 24, 23, 0.24);
+  --c-hl: #1A1817;
+  --c-cur: #7A716B;
+  --c-pos: #0A7A43;
+  --c-neg: #C0262D;
+  --grid: rgba(26, 24, 23, 0.08);
+  --zero: rgba(26, 24, 23, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FFF9F3;
+  --sheet: #FFF9F3;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 3px;
+  --r-sm: 3px;
+  --side-bg: #FFF1E5;
+  --font-ui: "Avenir Next", "Helvetica Neue", sans-serif;
+  --font-num: Charter, "Iowan Old Style", Georgia, serif;
+  --font-head: Georgia, "Times New Roman", serif;
+}
+
+html[data-look="paper"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #1E2128;
+  --bg: #1E2128;
+  --surface: #262A33;
+  --card-solid: #262A33;
+  --raise: #262A33;
+  --card: transparent;
+  --card-line: rgba(242, 230, 218, 0.16);
+  --card-shadow: none;
+  --card-top: transparent;
+  --fill: rgba(242, 230, 218, 0.07);
+  --fill2: rgba(242, 230, 218, 0.04);
+  --sep: rgba(242, 230, 218, 0.11);
+  --rule: #F2E6DA;
+  --ink: #F2E6DA;
+  --ink2: #C4B8AC;
+  --ink3: #948A80;
+  --accent: #E86A93;
+  --accent-ink: #E86A93;
+  --accent-soft: rgba(232, 106, 147, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #5BD08A;
+  --neg: #FF7B73;
+  --pos-fill: rgba(91, 208, 138, 0.12);
+  --neg-fill: rgba(255, 123, 115, 0.12);
+  --c-port: #3F8EDB;
+  --c-sp500: #BD8019;
+  --c-ftse100: #D2508C;
+  --c-global: #4FA13E;
+  --c-6040: #9677CC;
+  --c-fund: rgba(242, 230, 218, 0.24);
+  --c-hl: #F2E6DA;
+  --c-cur: #948A80;
+  --c-pos: #5BD08A;
+  --c-neg: #FF7B73;
+  --grid: rgba(242, 230, 218, 0.08);
+  --zero: rgba(242, 230, 218, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #262A33;
+  --sheet: #262A33;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 3px;
+  --r-sm: 3px;
+  --side-bg: #1E2128;
+  --font-ui: "Avenir Next", "Helvetica Neue", sans-serif;
+  --font-num: Charter, "Iowan Old Style", Georgia, serif;
+  --font-head: Georgia, "Times New Roman", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="paper"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #1E2128;
+    --bg: #1E2128;
+    --surface: #262A33;
+    --card-solid: #262A33;
+    --raise: #262A33;
+    --card: transparent;
+    --card-line: rgba(242, 230, 218, 0.16);
+    --card-shadow: none;
+    --card-top: transparent;
+    --fill: rgba(242, 230, 218, 0.07);
+    --fill2: rgba(242, 230, 218, 0.04);
+    --sep: rgba(242, 230, 218, 0.11);
+    --rule: #F2E6DA;
+    --ink: #F2E6DA;
+    --ink2: #C4B8AC;
+    --ink3: #948A80;
+    --accent: #E86A93;
+    --accent-ink: #E86A93;
+    --accent-soft: rgba(232, 106, 147, 0.12);
+    --on-accent: #FFFFFF;
+    --pos: #5BD08A;
+    --neg: #FF7B73;
+    --pos-fill: rgba(91, 208, 138, 0.12);
+    --neg-fill: rgba(255, 123, 115, 0.12);
+    --c-port: #3F8EDB;
+    --c-sp500: #BD8019;
+    --c-ftse100: #D2508C;
+    --c-global: #4FA13E;
+    --c-6040: #9677CC;
+    --c-fund: rgba(242, 230, 218, 0.24);
+    --c-hl: #F2E6DA;
+    --c-cur: #948A80;
+    --c-pos: #5BD08A;
+    --c-neg: #FF7B73;
+    --grid: rgba(242, 230, 218, 0.08);
+    --zero: rgba(242, 230, 218, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #262A33;
+    --sheet: #262A33;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 3px;
+    --r-sm: 3px;
+    --side-bg: #1E2128;
+    --font-ui: "Avenir Next", "Helvetica Neue", sans-serif;
+    --font-num: Charter, "Iowan Old Style", Georgia, serif;
+    --font-head: Georgia, "Times New Roman", serif;
+  }
+}
+
+html[data-look="mint"] {
+  color-scheme: light;
+  --page-bg: #EEF4F3;
+  --bg: #EEF4F3;
+  --surface: #FFFFFF;
+  --card-solid: #FFFFFF;
+  --raise: #FFFFFF;
+  --card: #FFFFFF;
+  --card-line: rgba(10, 26, 31, 0.09);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
+  --card-top: transparent;
+  --fill: rgba(10, 26, 31, 0.07);
+  --fill2: rgba(10, 26, 31, 0.04);
+  --sep: rgba(10, 26, 31, 0.11);
+  --rule: rgba(10, 26, 31, 0.12);
+  --ink: #0A1A1F;
+  --ink2: #43575C;
+  --ink3: #76898D;
+  --accent: #0E9F7E;
+  --accent-ink: #0E9F7E;
+  --accent-soft: rgba(14, 159, 126, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #0E9F7E;
+  --neg: #E5484D;
+  --pos-fill: rgba(14, 159, 126, 0.12);
+  --neg-fill: rgba(229, 72, 77, 0.12);
+  --c-port: #0E9F7E;
+  --c-sp500: #3B82F6;
+  --c-ftse100: #F59E0B;
+  --c-global: #8B5CF6;
+  --c-6040: #EC4899;
+  --c-fund: rgba(10, 26, 31, 0.24);
+  --c-hl: #0A1A1F;
+  --c-cur: #76898D;
+  --c-pos: #0E9F7E;
+  --c-neg: #E5484D;
+  --grid: rgba(10, 26, 31, 0.08);
+  --zero: rgba(10, 26, 31, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FFFFFF;
+  --sheet: #FFFFFF;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 18px;
+  --r-sm: 10px;
+  --side-bg: #FFFFFF;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+html[data-look="mint"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #07131A;
+  --bg: #07131A;
+  --surface: #0F1F27;
+  --card-solid: #0F1F27;
+  --raise: #0F1F27;
+  --card: #0F1F27;
+  --card-line: rgba(230, 242, 239, 0.09);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --card-top: transparent;
+  --fill: rgba(230, 242, 239, 0.07);
+  --fill2: rgba(230, 242, 239, 0.04);
+  --sep: rgba(230, 242, 239, 0.11);
+  --rule: rgba(230, 242, 239, 0.12);
+  --ink: #E6F2EF;
+  --ink2: #9DB5B1;
+  --ink3: #5F7A78;
+  --accent: #2DD4A8;
+  --accent-ink: #2DD4A8;
+  --accent-soft: rgba(45, 212, 168, 0.12);
+  --on-accent: #000000;
+  --pos: #2DD4A8;
+  --neg: #FF6B6B;
+  --pos-fill: rgba(45, 212, 168, 0.12);
+  --neg-fill: rgba(255, 107, 107, 0.12);
+  --c-port: #2DD4A8;
+  --c-sp500: #60A5FA;
+  --c-ftse100: #FBBF24;
+  --c-global: #A78BFA;
+  --c-6040: #F472B6;
+  --c-fund: rgba(230, 242, 239, 0.24);
+  --c-hl: #E6F2EF;
+  --c-cur: #5F7A78;
+  --c-pos: #2DD4A8;
+  --c-neg: #FF6B6B;
+  --grid: rgba(230, 242, 239, 0.08);
+  --zero: rgba(230, 242, 239, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #0F1F27;
+  --sheet: #0F1F27;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 18px;
+  --r-sm: 10px;
+  --side-bg: #0F1F27;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="mint"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #07131A;
+    --bg: #07131A;
+    --surface: #0F1F27;
+    --card-solid: #0F1F27;
+    --raise: #0F1F27;
+    --card: #0F1F27;
+    --card-line: rgba(230, 242, 239, 0.09);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --card-top: transparent;
+    --fill: rgba(230, 242, 239, 0.07);
+    --fill2: rgba(230, 242, 239, 0.04);
+    --sep: rgba(230, 242, 239, 0.11);
+    --rule: rgba(230, 242, 239, 0.12);
+    --ink: #E6F2EF;
+    --ink2: #9DB5B1;
+    --ink3: #5F7A78;
+    --accent: #2DD4A8;
+    --accent-ink: #2DD4A8;
+    --accent-soft: rgba(45, 212, 168, 0.12);
+    --on-accent: #000000;
+    --pos: #2DD4A8;
+    --neg: #FF6B6B;
+    --pos-fill: rgba(45, 212, 168, 0.12);
+    --neg-fill: rgba(255, 107, 107, 0.12);
+    --c-port: #2DD4A8;
+    --c-sp500: #60A5FA;
+    --c-ftse100: #FBBF24;
+    --c-global: #A78BFA;
+    --c-6040: #F472B6;
+    --c-fund: rgba(230, 242, 239, 0.24);
+    --c-hl: #E6F2EF;
+    --c-cur: #5F7A78;
+    --c-pos: #2DD4A8;
+    --c-neg: #FF6B6B;
+    --grid: rgba(230, 242, 239, 0.08);
+    --zero: rgba(230, 242, 239, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #0F1F27;
+    --sheet: #0F1F27;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 18px;
+    --r-sm: 10px;
+    --side-bg: #0F1F27;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+}
+
+html[data-look="ivory"] {
+  color-scheme: light;
+  --page-bg: #F6F2E9;
+  --bg: #F6F2E9;
+  --surface: #FFFDF8;
+  --card-solid: #FFFDF8;
+  --raise: #FFFDF8;
+  --card: #FFFDF8;
+  --card-line: rgba(27, 26, 23, 0.09);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
+  --card-top: transparent;
+  --fill: rgba(27, 26, 23, 0.07);
+  --fill2: rgba(27, 26, 23, 0.04);
+  --sep: rgba(27, 26, 23, 0.11);
+  --rule: rgba(27, 26, 23, 0.12);
+  --ink: #1B1A17;
+  --ink2: #55524A;
+  --ink3: #87827A;
+  --accent: #0F5C45;
+  --accent-ink: #0F5C45;
+  --accent-soft: rgba(15, 92, 69, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #1E7B4F;
+  --neg: #B4372E;
+  --pos-fill: rgba(30, 123, 79, 0.12);
+  --neg-fill: rgba(180, 55, 46, 0.12);
+  --c-port: #0F5C45;
+  --c-sp500: #B7791F;
+  --c-ftse100: #7C2D52;
+  --c-global: #2B6CB0;
+  --c-6040: #6B46C1;
+  --c-fund: rgba(27, 26, 23, 0.24);
+  --c-hl: #1B1A17;
+  --c-cur: #87827A;
+  --c-pos: #1E7B4F;
+  --c-neg: #B4372E;
+  --grid: rgba(27, 26, 23, 0.08);
+  --zero: rgba(27, 26, 23, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FFFDF8;
+  --sheet: #FFFDF8;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 12px;
+  --r-sm: 10px;
+  --side-bg: #FFFDF8;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: Charter, "Iowan Old Style", Georgia, serif;
+  --font-head: Georgia, "Times New Roman", serif;
+}
+
+html[data-look="ivory"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #11130F;
+  --bg: #11130F;
+  --surface: #1A1D17;
+  --card-solid: #1A1D17;
+  --raise: #1A1D17;
+  --card: #1A1D17;
+  --card-line: rgba(239, 235, 224, 0.09);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --card-top: transparent;
+  --fill: rgba(239, 235, 224, 0.07);
+  --fill2: rgba(239, 235, 224, 0.04);
+  --sep: rgba(239, 235, 224, 0.11);
+  --rule: rgba(239, 235, 224, 0.12);
+  --ink: #EFEBE0;
+  --ink2: #BDB8AA;
+  --ink3: #858072;
+  --accent: #4FBF8F;
+  --accent-ink: #4FBF8F;
+  --accent-soft: rgba(79, 191, 143, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #5CCB8F;
+  --neg: #F07A6E;
+  --pos-fill: rgba(92, 203, 143, 0.12);
+  --neg-fill: rgba(240, 122, 110, 0.12);
+  --c-port: #4FBF8F;
+  --c-sp500: #E0A645;
+  --c-ftse100: #D36A9A;
+  --c-global: #6AA7E8;
+  --c-6040: #A28BE0;
+  --c-fund: rgba(239, 235, 224, 0.24);
+  --c-hl: #EFEBE0;
+  --c-cur: #858072;
+  --c-pos: #5CCB8F;
+  --c-neg: #F07A6E;
+  --grid: rgba(239, 235, 224, 0.08);
+  --zero: rgba(239, 235, 224, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #1A1D17;
+  --sheet: #1A1D17;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 12px;
+  --r-sm: 10px;
+  --side-bg: #1A1D17;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: Charter, "Iowan Old Style", Georgia, serif;
+  --font-head: Georgia, "Times New Roman", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="ivory"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #11130F;
+    --bg: #11130F;
+    --surface: #1A1D17;
+    --card-solid: #1A1D17;
+    --raise: #1A1D17;
+    --card: #1A1D17;
+    --card-line: rgba(239, 235, 224, 0.09);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --card-top: transparent;
+    --fill: rgba(239, 235, 224, 0.07);
+    --fill2: rgba(239, 235, 224, 0.04);
+    --sep: rgba(239, 235, 224, 0.11);
+    --rule: rgba(239, 235, 224, 0.12);
+    --ink: #EFEBE0;
+    --ink2: #BDB8AA;
+    --ink3: #858072;
+    --accent: #4FBF8F;
+    --accent-ink: #4FBF8F;
+    --accent-soft: rgba(79, 191, 143, 0.12);
+    --on-accent: #FFFFFF;
+    --pos: #5CCB8F;
+    --neg: #F07A6E;
+    --pos-fill: rgba(92, 203, 143, 0.12);
+    --neg-fill: rgba(240, 122, 110, 0.12);
+    --c-port: #4FBF8F;
+    --c-sp500: #E0A645;
+    --c-ftse100: #D36A9A;
+    --c-global: #6AA7E8;
+    --c-6040: #A28BE0;
+    --c-fund: rgba(239, 235, 224, 0.24);
+    --c-hl: #EFEBE0;
+    --c-cur: #858072;
+    --c-pos: #5CCB8F;
+    --c-neg: #F07A6E;
+    --grid: rgba(239, 235, 224, 0.08);
+    --zero: rgba(239, 235, 224, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #1A1D17;
+    --sheet: #1A1D17;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 12px;
+    --r-sm: 10px;
+    --side-bg: #1A1D17;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-num: Charter, "Iowan Old Style", Georgia, serif;
+    --font-head: Georgia, "Times New Roman", serif;
+  }
+}
+
+html[data-look="mono"] {
+  color-scheme: light;
+  --page-bg: #FFFFFF;
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --card-solid: #FFFFFF;
+  --raise: #FFFFFF;
+  --card: #FFFFFF;
+  --card-line: rgba(0, 0, 0, 0.14);
+  --card-shadow: none;
+  --card-top: transparent;
+  --fill: rgba(0, 0, 0, 0.07);
+  --fill2: rgba(0, 0, 0, 0.04);
+  --sep: rgba(0, 0, 0, 0.11);
+  --rule: #000000;
+  --ink: #000000;
+  --ink2: #3D3D3D;
+  --ink3: #7A7A7A;
+  --accent: #000000;
+  --accent-ink: #000000;
+  --accent-soft: rgba(0, 0, 0, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #0B8A4A;
+  --neg: #D1242F;
+  --pos-fill: rgba(11, 138, 74, 0.12);
+  --neg-fill: rgba(209, 36, 47, 0.12);
+  --c-port: #000000;
+  --c-sp500: #8C8C8C;
+  --c-ftse100: #B3B3B3;
+  --c-global: #5C5C5C;
+  --c-6040: #CFCFCF;
+  --c-fund: rgba(0, 0, 0, 0.24);
+  --c-hl: #000000;
+  --c-cur: #7A7A7A;
+  --c-pos: #0B8A4A;
+  --c-neg: #D1242F;
+  --grid: rgba(0, 0, 0, 0.08);
+  --zero: rgba(0, 0, 0, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FFFFFF;
+  --sheet: #FFFFFF;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 0px;
+  --r-sm: 0px;
+  --side-bg: #FFFFFF;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+html[data-look="mono"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #000000;
+  --bg: #000000;
+  --surface: #0C0C0C;
+  --card-solid: #0C0C0C;
+  --raise: #0C0C0C;
+  --card: #0C0C0C;
+  --card-line: rgba(255, 255, 255, 0.14);
+  --card-shadow: none;
+  --card-top: transparent;
+  --fill: rgba(255, 255, 255, 0.07);
+  --fill2: rgba(255, 255, 255, 0.04);
+  --sep: rgba(255, 255, 255, 0.11);
+  --rule: #FFFFFF;
+  --ink: #FFFFFF;
+  --ink2: #C2C2C2;
+  --ink3: #8A8A8A;
+  --accent: #FFFFFF;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(255, 255, 255, 0.12);
+  --on-accent: #000000;
+  --pos: #30D158;
+  --neg: #FF453A;
+  --pos-fill: rgba(48, 209, 88, 0.12);
+  --neg-fill: rgba(255, 69, 58, 0.12);
+  --c-port: #FFFFFF;
+  --c-sp500: #8C8C8C;
+  --c-ftse100: #5E5E5E;
+  --c-global: #B5B5B5;
+  --c-6040: #3F3F3F;
+  --c-fund: rgba(255, 255, 255, 0.24);
+  --c-hl: #FFFFFF;
+  --c-cur: #8A8A8A;
+  --c-pos: #30D158;
+  --c-neg: #FF453A;
+  --grid: rgba(255, 255, 255, 0.08);
+  --zero: rgba(255, 255, 255, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #0C0C0C;
+  --sheet: #0C0C0C;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 0px;
+  --r-sm: 0px;
+  --side-bg: #000000;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="mono"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #000000;
+    --bg: #000000;
+    --surface: #0C0C0C;
+    --card-solid: #0C0C0C;
+    --raise: #0C0C0C;
+    --card: #0C0C0C;
+    --card-line: rgba(255, 255, 255, 0.14);
+    --card-shadow: none;
+    --card-top: transparent;
+    --fill: rgba(255, 255, 255, 0.07);
+    --fill2: rgba(255, 255, 255, 0.04);
+    --sep: rgba(255, 255, 255, 0.11);
+    --rule: #FFFFFF;
+    --ink: #FFFFFF;
+    --ink2: #C2C2C2;
+    --ink3: #8A8A8A;
+    --accent: #FFFFFF;
+    --accent-ink: #FFFFFF;
+    --accent-soft: rgba(255, 255, 255, 0.12);
+    --on-accent: #000000;
+    --pos: #30D158;
+    --neg: #FF453A;
+    --pos-fill: rgba(48, 209, 88, 0.12);
+    --neg-fill: rgba(255, 69, 58, 0.12);
+    --c-port: #FFFFFF;
+    --c-sp500: #8C8C8C;
+    --c-ftse100: #5E5E5E;
+    --c-global: #B5B5B5;
+    --c-6040: #3F3F3F;
+    --c-fund: rgba(255, 255, 255, 0.24);
+    --c-hl: #FFFFFF;
+    --c-cur: #8A8A8A;
+    --c-pos: #30D158;
+    --c-neg: #FF453A;
+    --grid: rgba(255, 255, 255, 0.08);
+    --zero: rgba(255, 255, 255, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #0C0C0C;
+    --sheet: #0C0C0C;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 0px;
+    --r-sm: 0px;
+    --side-bg: #000000;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+}
+
+html[data-look="frost"] {
+  color-scheme: light;
+  --page-bg: #EDF1F5;
+  --bg: #EDF1F5;
+  --surface: #FFFFFF;
+  --card-solid: #FFFFFF;
+  --raise: #FFFFFF;
+  --card: #FFFFFF;
+  --card-line: rgba(16, 32, 48, 0.09);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
+  --card-top: transparent;
+  --fill: rgba(16, 32, 48, 0.07);
+  --fill2: rgba(16, 32, 48, 0.04);
+  --sep: rgba(16, 32, 48, 0.11);
+  --rule: rgba(16, 32, 48, 0.12);
+  --ink: #102030;
+  --ink2: #4A5B6B;
+  --ink3: #7D8C9A;
+  --accent: #0F7C90;
+  --accent-ink: #0F7C90;
+  --accent-soft: rgba(15, 124, 144, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #15905F;
+  --neg: #D9465B;
+  --pos-fill: rgba(21, 144, 95, 0.12);
+  --neg-fill: rgba(217, 70, 91, 0.12);
+  --c-port: #0F7C90;
+  --c-sp500: #E39B30;
+  --c-ftse100: #9C4F96;
+  --c-global: #4F7FD8;
+  --c-6040: #7AA05A;
+  --c-fund: rgba(16, 32, 48, 0.24);
+  --c-hl: #102030;
+  --c-cur: #7D8C9A;
+  --c-pos: #15905F;
+  --c-neg: #D9465B;
+  --grid: rgba(16, 32, 48, 0.08);
+  --zero: rgba(16, 32, 48, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FFFFFF;
+  --sheet: #FFFFFF;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 14px;
+  --r-sm: 10px;
+  --side-bg: #FFFFFF;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+html[data-look="frost"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #0D1620;
+  --bg: #0D1620;
+  --surface: #16212E;
+  --card-solid: #16212E;
+  --raise: #16212E;
+  --card: #16212E;
+  --card-line: rgba(228, 236, 244, 0.09);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --card-top: transparent;
+  --fill: rgba(228, 236, 244, 0.07);
+  --fill2: rgba(228, 236, 244, 0.04);
+  --sep: rgba(228, 236, 244, 0.11);
+  --rule: rgba(228, 236, 244, 0.12);
+  --ink: #E4ECF4;
+  --ink2: #A3B3C2;
+  --ink3: #6B7D8E;
+  --accent: #4CC3D9;
+  --accent-ink: #4CC3D9;
+  --accent-soft: rgba(76, 195, 217, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #4ED39A;
+  --neg: #FF7A8A;
+  --pos-fill: rgba(78, 211, 154, 0.12);
+  --neg-fill: rgba(255, 122, 138, 0.12);
+  --c-port: #4CC3D9;
+  --c-sp500: #F2B35A;
+  --c-ftse100: #D08AC9;
+  --c-global: #86A8F0;
+  --c-6040: #A6C77F;
+  --c-fund: rgba(228, 236, 244, 0.24);
+  --c-hl: #E4ECF4;
+  --c-cur: #6B7D8E;
+  --c-pos: #4ED39A;
+  --c-neg: #FF7A8A;
+  --grid: rgba(228, 236, 244, 0.08);
+  --zero: rgba(228, 236, 244, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #16212E;
+  --sheet: #16212E;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 14px;
+  --r-sm: 10px;
+  --side-bg: #16212E;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="frost"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #0D1620;
+    --bg: #0D1620;
+    --surface: #16212E;
+    --card-solid: #16212E;
+    --raise: #16212E;
+    --card: #16212E;
+    --card-line: rgba(228, 236, 244, 0.09);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --card-top: transparent;
+    --fill: rgba(228, 236, 244, 0.07);
+    --fill2: rgba(228, 236, 244, 0.04);
+    --sep: rgba(228, 236, 244, 0.11);
+    --rule: rgba(228, 236, 244, 0.12);
+    --ink: #E4ECF4;
+    --ink2: #A3B3C2;
+    --ink3: #6B7D8E;
+    --accent: #4CC3D9;
+    --accent-ink: #4CC3D9;
+    --accent-soft: rgba(76, 195, 217, 0.12);
+    --on-accent: #FFFFFF;
+    --pos: #4ED39A;
+    --neg: #FF7A8A;
+    --pos-fill: rgba(78, 211, 154, 0.12);
+    --neg-fill: rgba(255, 122, 138, 0.12);
+    --c-port: #4CC3D9;
+    --c-sp500: #F2B35A;
+    --c-ftse100: #D08AC9;
+    --c-global: #86A8F0;
+    --c-6040: #A6C77F;
+    --c-fund: rgba(228, 236, 244, 0.24);
+    --c-hl: #E4ECF4;
+    --c-cur: #6B7D8E;
+    --c-pos: #4ED39A;
+    --c-neg: #FF7A8A;
+    --grid: rgba(228, 236, 244, 0.08);
+    --zero: rgba(228, 236, 244, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #16212E;
+    --sheet: #16212E;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 14px;
+    --r-sm: 10px;
+    --side-bg: #16212E;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+}
+
+html[data-look="coral"] {
+  color-scheme: light;
+  --page-bg: #FBF6F2;
+  --bg: #FBF6F2;
+  --surface: #FFFFFF;
+  --card-solid: #FFFFFF;
+  --raise: #FFFFFF;
+  --card: #FFFFFF;
+  --card-line: rgba(29, 20, 16, 0.09);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
+  --card-top: transparent;
+  --fill: rgba(29, 20, 16, 0.07);
+  --fill2: rgba(29, 20, 16, 0.04);
+  --sep: rgba(29, 20, 16, 0.11);
+  --rule: rgba(29, 20, 16, 0.12);
+  --ink: #1D1410;
+  --ink2: #5B4A42;
+  --ink3: #8F7D74;
+  --accent: #E4572E;
+  --accent-ink: #E4572E;
+  --accent-soft: rgba(228, 87, 46, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #12A06B;
+  --neg: #E4572E;
+  --pos-fill: rgba(18, 160, 107, 0.12);
+  --neg-fill: rgba(228, 87, 46, 0.12);
+  --c-port: #1F3A93;
+  --c-sp500: #E4572E;
+  --c-ftse100: #F2A541;
+  --c-global: #2A9D8F;
+  --c-6040: #8E6C8A;
+  --c-fund: rgba(29, 20, 16, 0.24);
+  --c-hl: #1D1410;
+  --c-cur: #8F7D74;
+  --c-pos: #12A06B;
+  --c-neg: #E4572E;
+  --grid: rgba(29, 20, 16, 0.08);
+  --zero: rgba(29, 20, 16, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FFFFFF;
+  --sheet: #FFFFFF;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 20px;
+  --r-sm: 10px;
+  --side-bg: #FFFFFF;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+html[data-look="coral"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #16100E;
+  --bg: #16100E;
+  --surface: #221917;
+  --card-solid: #221917;
+  --raise: #221917;
+  --card: #221917;
+  --card-line: rgba(247, 236, 230, 0.09);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --card-top: transparent;
+  --fill: rgba(247, 236, 230, 0.07);
+  --fill2: rgba(247, 236, 230, 0.04);
+  --sep: rgba(247, 236, 230, 0.11);
+  --rule: rgba(247, 236, 230, 0.12);
+  --ink: #F7ECE6;
+  --ink2: #C9B6AC;
+  --ink3: #917D73;
+  --accent: #FF7A59;
+  --accent-ink: #FF7A59;
+  --accent-soft: rgba(255, 122, 89, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #3DD68C;
+  --neg: #FF7A59;
+  --pos-fill: rgba(61, 214, 140, 0.12);
+  --neg-fill: rgba(255, 122, 89, 0.12);
+  --c-port: #8FA8FF;
+  --c-sp500: #FF7A59;
+  --c-ftse100: #F6BD60;
+  --c-global: #4FD1C5;
+  --c-6040: #C39BD3;
+  --c-fund: rgba(247, 236, 230, 0.24);
+  --c-hl: #F7ECE6;
+  --c-cur: #917D73;
+  --c-pos: #3DD68C;
+  --c-neg: #FF7A59;
+  --grid: rgba(247, 236, 230, 0.08);
+  --zero: rgba(247, 236, 230, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #221917;
+  --sheet: #221917;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 20px;
+  --r-sm: 10px;
+  --side-bg: #221917;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="coral"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #16100E;
+    --bg: #16100E;
+    --surface: #221917;
+    --card-solid: #221917;
+    --raise: #221917;
+    --card: #221917;
+    --card-line: rgba(247, 236, 230, 0.09);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --card-top: transparent;
+    --fill: rgba(247, 236, 230, 0.07);
+    --fill2: rgba(247, 236, 230, 0.04);
+    --sep: rgba(247, 236, 230, 0.11);
+    --rule: rgba(247, 236, 230, 0.12);
+    --ink: #F7ECE6;
+    --ink2: #C9B6AC;
+    --ink3: #917D73;
+    --accent: #FF7A59;
+    --accent-ink: #FF7A59;
+    --accent-soft: rgba(255, 122, 89, 0.12);
+    --on-accent: #FFFFFF;
+    --pos: #3DD68C;
+    --neg: #FF7A59;
+    --pos-fill: rgba(61, 214, 140, 0.12);
+    --neg-fill: rgba(255, 122, 89, 0.12);
+    --c-port: #8FA8FF;
+    --c-sp500: #FF7A59;
+    --c-ftse100: #F6BD60;
+    --c-global: #4FD1C5;
+    --c-6040: #C39BD3;
+    --c-fund: rgba(247, 236, 230, 0.24);
+    --c-hl: #F7ECE6;
+    --c-cur: #917D73;
+    --c-pos: #3DD68C;
+    --c-neg: #FF7A59;
+    --grid: rgba(247, 236, 230, 0.08);
+    --zero: rgba(247, 236, 230, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #221917;
+    --sheet: #221917;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 20px;
+    --r-sm: 10px;
+    --side-bg: #221917;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+}
+
+html[data-look="violet"] {
+  color-scheme: light;
+  --page-bg: #F5F4FA;
+  --bg: #F5F4FA;
+  --surface: #FFFFFF;
+  --card-solid: #FFFFFF;
+  --raise: #FFFFFF;
+  --card: #FFFFFF;
+  --card-line: rgba(22, 19, 43, 0.09);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
+  --card-top: transparent;
+  --fill: rgba(22, 19, 43, 0.07);
+  --fill2: rgba(22, 19, 43, 0.04);
+  --sep: rgba(22, 19, 43, 0.11);
+  --rule: rgba(22, 19, 43, 0.12);
+  --ink: #16132B;
+  --ink2: #4E4A66;
+  --ink3: #827E98;
+  --accent: #5B3FD9;
+  --accent-ink: #5B3FD9;
+  --accent-soft: rgba(91, 63, 217, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #119D6C;
+  --neg: #E0435A;
+  --pos-fill: rgba(17, 157, 108, 0.12);
+  --neg-fill: rgba(224, 67, 90, 0.12);
+  --c-port: #5B3FD9;
+  --c-sp500: #F08C2E;
+  --c-ftse100: #D6407A;
+  --c-global: #1F9BCF;
+  --c-6040: #7A8B2D;
+  --c-fund: rgba(22, 19, 43, 0.24);
+  --c-hl: #16132B;
+  --c-cur: #827E98;
+  --c-pos: #119D6C;
+  --c-neg: #E0435A;
+  --grid: rgba(22, 19, 43, 0.08);
+  --zero: rgba(22, 19, 43, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FFFFFF;
+  --sheet: #FFFFFF;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 16px;
+  --r-sm: 10px;
+  --side-bg: #FFFFFF;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+html[data-look="violet"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #0E0C19;
+  --bg: #0E0C19;
+  --surface: #181528;
+  --card-solid: #181528;
+  --raise: #181528;
+  --card: #181528;
+  --card-line: rgba(236, 234, 248, 0.09);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --card-top: transparent;
+  --fill: rgba(236, 234, 248, 0.07);
+  --fill2: rgba(236, 234, 248, 0.04);
+  --sep: rgba(236, 234, 248, 0.11);
+  --rule: rgba(236, 234, 248, 0.12);
+  --ink: #ECEAF8;
+  --ink2: #AFAAC8;
+  --ink3: #757091;
+  --accent: #9C87FF;
+  --accent-ink: #9C87FF;
+  --accent-soft: rgba(156, 135, 255, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #43D69B;
+  --neg: #FF6F86;
+  --pos-fill: rgba(67, 214, 155, 0.12);
+  --neg-fill: rgba(255, 111, 134, 0.12);
+  --c-port: #A493FF;
+  --c-sp500: #FFAE5C;
+  --c-ftse100: #F27BAA;
+  --c-global: #5CC6F2;
+  --c-6040: #B9C95A;
+  --c-fund: rgba(236, 234, 248, 0.24);
+  --c-hl: #ECEAF8;
+  --c-cur: #757091;
+  --c-pos: #43D69B;
+  --c-neg: #FF6F86;
+  --grid: rgba(236, 234, 248, 0.08);
+  --zero: rgba(236, 234, 248, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #181528;
+  --sheet: #181528;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 16px;
+  --r-sm: 10px;
+  --side-bg: #181528;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="violet"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #0E0C19;
+    --bg: #0E0C19;
+    --surface: #181528;
+    --card-solid: #181528;
+    --raise: #181528;
+    --card: #181528;
+    --card-line: rgba(236, 234, 248, 0.09);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --card-top: transparent;
+    --fill: rgba(236, 234, 248, 0.07);
+    --fill2: rgba(236, 234, 248, 0.04);
+    --sep: rgba(236, 234, 248, 0.11);
+    --rule: rgba(236, 234, 248, 0.12);
+    --ink: #ECEAF8;
+    --ink2: #AFAAC8;
+    --ink3: #757091;
+    --accent: #9C87FF;
+    --accent-ink: #9C87FF;
+    --accent-soft: rgba(156, 135, 255, 0.12);
+    --on-accent: #FFFFFF;
+    --pos: #43D69B;
+    --neg: #FF6F86;
+    --pos-fill: rgba(67, 214, 155, 0.12);
+    --neg-fill: rgba(255, 111, 134, 0.12);
+    --c-port: #A493FF;
+    --c-sp500: #FFAE5C;
+    --c-ftse100: #F27BAA;
+    --c-global: #5CC6F2;
+    --c-6040: #B9C95A;
+    --c-fund: rgba(236, 234, 248, 0.24);
+    --c-hl: #ECEAF8;
+    --c-cur: #757091;
+    --c-pos: #43D69B;
+    --c-neg: #FF6F86;
+    --grid: rgba(236, 234, 248, 0.08);
+    --zero: rgba(236, 234, 248, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #181528;
+    --sheet: #181528;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 16px;
+    --r-sm: 10px;
+    --side-bg: #181528;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+}
+
+html[data-look="terminal"] {
+  color-scheme: light;
+  --page-bg: #F7F5EE;
+  --bg: #F7F5EE;
+  --surface: #FFFFFF;
+  --card-solid: #FFFFFF;
+  --raise: #FFFFFF;
+  --card: #FFFFFF;
+  --card-line: rgba(20, 20, 20, 0.14);
+  --card-shadow: none;
+  --card-top: transparent;
+  --fill: rgba(20, 20, 20, 0.07);
+  --fill2: rgba(20, 20, 20, 0.04);
+  --sep: rgba(20, 20, 20, 0.11);
+  --rule: #141414;
+  --ink: #141414;
+  --ink2: #4A4A45;
+  --ink3: #7E7E76;
+  --accent: #B76E00;
+  --accent-ink: #B76E00;
+  --accent-soft: rgba(183, 110, 0, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #16834A;
+  --neg: #C8342B;
+  --pos-fill: rgba(22, 131, 74, 0.12);
+  --neg-fill: rgba(200, 52, 43, 0.12);
+  --c-port: #B76E00;
+  --c-sp500: #2563EB;
+  --c-ftse100: #9333EA;
+  --c-global: #0D9488;
+  --c-6040: #78716C;
+  --c-fund: rgba(20, 20, 20, 0.24);
+  --c-hl: #141414;
+  --c-cur: #7E7E76;
+  --c-pos: #16834A;
+  --c-neg: #C8342B;
+  --grid: rgba(20, 20, 20, 0.08);
+  --zero: rgba(20, 20, 20, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FFFFFF;
+  --sheet: #FFFFFF;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 2px;
+  --r-sm: 2px;
+  --side-bg: #F7F5EE;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-head: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html[data-look="terminal"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #0A0A0A;
+  --bg: #0A0A0A;
+  --surface: #121212;
+  --card-solid: #121212;
+  --raise: #121212;
+  --card: #121212;
+  --card-line: rgba(242, 240, 230, 0.14);
+  --card-shadow: none;
+  --card-top: transparent;
+  --fill: rgba(242, 240, 230, 0.07);
+  --fill2: rgba(242, 240, 230, 0.04);
+  --sep: rgba(242, 240, 230, 0.11);
+  --rule: #F2F0E6;
+  --ink: #F2F0E6;
+  --ink2: #B5B2A6;
+  --ink3: #7C7A70;
+  --accent: #FFB000;
+  --accent-ink: #FFB000;
+  --accent-soft: rgba(255, 176, 0, 0.12);
+  --on-accent: #000000;
+  --pos: #3BD16F;
+  --neg: #FF5A4E;
+  --pos-fill: rgba(59, 209, 111, 0.12);
+  --neg-fill: rgba(255, 90, 78, 0.12);
+  --c-port: #FFB000;
+  --c-sp500: #5B9BFF;
+  --c-ftse100: #C084FC;
+  --c-global: #2DD4BF;
+  --c-6040: #A8A29E;
+  --c-fund: rgba(242, 240, 230, 0.24);
+  --c-hl: #F2F0E6;
+  --c-cur: #7C7A70;
+  --c-pos: #3BD16F;
+  --c-neg: #FF5A4E;
+  --grid: rgba(242, 240, 230, 0.08);
+  --zero: rgba(242, 240, 230, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #121212;
+  --sheet: #121212;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 2px;
+  --r-sm: 2px;
+  --side-bg: #0A0A0A;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-head: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="terminal"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #0A0A0A;
+    --bg: #0A0A0A;
+    --surface: #121212;
+    --card-solid: #121212;
+    --raise: #121212;
+    --card: #121212;
+    --card-line: rgba(242, 240, 230, 0.14);
+    --card-shadow: none;
+    --card-top: transparent;
+    --fill: rgba(242, 240, 230, 0.07);
+    --fill2: rgba(242, 240, 230, 0.04);
+    --sep: rgba(242, 240, 230, 0.11);
+    --rule: #F2F0E6;
+    --ink: #F2F0E6;
+    --ink2: #B5B2A6;
+    --ink3: #7C7A70;
+    --accent: #FFB000;
+    --accent-ink: #FFB000;
+    --accent-soft: rgba(255, 176, 0, 0.12);
+    --on-accent: #000000;
+    --pos: #3BD16F;
+    --neg: #FF5A4E;
+    --pos-fill: rgba(59, 209, 111, 0.12);
+    --neg-fill: rgba(255, 90, 78, 0.12);
+    --c-port: #FFB000;
+    --c-sp500: #5B9BFF;
+    --c-ftse100: #C084FC;
+    --c-global: #2DD4BF;
+    --c-6040: #A8A29E;
+    --c-fund: rgba(242, 240, 230, 0.24);
+    --c-hl: #F2F0E6;
+    --c-cur: #7C7A70;
+    --c-pos: #3BD16F;
+    --c-neg: #FF5A4E;
+    --grid: rgba(242, 240, 230, 0.08);
+    --zero: rgba(242, 240, 230, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #121212;
+    --sheet: #121212;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 2px;
+    --r-sm: 2px;
+    --side-bg: #0A0A0A;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --font-head: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+}
+
+html[data-look="sand"] {
+  color-scheme: light;
+  --page-bg: #F1EDE4;
+  --bg: #F1EDE4;
+  --surface: #FBF9F4;
+  --card-solid: #FBF9F4;
+  --raise: #FBF9F4;
+  --card: #FBF9F4;
+  --card-line: rgba(30, 29, 23, 0.09);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
+  --card-top: transparent;
+  --fill: rgba(30, 29, 23, 0.07);
+  --fill2: rgba(30, 29, 23, 0.04);
+  --sep: rgba(30, 29, 23, 0.11);
+  --rule: rgba(30, 29, 23, 0.12);
+  --ink: #1E1D17;
+  --ink2: #57554A;
+  --ink3: #8A877A;
+  --accent: #5E6B2E;
+  --accent-ink: #5E6B2E;
+  --accent-soft: rgba(94, 107, 46, 0.12);
+  --on-accent: #FFFFFF;
+  --pos: #2F7D4A;
+  --neg: #B5462F;
+  --pos-fill: rgba(47, 125, 74, 0.12);
+  --neg-fill: rgba(181, 70, 47, 0.12);
+  --c-port: #5E6B2E;
+  --c-sp500: #C07A2C;
+  --c-ftse100: #8B4A6B;
+  --c-global: #3B6E9E;
+  --c-6040: #7A6A9C;
+  --c-fund: rgba(30, 29, 23, 0.24);
+  --c-hl: #1E1D17;
+  --c-cur: #8A877A;
+  --c-pos: #2F7D4A;
+  --c-neg: #B5462F;
+  --grid: rgba(30, 29, 23, 0.08);
+  --zero: rgba(30, 29, 23, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #FBF9F4;
+  --sheet: #FBF9F4;
+  --scrim: rgba(15, 20, 25, 0.38);
+  --warn-ink: #8A4B00;
+  --area-top: 0.14;
+  --radius: 14px;
+  --r-sm: 10px;
+  --side-bg: #FBF9F4;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: Charter, "Iowan Old Style", Georgia, serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+html[data-look="sand"][data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #13140F;
+  --bg: #13140F;
+  --surface: #1D1F17;
+  --card-solid: #1D1F17;
+  --raise: #1D1F17;
+  --card: #1D1F17;
+  --card-line: rgba(238, 235, 223, 0.09);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --card-top: transparent;
+  --fill: rgba(238, 235, 223, 0.07);
+  --fill2: rgba(238, 235, 223, 0.04);
+  --sep: rgba(238, 235, 223, 0.11);
+  --rule: rgba(238, 235, 223, 0.12);
+  --ink: #EEEBDF;
+  --ink2: #BAB6A6;
+  --ink3: #828070;
+  --accent: #A3B95B;
+  --accent-ink: #A3B95B;
+  --accent-soft: rgba(163, 185, 91, 0.12);
+  --on-accent: #000000;
+  --pos: #7BC98F;
+  --neg: #EF7F67;
+  --pos-fill: rgba(123, 201, 143, 0.12);
+  --neg-fill: rgba(239, 127, 103, 0.12);
+  --c-port: #B4C96A;
+  --c-sp500: #E3A35A;
+  --c-ftse100: #C98BAA;
+  --c-global: #7EAAD6;
+  --c-6040: #A898CF;
+  --c-fund: rgba(238, 235, 223, 0.24);
+  --c-hl: #EEEBDF;
+  --c-cur: #828070;
+  --c-pos: #7BC98F;
+  --c-neg: #EF7F67;
+  --grid: rgba(238, 235, 223, 0.08);
+  --zero: rgba(238, 235, 223, 0.35);
+  --glow: none;
+  --shadow: none;
+  --tipbg: #1D1F17;
+  --sheet: #1D1F17;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --warn-ink: #F3C46B;
+  --area-top: 0.18;
+  --radius: 14px;
+  --r-sm: 10px;
+  --side-bg: #1D1F17;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-num: Charter, "Iowan Old Style", Georgia, serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-look="sand"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-bg: #13140F;
+    --bg: #13140F;
+    --surface: #1D1F17;
+    --card-solid: #1D1F17;
+    --raise: #1D1F17;
+    --card: #1D1F17;
+    --card-line: rgba(238, 235, 223, 0.09);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --card-top: transparent;
+    --fill: rgba(238, 235, 223, 0.07);
+    --fill2: rgba(238, 235, 223, 0.04);
+    --sep: rgba(238, 235, 223, 0.11);
+    --rule: rgba(238, 235, 223, 0.12);
+    --ink: #EEEBDF;
+    --ink2: #BAB6A6;
+    --ink3: #828070;
+    --accent: #A3B95B;
+    --accent-ink: #A3B95B;
+    --accent-soft: rgba(163, 185, 91, 0.12);
+    --on-accent: #000000;
+    --pos: #7BC98F;
+    --neg: #EF7F67;
+    --pos-fill: rgba(123, 201, 143, 0.12);
+    --neg-fill: rgba(239, 127, 103, 0.12);
+    --c-port: #B4C96A;
+    --c-sp500: #E3A35A;
+    --c-ftse100: #C98BAA;
+    --c-global: #7EAAD6;
+    --c-6040: #A898CF;
+    --c-fund: rgba(238, 235, 223, 0.24);
+    --c-hl: #EEEBDF;
+    --c-cur: #828070;
+    --c-pos: #7BC98F;
+    --c-neg: #EF7F67;
+    --grid: rgba(238, 235, 223, 0.08);
+    --zero: rgba(238, 235, 223, 0.35);
+    --glow: none;
+    --shadow: none;
+    --tipbg: #1D1F17;
+    --sheet: #1D1F17;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --warn-ink: #F3C46B;
+    --area-top: 0.18;
+    --radius: 14px;
+    --r-sm: 10px;
+    --side-bg: #1D1F17;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-num: Charter, "Iowan Old Style", Georgia, serif;
+    --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+}
 
 </style></head><body><noscript>This page needs JavaScript. Open it in Microsoft Edge.</noscript><div id="app"></div>
 <script>
@@ -3565,11 +5276,45 @@ DARK {
     function candidates() {                              // the sleeves the optimiser may use
       var o = S.opt;
       if (onlyHeld()) { var held = currentWeights().w; return Object.keys(held).filter(function (k) { return o.include[k] !== false && H.data[k] && k !== CASH; }); }
-      var heldNow = currentWeights().w, pool = {};                            // the standard list plus every sleeve held now (deselecting removes either)
-      Object.keys(o.include).concat(Object.keys(heldNow)).forEach(function (k) { pool[k] = true; });
-      return Object.keys(pool).filter(function (k) { return (o.include[k] || (heldNow[k] && o.include[k] !== false)) && H.data[k] && k !== CASH; });
+      var heldNow = currentWeights().w, pool = {}, watched = {};               // the standard list plus every sleeve held or watched (deselecting removes either)
+      (X.pf().watch || []).forEach(function (f) { if (f.sleeve) { watched[f.sleeve] = true; } });
+      Object.keys(o.include).concat(Object.keys(heldNow), Object.keys(watched)).forEach(function (k) { pool[k] = true; });
+      return Object.keys(pool).filter(function (k) { return (o.include[k] || ((heldNow[k] || watched[k]) && o.include[k] !== false)) && H.data[k] && k !== CASH; });
     }
     function isGrowth(k) { return sleeveGroup[k] === "Equity"; }
+    // ---- two steps: sleeves that overlap others (sectors, factors, global, small caps) are carve-outs of the regions they sit in
+    var REGION_BASE = { "US": "eq_us_large", "UK": "eq_uk_large", "Japan": "eq_japan", "Europe ex UK": "eq_europe_ex_uk", "Emerging markets": "eq_emerging_markets", "Other developed": "eq_asia_pacific_ex_japan" };
+    function parentOf(k) {                               // {base sleeve: share} for a carve-out, null for a base sleeve
+      if (!isGrowth(k) || Object.keys(REGION_BASE).some(function (r) { return REGION_BASE[r] === k; })) { return null; }
+      if (/^sec_/.test(k) || k === "eq_us_small") { return { eq_us_large: 1 }; }
+      if (k === "eq_uk_mid_small") { return { eq_uk_large: 1 }; }
+      var t = ((B.regions || {}).table || {})[k === "eq_global_all_cap" ? "all_cap" : "developed"]; if (!t) { return null; }
+      var out = {}, tot = 0;
+      Object.keys(t).forEach(function (r) { var b = REGION_BASE[r]; if (b && H.data[b] && t[r] > 0) { out[b] = (out[b] || 0) + t[r]; tot += t[r]; } });
+      Object.keys(out).forEach(function (b) { out[b] /= tot || 1; });
+      return tot ? out : null;
+    }
+    function carveOuts(w, tilts, prefer) {              // step 2: move part of the parents' weight into each carve-out when that robustly helps
+      var o = S.opt, used = [], unused = [], held = currentWeights().w;
+      tilts.slice().sort(function (a, b) { return (held[b] || 0) - (held[a] || 0); }).forEach(function (t) {
+        var whole = parentOf(t), par = {}, tot = 0, room = Infinity;      // only the parents that are in the mix (a deselected region carries nothing)
+        Object.keys(whole).forEach(function (b) { if ((w[b] || 0) > 1e-9) { par[b] = whole[b]; tot += whole[b]; } });
+        Object.keys(par).forEach(function (b) { par[b] /= tot; });
+        if (!tot) { unused.push(t); return; }
+        Object.keys(par).forEach(function (b) { room = Math.min(room, (w[b] || 0) / par[b]); });
+        room = Math.min(room, o.cap < 100 ? o.cap / 100 : 1);
+        if (!(room > 0.01)) { unused.push(t); return; }
+        var best = null, forced = +o.pref[t] > 1 || !o.auto;               // tilted up, or the user chose every sleeve themselves
+        [1, 0.75, 0.5, 0.25].forEach(function (f) {
+          var a = f * room, c = {}; Object.keys(w).forEach(function (k) { c[k] = w[k]; });
+          Object.keys(par).forEach(function (b) { c[b] -= a * par[b]; }); c[t] = (c[t] || 0) + a;
+          var share = prefer(c, w);
+          if ((share >= 0.6 || (forced && f === 0.5)) && (!best || share > best.share)) { best = { w: c, share: share }; }
+        });
+        if (best) { w = best.w; used.push(t); } else { unused.push(t); }
+      });
+      return { weights: w, used: used, unused: unused };
+    }
     function cashOnly() { return onlyHeld() && !!H.data[CASH]; }
     function solveSet(ids, strict) {                     // the method, tilts, risk level and cap on one set of sleeves -> {weights, flag, g, d, cov} or null (strict: null when the cap cannot hold)
       var o = S.opt, growth = ids.filter(isGrowth), defensive = ids.filter(function (k) { return !isGrowth(k); });
@@ -3599,7 +5344,14 @@ DARK {
     function proposal() {
       var key = JSON.stringify([S.version, S.opt.level, S.opt.custom, S.opt.method, S.opt.cap, S.opt.cash, S.opt.include, S.opt.pref, onlyHeld(), S.opt.auto]);
       if (optCache.key === key && optCache.value) { return optCache.value; }
-      var o = S.opt, ids = candidates(), res, first = solveSet(ids);
+      var o = S.opt, ids = candidates(), res, tilts = [], all = ids;
+      if (!onlyHeld()) {                                 // step 1 runs on sleeves that do not overlap; each carve-out brings its regions along
+        var base = ids.filter(function (k) { return !parentOf(k); });
+        tilts = ids.filter(function (k) { return !!parentOf(k); });
+        tilts.forEach(function (t) { Object.keys(parentOf(t)).forEach(function (b) { if (base.indexOf(b) < 0 && o.include[b] !== false) { base.push(b); } }); });
+        ids = base; all = base.concat(tilts);
+      }
+      var first = solveSet(ids);
       if (!ids.filter(isGrowth).length || (ids.every(isGrowth) && !cashOnly())) { res = { error: onlyHeld() ? "Your funds need an equity and a defensive sleeve: turn off Only funds I hold." : "Choose at least one equity and one defensive sleeve." }; }
       else if (!first) { res = { error: "These choices cannot be solved: add sleeves or relax the limits." }; }
       else {
@@ -3610,9 +5362,11 @@ DARK {
             canDrop: function (k, cur) { var rest = cur.filter(function (x) { return x !== k; }); return !(+o.pref[k] > 1) && rest.length >= minCount && rest.some(isGrowth) && (cashOnly() || !rest.every(isGrowth)); } });
           if (sel) { kept = sel.ids; sol = sel.result; dropped = sel.dropped.map(function (x) { return x.id; }); }
         }
+        var w2 = sol.weights;
+        if (tilts.length) { var co = carveOuts(sol.weights, tilts, evidence(all)); w2 = co.weights; kept = kept.concat(co.used); dropped = dropped.concat(co.unused); }
         var curve = [];
         for (var v = 0.05; v <= 0.165; v += 0.005) { try { var c = E.solveLevel(sol.g, sol.d, sol.cov, v, 0, sol.growth, CASH); if (!c.flag) { curve.push(c.weights); } } catch (e) { /* skip */ } }
-        res = { weights: sol.weights, flag: sol.flag, ids: kept, considered: ids, dropped: dropped, curve: curve };
+        res = { weights: w2, flag: sol.flag, ids: kept, considered: all, dropped: dropped, curve: curve };
       }
       optCache = { key: key, value: res }; return res;
     }
@@ -3627,7 +5381,25 @@ DARK {
       var eq = Object.keys(w).reduce(function (t, k) { return t + (sleeveGroup[k] === "Equity" ? w[k] : 0); }, 0);
       return { vol: vol, cagr: st && st.stats ? st.stats.cagr : null, mdd: st && st.stats ? st.stats.mdd : null, from: st ? st.months[0] : null, p5: p5, equity: eq };
     }
+    function banded(target) {                            // the rebalance band: a sleeve within S.opt.band points of its proposed weight stays as it is
+      var band = (+S.opt.band || 0) / 100; if (!(band > 0)) { return target; }
+      var cur = currentWeights().w, out = {}, kept = 0, free = 0, keys = {};
+      Object.keys(target).concat(Object.keys(cur)).forEach(function (k) { keys[k] = true; });
+      Object.keys(keys).forEach(function (k) { var t = target[k] || 0, c = cur[k] || 0; if (Math.abs(t - c) < band - 1e-9) { out[k] = c; kept += c; } else { out[k] = null; free += t; } });
+      if (free <= 1e-9) { Object.keys(out).forEach(function (k) { if (out[k] === null) { out[k] = 0; } }); return positive(out); }
+      Object.keys(out).forEach(function (k) { if (out[k] === null) { out[k] = (target[k] || 0) * Math.max(0, 1 - kept) / free; } });
+      return positive(out);
+    }
+    var KIND = null;
+    function isEtf(name, isin, kind) {                   // dealing charges differ for ETFs (exchange-traded) and funds
+      if (kind) { return kind === "etf"; }
+      if (!KIND) { KIND = {}; Object.keys(B.choices || {}).forEach(function (k) { (B.choices[k] || []).forEach(function (c) { if (c.isin) { KIND[c.isin] = c.kind; } }); }); }
+      if (isin && KIND[isin]) { return KIND[isin] === "etf"; }
+      return /\bETFs?\b/i.test(name || "");
+    }
+    function dealingFee(platform) { return platformKey(platform) === "barclays" ? 6 : 0; }   // Barclays Smart Investor: \u00a36 an online ETF or share trade, funds free
     function trades(prop) {                              // trades inside each account (plan.js); nothing moves between accounts
+      prop = banded(prop);
       var m = model(), e = m.n - 1, hold = {};
       m.funds.forEach(function (f) {
         if (!(f.value[e] > 0) || !f.sleeve) { return; }
@@ -3642,6 +5414,9 @@ DARK {
         t.rows = t.rows.concat(a.rows);
       });
       t.turnover = t.bought + t.sold;
+      var floor = Math.max(250, t.total * 0.002);
+      t.fees = 0;
+      t.accounts.forEach(function (a) { var fee = dealingFee(a.name); a.fees = fee * a.rows.filter(function (r) { return r.etf && Math.abs(r.amount) >= floor; }).length; t.fees += a.fees; });
       return t;
     }
     // ---- which fund carries a sleeve in an account: the user's pick, else the largest held, else the first candidate (cheapest that the
@@ -3659,12 +5434,16 @@ DARK {
         if (f.sleeve !== sleeve || f.platform === platform || !f.isin || seen[f.isin]) { return; }
         seen[f.isin] = true; out.push({ key: "i:" + f.isin, label: f.short || f.name, name: f.name, isin: f.isin, elsewhere: f.platform, ok: true });
       });
+      (X.pf().watch || []).forEach(function (f) {
+        if (f.sleeve !== sleeve || (f.isin && seen[f.isin])) { return; }
+        if (f.isin) { seen[f.isin] = true; } out.push({ key: "i:" + (f.isin || f.symbol), label: f.short || f.name, name: f.name, isin: f.isin, watching: true, ok: true });
+      });
       ((B.choices || {})[sleeve] || []).forEach(function (c) {
         if (seen[c.isin]) { return; }
         seen[c.isin] = true;
         out.push({ key: "i:" + c.isin, label: c.ticker || c.name, name: c.name, isin: c.isin, kind: c.kind, cost: c.cost_pct, ok: !key || !c.platforms.length || c.platforms.indexOf(key) >= 0 });
       });
-      var rank = function (x) { return x.held ? 0 : x.elsewhere ? 1 : x.ok ? 2 : 3; };
+      var rank = function (x) { return x.held ? 0 : x.elsewhere ? 1 : x.watching ? 2 : x.ok ? 3 : 4; };
       return out.map(function (x, i) { x.i = i; return x; }).sort(function (a, b) { return rank(a) - rank(b) || a.i - b.i; });
     }
     function chosen(platform, sleeve) {
@@ -3672,20 +5451,20 @@ DARK {
       return list.filter(function (x) { return x.key === want; })[0] || list[0] || { key: "", label: sleeveName[sleeve] || sleeve };
     }
     function splitSleeve(platform, sleeve, amount) {
-      var row = function (amt, label, fundId, isNew) { return { platform: platform, sleeve: sleeve, amount: amt, fund: label, fundId: fundId || null, isNew: !!isNew }; };
+      var row = function (amt, label, fundId, isNew, etf) { return { platform: platform, sleeve: sleeve, amount: amt, fund: label, fundId: fundId || null, isNew: !!isNew, etf: !!etf }; };
       if (sleeve === CASH) { return [row(amount, "Cash")]; }
-      var ch = chosen(platform, sleeve);
-      if (amount >= 0) { return [row(amount, ch.label, ch.fundId, !ch.held)]; }
+      var ch = chosen(platform, sleeve), chEtf = isEtf(ch.name, ch.isin, ch.kind);
+      if (amount >= 0) { return [row(amount, ch.label, ch.fundId, !ch.held, chEtf)]; }
       var held = heldIn(platform, sleeve), order = held.filter(function (h) { return h.id !== ch.fundId; }).concat(held.filter(function (h) { return h.id === ch.fundId; }));
       var left = -amount, rows = [];
-      order.forEach(function (h) { if (left <= 0.005) { return; } var x = Math.min(left, h.value); rows.push(row(-x, h.short, h.id)); left -= x; });
-      if (left > 0.005) { rows.push(row(-left, ch.label, ch.fundId)); }
+      order.forEach(function (h) { if (left <= 0.005) { return; } var x = Math.min(left, h.value); rows.push(row(-x, h.short, h.id, false, isEtf(h.name, h.isin))); left -= x; });
+      if (left > 0.005) { rows.push(row(-left, ch.label, ch.fundId, false, chEtf)); }
       return rows;
     }
     function pickSheet(arg) {
       var cut = arg.lastIndexOf("|"), platform = arg.slice(0, cut), sleeve = arg.slice(cut + 1), list = choicesFor(platform, sleeve), cur = chosen(platform, sleeve);
       var rows = list.map(function (x) {
-        var sub = x.held ? "Held \u00b7 " + F.gbp(x.value) : x.elsewhere ? "Held in " + x.elsewhere : (x.kind === "etf" ? "ETF" : "Fund") + (x.cost !== null && x.cost !== undefined ? " \u00b7 " + F.pct(x.cost / 100, 2) + " a year" : "") + (x.ok ? "" : " \u00b7 not on this platform");
+        var sub = x.held ? "Held \u00b7 " + F.gbp(x.value) : x.elsewhere ? "Held in " + x.elsewhere : x.watching ? "On your watch list" : (x.kind === "etf" ? "ETF" : "Fund") + (x.cost !== null && x.cost !== undefined ? " \u00b7 " + F.pct(x.cost / 100, 2) + " a year" : "") + (x.ok ? "" : " \u00b7 not on this platform");
         return '<div class="x-pick' + (x.key === cur.key ? " on" : "") + '"><button type="button" class="x-pick-main" data-act="opt.pick" data-arg="' + esc(platform + "|" + sleeve) + '" value="' + esc(x.key) + '"' + (x.ok ? "" : " disabled") + '><i></i><span class="two"><span>' + esc(x.name) + '</span><span class="sub">' + esc(sub) + "</span></span></button>" +
           (x.fundId ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(x.fundId) + '" aria-label="Performance">\u203a</button>' : "") + "</div>";
       }).join("");
@@ -3699,7 +5478,7 @@ DARK {
       }
       var kpis = '<div class="x-kpis">' + (b ? cmp("risk", "Risk", a.vol, b.vol, function (v) { return F.pct(v, 1); }, "none") + cmp("past", "Past return", a.cagr, b.cagr, function (v) { return F.pct(v, 1); }) +
         cmp("worst", "Worst fall", a.mdd === null ? null : -Math.abs(a.mdd), b.mdd === null ? null : -Math.abs(b.mdd), function (v) { return F.pct(v, 0); }) + cmp("p5", "Bad year (1 in 20)", a.p5, b.p5, function (v) { return F.pct(v, 0); }) +
-        cmp("equity", "Equity", a.equity, b.equity, function (v) { return F.pct(v, 0); }, "none") + kpi("trades", "To buy", esc(F.gbp(t.bought)), "Sell " + esc(F.gbp(t.sold)) + " \u00b7 CGT " + esc(F.gbp(t.cgt)), t.cgt > 0 ? "neg" : "") : kpi("risk", "Proposal", esc(prop.error), "")) + "</div>";
+        cmp("equity", "Equity", a.equity, b.equity, function (v) { return F.pct(v, 0); }, "none") + kpi("trades", "To buy", esc(F.gbp(t.bought)), "Sell " + esc(F.gbpCompact(t.sold)) + (t.cgt + t.fees > 0 ? " \u00b7 Costs " + esc(F.gbpCompact(t.cgt + t.fees)) : ""), t.cgt > 0 ? "neg" : "") : kpi("risk", "Proposal", esc(prop.error), "")) + "</div>";
       var lv = LEVELS.map(function (l) { return [l[0], Math.round(l[1] * 100) + "%"]; }).concat([["custom", "Own"]]);
       var lvName = o.level === "custom" ? "Your own level" : o.level.charAt(0).toUpperCase() + o.level.slice(1), flag = prop.flag === "above" ? '<span class="x-chip warn x-flag">Max ' + esc(b ? F.pct(b.vol, 1) : "") + "</span>" : prop.flag === "cash_added" ? '<span class="x-chip x-flag">Cash added</span>' : "";
       var nInc = prop.error ? "" : prop.ids.length + " of " + prop.considered.length + " used", nTilt = Object.keys(o.pref).filter(function (k) { return +o.pref[k] && +o.pref[k] !== 1; }).length;
@@ -3712,6 +5491,7 @@ DARK {
         '<div class="x-field"><label for="o-hold">Only funds I hold</label><input id="o-hold" type="checkbox" class="x-switch" data-act="opt.holdOnly"' + (onlyHeld() ? " checked" : "") + "></div>" +
         '<div class="x-field"><span class="lab">Largest sleeve</span>' + stepper("opt.cap", o.cap >= 100 ? "Any" : o.cap + "%") + "</div>" +
         '<div class="x-field"><span class="lab">Cash</span>' + stepper("opt.cash", o.cash + "%") + "</div>" +
+        '<div class="x-field"><span class="lab">Leave alone within</span>' + stepper("opt.band", +o.band ? o.band + " pts" : "Off") + "</div>" +
         splitHtml(cur.w, prop.error ? null : prop.weights) +
         '<button type="button" class="x-field x-linkrow" data-act="sheet" data-arg="prefs"><span class="lab">Sleeves and preferences</span><span class="muted">' + nInc + (nTilt ? " \u00b7 " + nTilt + " tilted" : "") + " \u203a</span></button>" +
         "</div>");
@@ -3738,7 +5518,7 @@ DARK {
     function stepper(act, shown) { return '<span class="x-step"><button type="button" data-act="' + act + '" data-arg="-1" aria-label="Less">\u2212</button><span>' + esc(shown) + '</span><button type="button" data-act="' + act + '" data-arg="1" aria-label="More">+</button></span>'; }
     function tradeLine(r) {
       var tap = r.sleeve === CASH ? "" : ' data-act="sheet" data-arg="pick:' + esc(r.platform + "|" + r.sleeve) + '"';
-      return '<' + (tap ? 'button type="button"' : "div") + ' class="x-row' + (tap ? " tap" : "") + '" style="grid-template-columns:40px minmax(0,1fr) auto 84px 12px"' + tap + '><span class="' + (r.amount > 0 ? "pos" : "neg") + '">' + (r.amount > 0 ? "Buy" : "Sell") + "</span><span>" + esc(r.fund) + "</span>" +
+      return '<' + (tap ? 'button type="button"' : "div") + ' class="x-row trd' + (tap ? " tap" : "") + '" style="grid-template-columns:40px minmax(0,1fr) auto 84px 12px"' + tap + '><span class="' + (r.amount > 0 ? "pos" : "neg") + '">' + (r.amount > 0 ? "Buy" : "Sell") + "</span>" + (r.sleeve === CASH ? "<span>" + esc(r.fund) + "</span>" : '<span class="two"><span>' + esc(r.fund) + '</span><span class="sub">' + esc(sleeveName[r.sleeve] || r.sleeve) + "</span></span>") +
         (r.isNew ? '<span class="x-chip acct">New</span>' : "<span></span>") + '<span class="r">' + esc(F.gbp(Math.abs(r.amount))) + '</span><span class="muted">' + (tap ? "\u203a" : "") + "</span></" + (tap ? "button" : "div") + ">";
     }
     function shownTrades(t) {
@@ -3770,10 +5550,11 @@ DARK {
         return '<div class="x-acctcol"><h3>' + esc(a.name) + acctChip(p) + '</h3><div class="x-sum"><div><span>New money</span><b>' + esc(F.gbp(a.add)) + '</b></div><div><span>Buy</span><b>' + esc(F.gbp(a.bought)) + '</b></div><div><span>Sell</span><b>' + esc(F.gbp(a.sold)) + "</b></div></div>" +
           (g.rows.length ? g.rows.map(tradeLine).join("") : '<div class="x-row"><span class="muted">No trades</span></div>') +
           (a.cashLeft >= 50 ? '<div class="x-row" style="grid-template-columns:minmax(0,1fr) 84px"><span class="muted">Left as cash</span><span class="r muted">' + esc(F.gbp(a.cashLeft)) + "</span></div>" : "") +
-          (a.cgt > 0 ? '<div class="x-row" style="grid-template-columns:minmax(0,1fr) 84px"><span class="muted">Est. CGT</span><span class="r neg">' + esc(F.gbp(a.cgt)) + "</span></div>" : "") + "</div>";
+          (a.cgt > 0 ? '<div class="x-row" style="grid-template-columns:minmax(0,1fr) 84px"><span class="muted">Est. CGT</span><span class="r neg">' + esc(F.gbp(a.cgt)) + "</span></div>" : "") +
+          (a.fees > 0 ? '<div class="x-row" style="grid-template-columns:minmax(0,1fr) 84px"><span class="muted">Dealing, ' + a.fees / 6 + " ETF trades</span><span class=\"r neg\">" + esc(F.gbp(a.fees)) + "</span></div>" : "") + "</div>";
       }).join("");
-      return '<div class="x-sum" style="grid-template-columns:repeat(5,minmax(0,1fr))"><div><span>New money</span><b>' + esc(F.gbp(t.newMoney)) + '</b></div><div><span>Buy</span><b>' + esc(F.gbp(t.bought)) + '</b></div><div><span>Sell</span><b>' + esc(F.gbp(t.sold)) +
-        '</b></div><div><span>Est. CGT</span><b>' + esc(F.gbp(t.cgt)) + '</b></div><div><span>Off target</span><b>' + esc(F.gbp(t.offTarget)) + '</b></div></div><div class="x-acctcols">' + cols + "</div>";
+      return '<div class="x-sum x-sum6"><div><span>New money</span><b>' + esc(F.gbp(t.newMoney)) + '</b></div><div><span>Buy</span><b>' + esc(F.gbp(t.bought)) + '</b></div><div><span>Sell</span><b>' + esc(F.gbp(t.sold)) +
+        '</b></div><div><span>Est. CGT</span><b>' + esc(F.gbp(t.cgt)) + '</b></div><div><span>Dealing</span><b>' + esc(F.gbp(t.fees)) + '</b></div><div><span>Off target</span><b>' + esc(F.gbp(t.offTarget)) + '</b></div></div><div class="x-acctcols">' + cols + "</div>";
     }
     function optCharts(big) {
       var prop = proposal(), cur = currentWeights(), out = {};
@@ -3834,9 +5615,11 @@ DARK {
         return vol === null ? null : { x: vol, y: mu }; } catch (e) { return null; }
     }
 
-    return { pickSheet: pickSheet, choicesFor: choicesFor, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet };
+    return { banded: banded, pickSheet: pickSheet, choicesFor: choicesFor, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet };
   }
   PLXOpt2.LEVELS = LEVELS;
+  PLXOpt2.DEFAULT_INCLUDE = ["eq_us_large", "eq_uk_large", "eq_europe_ex_uk", "eq_japan", "eq_asia_pacific_ex_japan", "eq_emerging_markets",   // sleeves that do not overlap
+    "bd_uk_gilts", "bd_global_aggregate_gbp_hedged", "gold", "property_global"];
   return PLXOpt2;
 });
 
@@ -3921,6 +5704,263 @@ DARK {
 
 </script>
 <script>
+/* looks.js - written by portfolio_lab/tools/make_looks.py; do not edit by hand. PLXLooks.list = the looks for the picker (swatches: page, card, accent, portfolio line, text). */
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) { module.exports = factory(); } else { root.PLXLooks = factory(); }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  return { fallback: "cobalt", list: [
+    { id: "cobalt", name: "Graphite & Cobalt", style: "card", light: ["#F3F4F7", "#FFFFFF", "#2F5BEA", "#2F5BEA", "#0F1419"], dark: ["#0B0E13", "#151A22", "#6E8BFF", "#7C96FF", "#E8ECF2"] },
+    { id: "paper", name: "Pink Paper", style: "paper", light: ["#FFF1E5", "#FFF9F3", "#990F3D", "#0F5499", "#1A1817"], dark: ["#1E2128", "#262A33", "#E86A93", "#3F8EDB", "#F2E6DA"] },
+    { id: "mint", name: "Midnight Mint", style: "card", light: ["#EEF4F3", "#FFFFFF", "#0E9F7E", "#0E9F7E", "#0A1A1F"], dark: ["#07131A", "#0F1F27", "#2DD4A8", "#2DD4A8", "#E6F2EF"] },
+    { id: "ivory", name: "Ivory & Emerald", style: "card", light: ["#F6F2E9", "#FFFDF8", "#0F5C45", "#0F5C45", "#1B1A17"], dark: ["#11130F", "#1A1D17", "#4FBF8F", "#4FBF8F", "#EFEBE0"] },
+    { id: "mono", name: "Monochrome", style: "flat", light: ["#FFFFFF", "#FFFFFF", "#000000", "#000000", "#000000"], dark: ["#000000", "#0C0C0C", "#FFFFFF", "#FFFFFF", "#FFFFFF"] },
+    { id: "frost", name: "Nordic Frost", style: "card", light: ["#EDF1F5", "#FFFFFF", "#0F7C90", "#0F7C90", "#102030"], dark: ["#0D1620", "#16212E", "#4CC3D9", "#4CC3D9", "#E4ECF4"] },
+    { id: "coral", name: "Coral", style: "card", light: ["#FBF6F2", "#FFFFFF", "#E4572E", "#1F3A93", "#1D1410"], dark: ["#16100E", "#221917", "#FF7A59", "#8FA8FF", "#F7ECE6"] },
+    { id: "violet", name: "Royal Violet", style: "card", light: ["#F5F4FA", "#FFFFFF", "#5B3FD9", "#5B3FD9", "#16132B"], dark: ["#0E0C19", "#181528", "#9C87FF", "#A493FF", "#ECEAF8"] },
+    { id: "terminal", name: "Terminal Amber", style: "flat", light: ["#F7F5EE", "#FFFFFF", "#B76E00", "#B76E00", "#141414"], dark: ["#0A0A0A", "#121212", "#FFB000", "#FFB000", "#F2F0E6"] },
+    { id: "sand", name: "Sand & Olive", style: "card", light: ["#F1EDE4", "#FBF9F4", "#5E6B2E", "#5E6B2E", "#1E1D17"], dark: ["#13140F", "#1D1F17", "#A3B95B", "#B4C96A", "#EEEBDF"] }
+  ] };
+});
+
+</script>
+<script>
+/* funds2.js - adding funds: search the fund list (bundle.choices plus your own funds), paste a link from a price site, or type an ISIN;
+   add to an account or to the watch list (funds you do not own that the optimiser may use). The prices arrive with the next Update prices.
+
+   PLXFunds2.parseLink(text) -> {isin?, symbol?, source, message?}   (no network: the address itself is read)
+   PLXFunds2.isinOk(isin) -> bool                                     (ISO 6166 check digit)
+   PLXFunds2.search(query, pool, limit) -> [entries]                  (every word must match name, ISIN or ticker)
+   PLXFunds2.create(X) -> {sheet(), act(name, value, d) -> mode | undefined, watchCard(), watchRight(), watchSheet(id)}
+*/
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) { module.exports = factory(); } else { root.PLXFunds2 = factory(); }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  function isinOk(isin) {
+    if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(isin || "")) { return false; }
+    var digits = isin.slice(0, 11).replace(/[A-Z]/g, function (c) { return String(c.charCodeAt(0) - 55); }), sum = 0, dbl = true;
+    for (var i = digits.length - 1; i >= 0; i--) { var d = +digits[i]; if (dbl) { d *= 2; if (d > 9) { d -= 9; } } sum += d; dbl = !dbl; }
+    return (10 - (sum % 10)) % 10 === +isin[11];
+  }
+  var SYMBOL = /^[A-Z0-9][A-Z0-9.\-=^]{0,19}$/;
+
+  function parseLink(text) {
+    var t = String(text || "").trim(), up = t.toUpperCase();
+    if (!t) { return { source: "", message: "" }; }
+    var isin = (up.match(/(?:^|[^A-Z0-9])([A-Z]{2}[A-Z0-9]{9}[0-9])(?![A-Z0-9])/) || [])[1];
+    var url = /^https?:\/\//i.test(t) ? t : "";
+    var host = url ? (url.match(/^https?:\/\/([^/?#]+)/i) || [])[1].toLowerCase() : "";
+    var out = { source: host || "typed" };
+    if (isin && isinOk(isin)) { out.isin = isin; }
+    var m;
+    if (/(^|\.)finance\.yahoo\.com$/.test(host) && (m = url.match(/\/quote\/([^/?#]+)/i))) { out.symbol = decodeURIComponent(m[1]).toUpperCase(); }
+    else if (/londonstockexchange\.com$/.test(host) && (m = url.match(/\/stock\/([A-Za-z0-9.]{1,10})\//))) { out.symbol = m[1].toUpperCase() + ".L"; }
+    else if (/markets\.ft\.com$/.test(host) && (m = url.match(/[?&]s=([A-Za-z0-9.]{1,12}):LSE/i))) { out.symbol = m[1].toUpperCase() + ".L"; }
+    if (out.symbol && !SYMBOL.test(out.symbol)) { delete out.symbol; }
+    if (!url && !out.isin && !isin && SYMBOL.test(up) && /[A-Z]/.test(up) && up.length <= 12) { out.symbol = up; }
+    if (!out.isin && !out.symbol) {
+      out.message = isin ? "That ISIN's check digit is wrong." : url ? "This address has no ISIN or ticker in it: copy the ISIN from the fund's page instead." : "Type an ISIN (like GB00B0CNH163), a ticker, or paste a fund page's address.";
+    }
+    return out;
+  }
+
+  function search(query, pool, limit) {
+    var words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) { return []; }
+    return pool.filter(function (e) {
+      var hay = (e.name + " " + (e.isin || "") + " " + (e.ticker || "")).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) >= 0; });
+    }).slice(0, limit || 12);
+  }
+
+  function create(X) {
+    var S = X.S, B = X.B, esc = X.esc, F = X.F, sleeveName = X.sleeveName;
+    S.nf = S.nf || {};
+    function pool() {                                   // the fund list plus your own funds, one entry per ISIN
+      var seen = {}, out = [];
+      function add(e) { if (!e.isin || seen[e.isin]) { return; } seen[e.isin] = true; out.push(e); }
+      X.pf().funds.forEach(function (f) { add({ name: f.name, isin: f.isin, sleeve: f.sleeve, ticker: f.symbol || "", mine: true }); });
+      (X.pf().watch || []).forEach(function (f) { add({ name: f.name, isin: f.isin, sleeve: f.sleeve, ticker: f.symbol || "", mine: true }); });
+      Object.keys(B.choices || {}).forEach(function (k) { (B.choices[k] || []).forEach(function (c) { add({ name: c.name, isin: c.isin, sleeve: k, ticker: c.ticker || "", kind: c.kind, cost: c.cost_pct }); }); });
+      return out;
+    }
+    function sheet() {
+      var nf = S.nf, dest = nf.dest || (S.hold.watch ? "watch" : "account"), found = search(nf.q, pool(), 8), link = nf.link ? parseLink(nf.link) : null;
+      var accounts = X.pf().platforms.map(function (p) { return [p.name, p.name]; });
+      var results = nf.q ? (found.length ? found.map(function (e, i) {
+        return '<button type="button" class="x-pick-main x-res" data-act="nf.pick" data-arg="' + i + '"><span class="two"><span>' + esc(e.name) + '</span><span class="sub">' + esc([e.isin, sleeveName[e.sleeve] || "", e.cost !== null && e.cost !== undefined ? F.pct(e.cost / 100, 2) + " a year" : ""].filter(Boolean).join(" \u00b7 ")) + "</span></span></button>";
+      }).join("") : '<div class="x-field"><span class="muted">No match: paste a link or type the ISIN below</span></div>') : "";
+      return {
+        title: "Add a fund", sub: dest === "watch" ? "Watch list" : nf.account || S.hold.platform || "",
+        body: '<div class="x-field"><input id="nf-q" class="x-input wide x-search" type="search" placeholder="Search name, ISIN or ticker" autocomplete="off" autocapitalize="none" data-act="nf.q" data-live="1" value="' + esc(nf.q || "") + '"></div>' +
+          '<div class="x-results">' + results + "</div>" +
+          '<div class="x-sec">Or paste a link</div><div class="x-field"><input id="nf-link" class="x-input wide" type="url" placeholder="Yahoo, FT, London Stock Exchange or fund page address" autocapitalize="none" data-act="nf.link" data-live="1" value="' + esc(nf.link || "") + '"></div>' +
+          (link && link.message ? '<div class="x-field"><span class="neg">' + esc(link.message) + "</span></div>" : link ? '<div class="x-field"><span class="pos">Found ' + esc([link.isin, link.symbol].filter(Boolean).join(" \u00b7 ")) + "</span></div>" : "") +
+          '<div class="x-sec">Details</div>' +
+          '<div class="x-field"><label for="nf-name">Name</label><input id="nf-name" class="x-input wide" data-act="nf.name" value="' + esc(nf.name || "") + '"></div>' +
+          '<div class="x-field"><label for="nf-isin">ISIN</label><input id="nf-isin" class="x-input" style="width:170px" autocapitalize="characters" data-act="nf.isin" value="' + esc(nf.isin || "") + '"></div>' +
+          '<div class="x-field"><span class="lab">Sleeve</span><select class="x-select" style="max-width:240px" data-act="nf.sleeve"><option value="">Choose</option>' + B.sleeves.map(function (s) { return '<option value="' + s.id + '"' + (nf.sleeve === s.id ? " selected" : "") + ">" + esc(sleeveName[s.id]) + "</option>"; }).join("") + "</select></div>" +
+          '<div class="x-field"><span class="lab">Add to</span>' + X.seg("nf.dest", [["account", "An account"], ["watch", "Watch list"]], dest, "sm") + "</div>" +
+          (dest === "account" ? '<div class="x-field"><span class="lab">Account</span><select class="x-select" data-act="nf.account">' + accounts.map(function (a) { return '<option value="' + esc(a[0]) + '"' + ((nf.account || S.hold.platform) === a[0] ? " selected" : "") + ">" + esc(a[1]) + "</option>"; }).join("") + "</select></div>" : "") +
+          (nf.err ? '<div class="x-field"><span class="neg">' + esc(nf.err) + "</span></div>" : "") +
+          '<div class="x-field"><span class="muted">' + (dest === "watch" ? "Prices come with the next Update prices" : "Add purchases after adding the fund") + '</span><button type="button" class="x-btn primary" data-act="nf.save">Add</button></div>'
+      };
+    }
+    function act(name, value, d) {
+      var nf = S.nf;
+      switch (name) {
+        case "nf.open": S.nf = { dest: d.arg === "watch" ? "watch" : "account" }; S.sheet = "addfund"; return "full";
+        case "nf.q": nf.q = value; return "full";
+        case "nf.link":
+          nf.link = value; var l = parseLink(value);
+          if (l.isin) { nf.isin = l.isin; } if (l.symbol) { nf.symbol = l.symbol; }
+          if (l.isin) { var known = pool().filter(function (e) { return e.isin === l.isin; })[0]; if (known) { nf.name = nf.name || known.name; nf.sleeve = nf.sleeve || known.sleeve; } }
+          return "full";
+        case "nf.pick": var e = search(nf.q, pool(), 8)[+d.arg]; if (e) { nf.name = e.name; nf.isin = e.isin; nf.sleeve = e.sleeve || ""; nf.symbol = ""; nf.q = ""; } return "full";
+        case "nf.name": nf.name = value; return "none";
+        case "nf.isin": nf.isin = String(value).trim().toUpperCase(); return "none";
+        case "nf.sleeve": nf.sleeve = value; return "none";
+        case "nf.dest": nf.dest = d.arg; return "full";
+        case "nf.account": nf.account = value; return "none";
+        case "nf.save":
+          var nm = String(nf.name || "").trim(), isin = nf.isin || "", destNow = nf.dest || (S.hold.watch ? "watch" : "account");
+          if (!nm) { nf.err = "Enter a name."; return "full"; }
+          if (isin && !isinOk(isin)) { nf.err = "That is not a valid ISIN (12 characters, like IE00BK5BQT80)."; return "full"; }
+          if (!isin && !nf.symbol) { nf.err = "Add the ISIN, or paste a link that has one, so the prices can be found."; return "full"; }
+          var entry = { name: nm, short: nm, isin: isin, sleeve: nf.sleeve || null };
+          if (nf.symbol) { entry.symbol = nf.symbol; }
+          if (destNow === "watch") {
+            var w = X.pf().watch = X.pf().watch || [];
+            if (w.some(function (x) { return x.isin && x.isin === isin; })) { nf.err = "Already on the watch list."; return "full"; }
+            var k = 1; while (w.some(function (x) { return x.id === "w" + k; })) { k++; }
+            entry.id = "w" + k; w.push(entry); S.hold.watch = true;
+          } else {
+            var acct = nf.account || S.hold.platform; if (!acct) { nf.err = "Add an account first."; return "full"; }
+            var n = 1; while (X.pf().funds.some(function (x) { return x.id === "u" + n; })) { n++; }
+            entry.id = "u" + n; entry.platform = acct; entry.transactions = []; X.pf().funds.push(entry); S.hold.platform = acct; S.hold.watch = false; S.hold.fund = entry.id;
+          }
+          S.nf = {}; S.sheet = null; X.touch(); return "full";
+        case "watch.del": X.pf().watch = (X.pf().watch || []).filter(function (x) { return x.id !== d.arg; }); S.sheet = null; X.touch(); return "full";
+        case "hold.watch": S.hold.watch = true; S.hold.wsel = null; return "full";
+        case "watch.sel": S.hold.wsel = d.arg; return "full";
+      }
+      return undefined;
+    }
+    function stats(f) {                                // returns over the last 1, 3 and 5 years from the monthly total-return series
+      var v = (f.monthly && f.monthly.values) || [], n = v.length, r = function (k) { return n > k && v[n - 1 - k] > 0 ? v[n - 1] / v[n - 1 - k] - 1 : null; };
+      return { y1: r(12), y3: n > 36 ? Math.pow(v[n - 1] / v[n - 37], 1 / 3) - 1 : null, y5: n > 60 ? Math.pow(v[n - 1] / v[n - 61], 1 / 5) - 1 : null, since: f.monthly ? f.monthly.months[0] : null };
+    }
+    function pctCell(v) { return v === null ? '<span class="muted">\u2013</span>' : '<span class="x-pill ' + (v > 0 ? "pos" : v < 0 ? "neg" : "") + '">' + esc(F.signedPct(v, 1)) + "</span>"; }
+    function watchCard() {
+      var w = X.pf().watch || [];
+      var rows = w.map(function (f) {
+        var st = stats(f);
+        return "<tr class=\"" + (S.hold.wsel === f.id ? "sel" : "") + '" data-act="watch.sel" data-arg="' + esc(f.id) + '"><td>' + esc(f.short || f.name) + "</td><td>" + esc(sleeveName[f.sleeve] || "Choose") + "</td>" + (f.monthly ? "<td>" + pctCell(st.y1) + "</td><td>" + pctCell(st.y3) + "</td>" : '<td colspan="2"><span class="muted">Next update</span></td>') +
+          '<td><button type="button" class="x-icon x-go" data-act="sheet" data-arg="watch:' + esc(f.id) + '" aria-label="Details">\u203a</button></td></tr>';
+      }).join("");
+      return X.card("Watch list", '<button type="button" class="x-btn" data-act="nf.open" data-arg="watch">Add fund</button>',
+        '<div class="x-pane">' + (w.length ? '<table class="x-table x-wtab"><colgroup><col><col style="width:150px"><col style="width:84px"><col style="width:84px"><col style="width:34px"></colgroup><tr><th>Fund</th><th>Sleeve</th><th>1 year</th><th>3 years</th><th></th></tr>' + rows + "</table>"
+          : '<div class="x-field"><span class="muted">Funds you do not own but want the optimiser to consider</span></div>') + "</div>");
+    }
+    function watchSheet(id) {
+      var f = (X.pf().watch || []).filter(function (x) { return x.id === id; })[0]; if (!f) { return null; }
+      var st = stats(f);
+      return { title: f.name, sub: "Watch list" + (f.sleeve ? " \u00b7 " + (sleeveName[f.sleeve] || "") : ""),
+        body: '<div class="x-kpis">' + X.kpi("ret", "1 year", st.y1 === null ? "\u2013" : esc(F.signedPct(st.y1, 1)), "") + X.kpi("ret", "3 years", st.y3 === null ? "\u2013" : esc(F.signedPct(st.y3, 1)), "A year") +
+          X.kpi("ret", "5 years", st.y5 === null ? "\u2013" : esc(F.signedPct(st.y5, 1)), "A year") + X.kpi("value", "ISIN", esc(f.isin || f.symbol || ""), st.since ? "Prices since " + esc(st.since) : "Prices next update") + "</div>" +
+          '<div class="x-card"><div class="x-body"><div class="x-chart" data-chart="sheet:watch:' + esc(id) + '" data-empty="Prices arrive with the next Update prices"></div></div></div>' +
+          '<div class="x-field"><span></span><button type="button" class="x-btn danger" data-act="watch.del" data-arg="' + esc(id) + '">Remove from watch list</button></div>' };
+    }
+    function watchChart(id) {
+      var f = (X.pf().watch || []).filter(function (x) { return x.id === id; })[0];
+      if (!f || !f.monthly) { return null; }
+      return ["timeSeries", { labels: f.monthly.months.map(function (m) { return m + "-01"; }), series: [{ id: f.id, label: f.short || f.name, values: f.monthly.values, kind: "portfolio", color: "var(--c-port)", width: 1.8 }],
+        fmt: function (v) { return F.num(v, 0); }, gradient: true, endDot: false, legend: [{ label: "Growth of 100", color: "var(--c-port)" }] }];
+    }
+    return { sheet: sheet, act: act, watchCard: watchCard, watchSheet: watchSheet, watchChart: watchChart, stats: stats };
+  }
+
+  return { create: create, parseLink: parseLink, isinOk: isinOk, search: search };
+});
+
+</script>
+<script>
+/* brief2.js - the Briefing window: what the last briefing run found (portfolio_lab/briefing on GitHub's machine), and the button that runs
+   a new one for the portfolio on screen (the proposal, or the current mix when there is none).
+
+   bundle.briefing = {generated, weights: {current, proposed}, stress: [{name, start, end, current, proposed}], exposure: {region, asset, sector},
+                      headlines: [{title, source, date, link, topic, tone}], ai: {status: ok|skipped|failed, message, model, summary, strengths,
+                      risks, outlook, funds: [{name, view: supportive|mixed|against, why}]}}
+   PLXBrief2.create(X) -> {sheet(), act(name, value, d) -> mode | undefined}
+*/
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) { module.exports = factory(); } else { root.PLXBrief2 = factory(); }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var VIEW = { supportive: ["pos", "Supportive"], mixed: ["", "Mixed"], against: ["neg", "Against"] };
+
+  function create(X) {
+    var S = X.S, B = X.B, esc = X.esc, F = X.F, env = X.env;
+    S.brief = S.brief || { busy: false, msg: "" };
+    function list(items) { return items && items.length ? "<ul class=\"x-list\">" + items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : ""; }
+    function pct(v) { return v === null || v === undefined ? "\u2013" : '<span class="' + (v > 0 ? "pos" : v < 0 ? "neg" : "") + '">' + esc(F.signedPct(v, 0)) + "</span>"; }
+    function bars(obj) {
+      var ks = Object.keys(obj || {}).filter(function (k) { return obj[k] > 0.005; }).sort(function (a, b) { return obj[b] - obj[a]; });
+      return ks.map(function (k) { return '<div class="x-bar"><span>' + esc(k) + '</span><i style="width:' + Math.round(obj[k] * 100) + '%"></i><b>' + esc(F.pct(obj[k], 0)) + "</b></div>"; }).join("");
+    }
+    function sheet() {
+      var b = B.briefing, ai = b && b.ai, run = env.cloud ? '<button type="button" class="x-btn primary" data-act="brief.run"' + (S.brief.busy ? " disabled" : "") + ">" + esc(S.brief.busy ? S.brief.msg || "Starting" : b ? "Run again" : "Run briefing") + "</button>" : "";
+      var head = '<div class="x-field"><span class="muted">' + (b ? "Updated " + esc(X.C.dateLabel(String(b.generated).slice(0, 10), true)) + (ai && ai.model ? " \u00b7 " + esc(ai.model) : "") : "No briefing yet") + "</span>" + run + "</div>" +
+        (S.brief.err ? '<div class="x-field"><span class="neg">' + esc(S.brief.err) + "</span></div>" : "");
+      if (!b) { return { title: "Briefing", sub: "Strengths, risks and news for your portfolio", body: head + '<div class="x-field"><span class="muted">' + (env.cloud ? "Run a briefing to see it here" : "Open the hosted page to run a briefing") + "</span></div>" }; }
+      var body = head;
+      if (ai && ai.status === "ok") {
+        body += '<p class="x-lead">' + esc(ai.summary || "") + "</p>" +
+          '<div class="x-cols2"><div><div class="x-sec">Strengths</div>' + list(ai.strengths) + '</div><div><div class="x-sec">Key risks</div>' + list(ai.risks) + "</div></div>" +
+          (ai.outlook ? '<div class="x-sec">What could happen</div><p>' + esc(ai.outlook) + "</p>" : "") +
+          ((ai.funds || []).length ? '<div class="x-sec">Your funds</div>' + ai.funds.map(function (f) { var v = VIEW[f.view] || VIEW.mixed; return '<div class="x-brow"><span class="two"><span>' + esc(f.name) + '</span><span class="sub">' + esc(f.why || "") + '</span></span><span class="x-chip ' + v[0] + '">' + v[1] + "</span></div>"; }).join("") : "");
+      } else if (ai) {
+        body += '<div class="x-field"><span class="x-chip warn">Summary not written</span><span class="muted">' + esc(ai.message || "") + "</span></div>";
+      }
+      body += '<div class="x-sec">How it would have done</div><table class="x-table x-stress"><tr><th>Episode</th><th>Months</th><th>Now</th><th>' + (b.weights && b.weights.proposed ? "Proposed" : "") + "</th></tr>" +
+        (b.stress || []).map(function (r) { return "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.start + " to " + r.end) + "</td><td>" + pct(r.current) + "</td><td>" + (b.weights && b.weights.proposed ? pct(r.proposed) : "") + "</td></tr>"; }).join("") + "</table>";
+      var ex = b.exposure || {};
+      body += '<div class="x-cols2"><div><div class="x-sec">Regions</div>' + bars(ex.region) + '</div><div><div class="x-sec">Sectors and assets</div>' + bars(ex.sector) + bars(ex.asset) + "</div></div>";
+      var hs = b.headlines || [];
+      if (hs.length) {
+        body += '<div class="x-sec">In the news</div>' + hs.slice(0, 30).map(function (h) {
+          var tone = h.tone > 0 ? "pos" : h.tone < 0 ? "neg" : "";
+          return '<a class="x-news" href="' + esc(h.link) + '" target="_blank" rel="noopener noreferrer"><i class="' + tone + '"></i><span class="two"><span>' + esc(h.title) + '</span><span class="sub">' + esc([h.topic, h.source, h.date].filter(Boolean).join(" \u00b7 ")) + "</span></span></a>";
+        }).join("");
+      }
+      body += '<div class="x-field"><span class="muted">Not advice. News tone and the written summary come from an AI model and can be wrong.</span></div>';
+      return { title: "Briefing", sub: "For the " + (b.weights && b.weights.proposed ? "proposed" : "current") + " portfolio", body: body };
+    }
+    function act(name) {
+      if (name !== "brief.run" || !env.cloud || S.brief.busy) { return undefined; }
+      var prop = X.proposal(), w = prop.error ? null : prop.weights, out = {};
+      if (w) { Object.keys(w).forEach(function (k) { if (w[k] > 0.0005) { out[k] = Math.round(w[k] * 10000) / 10000; } }); }
+      S.brief.busy = true; S.brief.err = ""; S.brief.msg = "Starting";
+      return env.cloud.run("briefing", { weights: JSON.stringify(out) }, function (t) { S.brief.msg = t; if (env.rerender) { env.rerender(); } }).then(function (r) {
+        S.brief.busy = false;
+        if (!r.ok) { S.brief.err = r.message; return "full"; }
+        env.cloud.reload(); return "none";
+      });
+    }
+    return { sheet: sheet, act: act };
+  }
+
+  return { create: create };
+});
+
+</script>
+<script>
 /* app2.js - the explorer v2: three pages (Performance, Optimise, Holdings) that each fit one iPad screen; detail opens in sheets.
 
    create(B, env) -> app.  B = the bundle (history, sleeves, universe, python target, constants, regions) plus B.portfolio = {platforms (the
@@ -3933,9 +5973,10 @@ DARK {
 (function (root, factory) {
   "use strict";
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./format.js"), require("./charts2.js"), require("./engine.js"), require("./perf.js"), require("./plan.js"), require("./optimise2.js"), require("./github2.js"));
-  } else { root.PLXApp2 = factory(root.PLXFormat, root.PLXC2, root.PLX, root.PLXPerf, root.PLXPlan, root.PLXOpt2, root.PLXGit); }
-})(typeof self !== "undefined" ? self : this, function (F, C, E, P, PL, Opt, G) {
+    module.exports = factory(require("./format.js"), require("./charts2.js"), require("./engine.js"), require("./perf.js"), require("./plan.js"), require("./optimise2.js"), require("./github2.js"),
+      require("./looks.js"), require("./funds2.js"), require("./brief2.js"));
+  } else { root.PLXApp2 = factory(root.PLXFormat, root.PLXC2, root.PLX, root.PLXPerf, root.PLXPlan, root.PLXOpt2, root.PLXGit, root.PLXLooks, root.PLXFunds2, root.PLXBrief2); }
+})(typeof self !== "undefined" ? self : this, function (F, C, E, P, PL, Opt, G, LOOKS, Funds2, Brief2) {
   "use strict";
 
   var esc = C.esc;
@@ -3966,7 +6007,7 @@ DARK {
   function icon(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>"; }
   var ICONS = { performance: icon('<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>'), optimise: icon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
     holdings: icon('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7M3 12.5h18"/>'), update: icon('<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>'),
-    save: icon('<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/>'), menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), fold: icon('<path d="M15 6l-6 6 6 6"/>'), close: icon('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'), unfold: icon('<path d="M9 6l6 6-6 6"/>') };
+    save: icon('<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/>'), menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), fold: icon('<path d="M15 6l-6 6 6 6"/>'), close: icon('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'), brief: icon('<path d="M6 3.5h9l3 3v14H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/>'), unfold: icon('<path d="M9 6l6 6-6 6"/>') };
   var PAGES = [["performance", "Performance"], ["optimise", "Optimise"], ["holdings", "Holdings"]];
   var ICON_THEME = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 1 0 11.6z" fill="currentColor" stroke="none"/></svg>';
 
@@ -3984,16 +6025,17 @@ DARK {
     var store = env.storage || { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} };
     var H = B.history, PY = B.python, CASH = B.constants.cash_sleeve, MIN = B.constants.min_months;
     var sleeveName = {}, sleeveGroup = {}; B.sleeves.forEach(function (s) { sleeveName[s.id] = s.name.split(" (")[0]; sleeveGroup[s.id] = s.group; });
-    var pf = JSON.parse(JSON.stringify({ platforms: B.portfolio.platforms, funds: B.portfolio.funds }));
+    var pf = JSON.parse(JSON.stringify({ platforms: B.portfolio.platforms, funds: B.portfolio.funds, watch: B.portfolio.watch || [] }));
     var theme = store.getItem("plx2_theme"); if (["light", "dark"].indexOf(theme) < 0) { theme = "auto"; }
+    var look = store.getItem("plx2_look"); if (!LOOKS.list.some(function (l) { return l.id === look; })) { look = LOOKS.fallback; }
     var S = {
       page: "performance", range: "ALL", mode: "pct", benches: { sp500: true, ftse100: true, global: false, sixty_forty: false }, hl: null, hidden: {}, sheet: null, pop: null,
-      tiles: { risk: "dd", rets: "month", expo: "asset", hold: "gain" }, theme: theme,
-      opt: { level: Opt.LEVELS.filter(function (l) { return l[0] === PY.level; })[0] ? PY.level : "growth", custom: 0.1, method: PY.base_method || "erc", cap: 40, cash: 0, newMoney: {}, holdOnly: null, auto: true,
+      tiles: { risk: "dd", rets: "month", expo: "asset", hold: "gain" }, theme: theme, look: look,
+      opt: { level: Opt.LEVELS.filter(function (l) { return l[0] === PY.level; })[0] ? PY.level : "growth", custom: 0.1, method: PY.base_method || "erc", cap: 40, cash: 0, band: 2, newMoney: {}, holdOnly: null, auto: true,
         include: {}, pref: {}, view: "history" },
       hold: { platform: pf.platforms.length ? pf.platforms[0].name : null, fund: null }, nf: {}, fit: { funds: 10, contrib: 8 }, dirty: false, version: 0
     };
-    B.universe.core11.forEach(function (id) { S.opt.include[id] = true; });
+    (Opt.DEFAULT_INCLUDE || B.universe.core11).forEach(function (id) { if (B.history.data[id]) { S.opt.include[id] = true; } });
     var baseText = B.holdings_raw ? JSON.stringify(B.holdings_raw) : null;           // the holdings file this page was built from (null: the sample)
     S.gh = { user: "", token: "", remember: false, msg: "", ok: false, busy: false, conflict: false };
     try { var g0 = JSON.parse(store.getItem("plx2_gh") || "null"); if (g0) { S.gh.user = String(g0.user || ""); S.gh.remember = !!g0.remember; S.gh.token = g0.remember ? String(g0.token || "") : ""; } } catch (e) { /* ignore */ }
@@ -4002,7 +6044,7 @@ DARK {
     S.nav = store.getItem("plx2_nav"); if (S.nav !== "open" && S.nav !== "closed") { S.nav = env.wide ? "open" : "closed"; }
     S.drawer = false; S.shownSheet = null; S.shownPop = null; S.shownDrawer = false;
     try { S.opt.pick = JSON.parse(store.getItem("plx2_picks") || "{}") || {}; } catch (e) { S.opt.pick = {}; }
-    var draftBase = fingerprint(JSON.stringify({ p: B.portfolio.platforms, f: B.portfolio.funds }));
+    var draftBase = fingerprint(JSON.stringify({ p: B.portfolio.platforms, f: B.portfolio.funds, w: (B.portfolio.watch || []).map(function (x) { return [x.name, x.isin, x.sleeve]; }) }));
     try { var saved = JSON.parse(store.getItem("plx2_draft") || "null"); if (saved && saved.base === draftBase && saved.pf) { pf = saved.pf; S.dirty = true; } } catch (e) { /* ignore */ }
 
     // ---------------------------------------------------------------- model caches
@@ -4035,7 +6077,7 @@ DARK {
       return '<section class="x-card' + (opts.cls ? " " + opts.cls : "") + '"' + (opts.id ? ' id="' + opts.id + '"' : "") + '><div class="x-head"><span class="x-title">' + esc(title) + '</span><span class="sp"></span>' + (tools || "") +
         (opts.expand ? '<button type="button" class="x-icon" data-act="sheet" data-arg="' + esc(opts.expand) + '" aria-label="Open ' + esc(title) + '">' + ICON_EXPAND + "</button>" : "") + "</div>" + (opts.sub ? '<div class="x-sub">' + opts.sub + "</div>" : "") + body + "</section>";
     }
-    function chart(id) { return '<div class="x-body"><div class="x-chart" data-chart="' + id + '"></div></div>'; }
+    function chart(id, empty) { return '<div class="x-body"><div class="x-chart" data-chart="' + id + '"' + (empty ? ' data-empty="' + esc(empty) + '"' : "") + "></div></div>"; }
     function kpi(key, label, value, sub, subCls, cls) {
       return '<button type="button" class="x-kpi' + (cls ? " " + cls : "") + '" data-act="info" data-arg="' + key + '"><div class="l">' + esc(label) + '</div><div class="v">' + value + '</div><div class="s ' + (subCls || "") + '">' + sub + "</div></button>";
     }
@@ -4049,12 +6091,18 @@ DARK {
       return '<aside class="x-side"><div class="x-brand"><b>Portfolio</b><span>Lab</span><em>P</em></div><nav class="x-nav">' + nav + "</nav>" +
         '<div class="x-side-sp"></div><div class="x-side-status">' + label + '<span class="x-chip">Prices ' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>" + (S.dirty ? '<span class="x-chip bad">Unsaved</span>' : "") + "</div>" + up +
         '<button type="button" class="x-nav-i act' + (S.dirty ? " hot" : "") + '" data-act="sheet" data-arg="save" title="Save">' + ICONS.save + "<span>Save</span>" + (S.dirty ? "<i></i>" : "") + "</button>" +
-        '<button type="button" class="x-nav-i act" data-act="theme" title="Theme: ' + S.theme + '">' + ICON_THEME + "<span>Theme: " + S.theme + "</span></button>" +
+        '<button type="button" class="x-nav-i act" data-act="sheet" data-arg="brief" title="Briefing">' + ICONS.brief + "<span>Briefing</span></button>" +
+        '<button type="button" class="x-nav-i act" data-act="sheet" data-arg="look" title="Look">' + ICON_THEME + "<span>Look</span></button>" +
         '<button type="button" class="x-nav-i act fold" data-act="nav.toggle" aria-label="' + (S.nav === "open" ? "Collapse" : "Expand") + ' the side bar">' + (S.nav === "open" ? ICONS.fold : ICONS.unfold) + "<span>Collapse</span></button></aside>";
     }
-    function mbar() {                                    // phones only (CSS): the menu button, the page name and the unsaved mark
+    function tabs() {                                    // phones only (CSS): the bottom tab bar
+      return '<nav class="x-tabs">' + PAGES.map(function (p) {
+        return '<button type="button" data-act="page" data-arg="' + p[0] + '" aria-pressed="' + (S.page === p[0]) + '">' + ICONS[p[0]] + "<span>" + p[1] + "</span></button>";
+      }).join("") + '<button type="button" data-act="nav.menu" aria-pressed="' + !!S.drawer + '">' + ICONS.menu + "<span>More</span>" + (S.dirty ? "<i></i>" : "") + "</button></nav>";
+    }
+    function mbar() {                                    // phones only (CSS): the page name and the unsaved mark
       var name = PAGES.filter(function (p) { return p[0] === S.page; })[0][1];
-      return '<header class="x-mbar"><button type="button" class="x-icon" data-act="nav.menu" aria-label="Menu">' + ICONS.menu + '</button><span class="x-mtitle">' + name + "</span>" +
+      return '<header class="x-mbar"><span class="x-mtitle">' + name + "</span>" + (env.cloud && !S.up.busy ? '<button type="button" class="x-icon" data-act="cloud.update" aria-label="Update prices">' + ICONS.update + "</button>" : "") +
         (S.up.busy ? '<span class="x-chip warn">' + esc(S.up.msg || "Starting") + "</span>" : S.dirty ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' :
           '<span class="x-chip">' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>") + "</header>";
     }
@@ -4067,7 +6115,7 @@ DARK {
         kpi("gain", "Gain", '<span class="' + sign(X.gain) + '">' + esc(F.signedGbp(X.gain)) + "</span>", esc(X.gainPct === null ? "" : F.signedPct(X.gainPct, 1)), sign(X.gain)) +
         kpi("ret", "Return", esc(F.pct(yr ? X.twrYear : X.twr, 1)) + (yr ? "<small>a year</small>" : ""), "Money-weighted " + esc(X.mwr === null ? "n/a" : F.pct(X.mwr, 1))) +
         ["sp500", "ftse100"].map(function (id) {
-          var b = bs[id]; return kpi("bench", "vs " + benchName(id), '<span class="' + sign(b.diff) + '">' + esc(F.signedGbp(b.diff)) + "</span>", esc(benchName(id)) + " instead " + esc(F.gbpCompact(b.same)));
+          var b = bs[id]; return kpi("bench", "vs " + benchName(id), '<span class="' + sign(b.diff) + '">' + esc(F.signedGbp(b.diff)) + "</span>", "Instead " + esc(F.gbpCompact(b.same)));
         }).join("") +
         kpi("dd", "Worst fall", esc(F.pct(X.maxDrawdown, 1)), "Time-weighted") + kpi("vol", "Volatility", esc(F.pct(X.vol, 1)), "A year") + "</div>";
       var keys = B.portfolio.benchmarks.map(function (b) {
@@ -4106,7 +6154,7 @@ DARK {
     function fundRows(limit) {
       var rows = fundReturns(), shown = rows.length > limit ? rows.slice(0, Math.max(limit - 1, 1)) : rows;
       return '<div class="x-row hdr"><span></span><span>Fund</span><span class="r">Value</span><span class="r">Return' + (S.range === "ALL" ? "" : " " + S.range) + "</span></div>" + shown.map(function (r) {
-        return '<div class="x-row' + (S.hl === r.id ? " is-sel" : "") + '" data-act="hl" data-arg="' + esc(r.id) + '">' + eye(r.id) + '<span class="two"><span>' + esc(r.short) + '</span><span class="sub">' + esc(r.platform) + "</span></span>" +
+        return '<div class="x-row tap' + (S.hl === r.id ? " is-sel" : "") + '" data-act="sheet" data-arg="fund:' + esc(r.id) + '">' + eye(r.id) + '<span class="two"><span>' + esc(r.short) + '</span><span class="sub">' + esc(r.platform) + "</span></span>" +
           '<span class="r">' + esc(F.gbp(r.value)) + '</span><span class="r">' + (r.ret === null || r.value <= 0 ? '<span class="muted">sold</span>' : '<span class="x-pill ' + sign(r.ret) + '">' + esc(F.signedPct(r.ret, 1)) + "</span>") + "</span></div>";
       }).join("") + (shown.length < rows.length ? '<button type="button" class="x-row more" data-act="sheet" data-arg="funds"><span>All ' + rows.length + ' funds</span><span class="r">\u203a</span></button>' : "");
     }
@@ -4182,6 +6230,8 @@ DARK {
     // ---------------------------------------------------------------- OPTIMISE (optimise2.js)
     var O = Opt({ S: S, B: B, pf: function () { return pf; }, model: model, kpi: kpi, card: card, chart: chart, seg: seg, esc: esc, acctByName: acctByName, acctChip: acctChip,
       taxFree: taxFree, newTotal: newTotal, benchName: benchName, sleeveName: sleeveName, sleeveGroup: sleeveGroup, BCOLOR: BCOLOR, GROUPS: GROUPS, F: F, C: C, E: E, P: P, PL: PL });
+    var FU = Funds2.create({ S: S, B: B, esc: esc, F: F, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, card: card, kpi: kpi, touch: function () { touch(); } });
+    var BR = Brief2.create({ S: S, B: B, esc: esc, F: F, C: C, env: env, proposal: function () { return O.proposal(); } });
     var proposal = O.proposal, trades = O.trades, mixStats = O.mixStats, currentWeights = O.currentWeights, optPage = O.optPage, optCharts = O.optCharts, moneyRows = O.moneyRows, tradesSheet = O.tradesSheet;
 
     // ---------------------------------------------------------------- HOLDINGS
@@ -4190,7 +6240,13 @@ DARK {
       var cols = "grid-template-columns:minmax(0,1fr) auto 78px";
       var accts = '<div class="x-rows">' + '<div class="x-row hdr" style="' + cols + '"><span>Account</span><span></span><span class="r">Value</span></div>' + pf.platforms.map(function (p) {
         return '<button type="button" class="x-row' + (S.hold.platform === p.name ? " is-sel" : "") + '" style="' + cols + '" data-act="hold.platform" data-arg="' + esc(p.name) + '"><span>' + esc(p.name) + "</span>" + acctChip(p) + '<span class="r">' + esc(F.gbp(val[p.name] || 0)) + "</span></button>";
-      }).join("") + '<button type="button" class="x-row more" data-act="plat.add"><span>Add an account</span></button></div>' + acctTotals(m);
+      }).join("") + '<button type="button" class="x-row' + (S.hold.watch ? " is-sel" : "") + '" style="' + cols + '" data-act="hold.watch"><span>Watch list</span><span></span><span class="r muted">' + (pf.watch || []).length + ((pf.watch || []).length === 1 ? " fund" : " funds") + "</span></button>" +
+        '<button type="button" class="x-row more" data-act="plat.add"><span>Add an account</span></button></div>' + acctTotals(m);
+      if (S.hold.watch) {
+        var wf = (pf.watch || []).filter(function (x) { return x.id === S.hold.wsel; })[0] || (pf.watch || [])[0];
+        return '<main class="x-page pg-hold"><div class="main">' + card("Accounts", '<span class="x-chip">' + pf.platforms.length + "</span>", accts) + '<div class="right one">' + FU.watchCard() + "</div>" +
+          '<div class="right one">' + card(wf ? wf.short || wf.name : "Watch list", wf ? '<button type="button" class="x-link" data-act="sheet" data-arg="watch:' + esc(wf.id) + '">Details</button>' : "", chart("wprice", wf ? "Prices arrive with the next Update prices" : "Add a fund to see its price history")) + "</div></div></main>";
+      }
       var plat = acctByName(S.hold.platform), funds = pf.funds.filter(function (f) { return plat && f.platform === plat.name; });
       var fr = fundReturns(), stat = {}; fr.forEach(function (r) { stat[r.id] = r; });
       var table = '<div class="x-pane"><table class="x-table x-ftab"><colgroup><col><col style="width:128px"><col style="width:112px"><col style="width:72px"><col style="width:92px"><col style="width:84px"><col style="width:34px"></colgroup><tr><th>Fund</th><th>ISIN</th><th>Sleeve</th><th>Units</th><th>Value</th><th>Return</th><th></th></tr>' +
@@ -4199,7 +6255,7 @@ DARK {
             (st ? "<td>" + esc(F.num(st.units || 0, 2)) + "</td><td>" + esc(F.gbp(st.value || 0)) + "</td><td>" + (st.ret === null || st.ret === undefined ? "" : '<span class="x-pill ' + sign(st.ret) + '">' + esc(F.signedPct(st.ret, 1)) + "</span>") + "</td>"
               : '<td colspan="3"><span class="x-chip">Prices next run</span></td>') +
             "<td>" + (st ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(f.id) + '" aria-label="Performance">\u203a</button>' : "") + "</td></tr>"; }).join("") + "</table></div>";
-      var mid = '<div class="right">' + card(plat ? plat.name : "No account", (plat ? acctChip(plat) + '<button type="button" class="x-link" data-act="sheet" data-arg="platform">Edit</button>' + '<button type="button" class="x-btn" data-act="sheet" data-arg="addfund">Add fund</button>' : ""), table) +
+      var mid = '<div class="right">' + card(plat ? plat.name : "No account", (plat ? acctChip(plat) + '<button type="button" class="x-link" data-act="sheet" data-arg="platform">Edit</button>' + '<button type="button" class="x-btn" data-act="nf.open" data-arg="account">Add fund</button>' : ""), table) +
         card("Value in this account", "", chart("platvalue")) + "</div>";
       var f = fundById(S.hold.fund) || funds[0];
       if (f && !S.hold.fund) { S.hold.fund = f.id; }
@@ -4236,6 +6292,7 @@ DARK {
       }
       var mf = f ? m.funds.filter(function (x) { return x.id === f.id; })[0] : null;
       if (mf) { out.price = priceChart(mf, f); }
+      if (S.hold.watch) { var w0 = (pf.watch || []).filter(function (x) { return x.id === S.hold.wsel; })[0] || (pf.watch || [])[0]; var wc = w0 && FU.watchChart(w0.id); if (wc) { out.wprice = wc; } }
       return out;
     }
 
@@ -4292,12 +6349,20 @@ DARK {
       } else if (sh === "platform") {
         var pl = acctByName(S.hold.platform); small = true; title = "Account";
         body = pl ? '<div class="x-field"><label for="p-name">Name</label><input id="p-name" class="x-input wide" style="width:260px" data-act="plat.name" value="' + esc(pl.name) + '"></div><div class="x-field"><span class="lab">Type</span>' + seg("plat.kind", KINDS, pl.kind || "other", "sm") + '</div><div class="x-field"><span></span><button type="button" class="x-btn danger" data-act="plat.del">Remove account</button></div>' + (S.hold.err ? '<div class="x-field"><span class="neg">' + esc(S.hold.err) + "</span></div>" : "") : "";
+      } else if (sh === "brief") {
+        var bs = BR.sheet(); return frame(bs.title, bs.body, false, "", true, bs.sub);
+      } else if (sh === "look") {
+        title = "Look"; small = true;
+        var dark = S.theme === "dark";
+        body = '<div class="x-field"><span class="lab">Mode</span>' + seg("theme", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], S.theme, "sm") + '</div><div class="x-looks">' + LOOKS.list.map(function (l) {
+          var c = dark ? l.dark : l.light;
+          return '<button type="button" class="x-look' + (S.look === l.id ? " on" : "") + '" data-act="look" data-arg="' + l.id + '" style="background:' + c[0] + ";color:" + c[4] + '"><span class="x-lk-card" style="background:' + c[1] + '"><svg viewBox="0 0 60 22" preserveAspectRatio="none"><path d="M0 18 L12 14 L22 16 L34 8 L46 10 L60 3" fill="none" stroke="' + c[3] + '" stroke-width="2.2"/></svg><i style="background:' + c[2] + '"></i></span><b>' + esc(l.name) + "</b></button>";
+        }).join("") + "</div>";
+        return frame(title, body, true, "", true, LOOKS.list.filter(function (l) { return l.id === S.look; })[0].name);
       } else if (sh === "addfund") {
-        small = true; title = "Add a fund to " + (S.hold.platform || "");
-        body = '<div class="x-field"><label for="n-name">Name</label><input id="n-name" class="x-input wide" style="width:300px" data-act="nf.name" value="' + esc(S.nf.name || "") + '"></div>' +
-          '<div class="x-field"><label for="n-isin">ISIN</label><input id="n-isin" class="x-input wide" style="width:170px" data-act="nf.isin" value="' + esc(S.nf.isin || "") + '"></div>' +
-          '<div class="x-field"><span class="lab">Sleeve</span><select class="x-select" style="max-width:260px" data-act="nf.sleeve"><option value="">Choose</option>' + B.sleeves.map(function (s) { return '<option value="' + s.id + '"' + (S.nf.sleeve === s.id ? " selected" : "") + ">" + esc(sleeveName[s.id]) + "</option>"; }).join("") + "</select></div>" +
-          (S.nf.err ? '<div class="x-field"><span class="neg">' + esc(S.nf.err) + "</span></div>" : "") + '<div class="x-field"><span></span><button type="button" class="x-btn primary" data-act="nf.save">Add</button></div>';
+        var nfs = FU.sheet(); return frame(nfs.title, nfs.body, true, "", true, nfs.sub);
+      } else if (/^watch:/.test(sh)) {
+        var ws = FU.watchSheet(sh.slice(6)); if (!ws) { return ""; } return frame(ws.title, ws.body, false, "grid-template-rows:auto minmax(0,1fr) auto", false, ws.sub);
       } else if (sh === "save") {
         small = true; title = "Save";
         var g = S.gh;
@@ -4327,7 +6392,7 @@ DARK {
     }
     function frame(title, body, small, rows, scroll, sub) {                // a sheet; it animates only on the render that opens it
       return '<div class="x-scrim' + (S.sheet !== S.shownSheet ? " fresh" : "") + '" data-act="sheet.close"><div class="x-sheet' + (small ? " sm" : "") + '" data-stop="1" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
-        '<div class="x-grab" aria-hidden="true"></div><div class="x-head"><span class="x-ttl"><span class="x-title">' + esc(title) + "</span>" + (sub ? '<span class="x-st">' + esc(sub) + "</span>" : "") + '</span><span class="sp"></span>' +
+        '<div class="x-head"><span class="x-ttl"><span class="x-title">' + esc(title) + "</span>" + (sub ? '<span class="x-st">' + esc(sub) + "</span>" : "") + '</span><span class="sp"></span>' +
         '<button type="button" class="x-close" data-act="sheet.close" aria-label="Close">' + ICONS.close + '</button></div><div class="x-sheet-body' + (scroll ? " scroll" : "") + '"' + (rows ? ' style="' + rows + '"' : "") + ">" + body + "</div></div></div>";
     }
     function sheetTable(sh) {
@@ -4351,19 +6416,20 @@ DARK {
     function popHtml() {
       if (!S.pop || !INFO[S.pop.key]) { return ""; }
       var i = INFO[S.pop.key];
-      return '<div class="x-scrim" style="background:transparent" data-act="pop.close"><div class="x-pop' + (S.shownPop !== S.pop.key ? " fresh" : "") + '" style="left:' + Math.round(S.pop.x) + "px;top:" + Math.round(S.pop.y) + 'px"><b>' + esc(i[0]) + "</b>" + esc(i[1]) + "</div></div>";
+      return '<div class="x-scrim x-popscrim" style="background:transparent" data-act="pop.close"><div class="x-pop' + (S.shownPop !== S.pop.key ? " fresh" : "") + '" style="left:' + Math.round(S.pop.x) + "px;top:" + Math.round(S.pop.y) + 'px"><b>' + esc(i[0]) + "</b>" + esc(i[1]) + "</div></div>";
     }
 
     // ---------------------------------------------------------------- public
     function html() {
       var page = S.page === "optimise" ? optPage() : S.page === "holdings" ? holdPage() : perfPage();
-      return '<div class="x-app" data-nav="' + S.nav + '"' + (S.drawer ? ' data-drawer="' + (S.shownDrawer ? "1" : "fresh") + '"' : "") + ">" + side() + '<div class="x-content">' + mbar() + page + "</div>" +
+      return '<div class="x-app" data-nav="' + S.nav + '"' + (S.drawer ? ' data-drawer="' + (S.shownDrawer ? "1" : "fresh") + '"' : "") + ">" + side() + '<div class="x-content">' + mbar() + page + "</div>" + tabs() +
         (S.drawer ? '<div class="x-drawer-scrim" data-act="nav.menu"></div>' : "") + "</div>" + sheetHtml() + popHtml();
     }
     function charts() {
       var c = S.page === "optimise" ? optCharts(false) : S.page === "holdings" ? holdCharts() : perfCharts(false), sh = S.sheet;
       if (sh && /^(perfMain|risk|rets|expo|hold)$/.test(sh)) { c["sheet:" + sh] = perfCharts(true)[sh]; }
       if (sh && /^(frontier|outcome|dumbbell)$/.test(sh)) { c["sheet:" + sh] = optCharts(true)[sh]; }
+      if (sh && /^watch:/.test(sh)) { var wcs = FU.watchChart(sh.slice(6)); if (wcs) { c["sheet:" + sh] = wcs; } }
       if (sh && /^fund:/.test(sh)) {
         var id = sh.slice(5), mf = model().funds.filter(function (x) { return x.id === id; })[0];
         if (mf) { c["sheet:fundchart:" + id] = priceChart(mf, fundById(id)); }
@@ -4398,18 +6464,32 @@ DARK {
           held = t.type === "sell" ? Math.max(held - t.units, 0) : held + t.units;
         }
       }
+      var wl = pf.watch || [];
+      if (wl.length > 60) { return "At most 60 funds on the watch list."; }
+      for (var q = 0; q < wl.length; q++) {
+        var wn = wl[q].short || wl[q].name || "A watched fund";
+        if (!String(wl[q].name || "").trim() || String(wl[q].name).length > 120) { return "Every watched fund needs a name of up to 120 characters."; }
+        if (wl[q].isin && !isinOk(wl[q].isin)) { return wn + ": the ISIN is not valid."; }
+        if (wl[q].sleeve && !ids[wl[q].sleeve]) { return wn + ": unknown sleeve."; }
+        if (wl[q].symbol && !SYMBOL.test(wl[q].symbol)) { return wn + ": the price symbol is not valid."; }
+      }
       return "";
     }
     function savedText() {                               // config/holdings.json as the launcher reads it (ASCII, one fund per entry)
       var doc = { platforms: pf.platforms.map(function (p) { return { name: p.name, kind: p.kind || "other" }; }), funds: pf.funds.map(function (f) {
         var o = { name: f.name, short: f.short || undefined, isin: f.isin || "", platform: f.platform, sleeve: f.sleeve || null, symbol: f.symbol || undefined, transactions: f.transactions };
         Object.keys(o).forEach(function (k) { if (o[k] === undefined) { delete o[k]; } }); return o; }) };
+      if ((pf.watch || []).length) {
+        doc.watch = pf.watch.map(function (f) { var o = { name: f.name, short: f.short || undefined, isin: f.isin || "", sleeve: f.sleeve || null, symbol: f.symbol || undefined }; Object.keys(o).forEach(function (k) { if (o[k] === undefined) { delete o[k]; } }); return o; });
+      }
       return JSON.stringify(doc, null, 1).replace(/[\u007f-\uffff]/g, function (c) { return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4); }) + "\n";
     }
     function persistGh() { try { store.setItem("plx2_gh", JSON.stringify({ user: S.gh.user, remember: S.gh.remember, token: S.gh.remember ? S.gh.token : "" })); } catch (e) { /* ignore */ } }
     function touch() { S.version++; S.dirty = true; cache = {}; try { store.setItem("plx2_draft", JSON.stringify({ base: draftBase, pf: pf })); } catch (e) { /* ignore */ } }
     function numIn(v) { var t = String(v).replace(/[,\s\u00a3]/g, ""); return /^\d+(\.\d+)?$/.test(t) ? +t : null; }
     function act(name, value, d) {
+      if (name === "brief.run") { return BR.act(name); }
+      if (/^(nf\.|watch\.|hold\.watch)/.test(name)) { var fr = FU.act(name, value, d || {}); if (fr !== undefined) { return fr; } }
       d = d || {}; var arg = d.arg, o = S.opt;
       switch (name) {
         case "page": S.page = arg; S.sheet = null; S.drawer = false; return "full";
@@ -4422,7 +6502,8 @@ DARK {
         case "fund.eye": S.hidden[arg] = d.checked === undefined ? !S.hidden[arg] : !d.checked; if (!S.hidden[arg]) { delete S.hidden[arg]; } return "full";
         case "fund.all": S.hidden = {}; if (arg === "0") { model().funds.forEach(function (f) { S.hidden[f.id] = true; }); } return "full";
         case "tile": var tk = String(arg).split(":"); if (S.tiles[tk[0]] !== undefined) { S.tiles[tk[0]] = tk[1]; } return "full";
-        case "theme": S.theme = { auto: "light", light: "dark", dark: "auto" }[S.theme] || "auto"; try { store.setItem("plx2_theme", S.theme); } catch (e) { /* ignore */ } return "theme";
+        case "theme": S.theme = ["auto", "light", "dark"].indexOf(arg) >= 0 ? arg : { auto: "light", light: "dark", dark: "auto" }[S.theme] || "auto"; try { store.setItem("plx2_theme", S.theme); } catch (e) { /* ignore */ } return "theme";
+        case "look": if (LOOKS.list.some(function (l) { return l.id === arg; })) { S.look = arg; try { store.setItem("plx2_look", arg); } catch (e) { /* ignore */ } } return "theme";
         case "sheet": S.sheet = arg; S.pop = null; return "full";
         case "sheet.close": S.sheet = null; return "full";
         case "info": S.pop = { key: arg, x: d.x || 20, y: d.y || 120 }; return "full";
@@ -4431,6 +6512,7 @@ DARK {
         case "opt.custom": o.custom = Math.min(0.18, Math.max(0.04, Math.round((o.custom + 0.005 * +arg) * 1000) / 1000)); return "full";
         case "opt.cap": o.cap = Math.min(100, Math.max(10, o.cap + 5 * +arg)); return "full";
         case "opt.cash": o.cash = Math.min(50, Math.max(0, o.cash + 5 * +arg)); return "full";
+        case "opt.band": o.band = Math.min(5, Math.max(0, (+o.band || 0) + +arg)); return "full";
         case "opt.method": o.method = value; return "full";
         case "opt.money": var nv = numIn(value); if (nv !== null && acctByName(arg)) { o.newMoney[arg] = nv; } return "full";
         case "opt.holdOnly": o.holdOnly = !!d.checked; return "full";
@@ -4439,8 +6521,8 @@ DARK {
         case "opt.include": o.include[arg] = !!d.checked; return "full";
         case "opt.pick": o.pick[arg] = String(value || ""); try { store.setItem("plx2_picks", JSON.stringify(o.pick)); } catch (e) { /* ignore */ } return "full";
         case "opt.pref": o.pref[arg] = +value; return "full";
-        case "opt.reset": o.include = {}; B.universe.core11.forEach(function (id) { o.include[id] = true; }); o.pref = {}; o.cap = 40; o.cash = 0; o.method = PY.base_method || "erc"; o.holdOnly = null; o.auto = true; return "full";
-        case "hold.platform": S.hold.platform = arg; S.hold.fund = null; return "full";
+        case "opt.reset": o.include = {}; (Opt.DEFAULT_INCLUDE || B.universe.core11).forEach(function (id) { if (B.history.data[id]) { o.include[id] = true; } }); o.pref = {}; o.cap = 40; o.cash = 0; o.band = 2; o.method = PY.base_method || "erc"; o.holdOnly = null; o.auto = true; return "full";
+        case "hold.platform": S.hold.platform = arg; S.hold.fund = null; S.hold.watch = false; return "full";
         case "hold.fund": S.hold.fund = arg; S.hold.warn = ""; return "full";
         case "plat.add": var k = 1; while (pf.platforms.some(function (p) { return p.name === "New account " + k; })) { k++; } pf.platforms.push({ name: "New account " + k, kind: "isa" }); S.hold.platform = "New account " + k; S.sheet = "platform"; touch(); return "full";
         case "plat.name":
@@ -4454,16 +6536,6 @@ DARK {
           return "full";
         case "plat.kind": var p2 = acctByName(S.hold.platform); if (p2) { p2.kind = arg; touch(); } return "full";
         case "plat.del": delete o.newMoney[S.hold.platform]; pf.platforms = pf.platforms.filter(function (p) { return p.name !== S.hold.platform; }); pf.funds = pf.funds.filter(function (f) { return f.platform !== S.hold.platform; }); S.hold.platform = pf.platforms[0] ? pf.platforms[0].name : null; S.hold.fund = null; S.sheet = null; touch(); return "full";
-        case "nf.name": S.nf.name = value; return "none";
-        case "nf.isin": S.nf.isin = String(value).trim().toUpperCase(); return "none";
-        case "nf.sleeve": S.nf.sleeve = value; return "none";
-        case "nf.save":
-          var nm2 = String(S.nf.name || "").trim(), isin = S.nf.isin || "";
-          if (!nm2 || !S.hold.platform) { S.nf.err = "Enter a name."; return "full"; }
-          if (isin && !isinOk(isin)) { S.nf.err = "That is not a valid ISIN (12 characters, like IE00BK5BQT80)."; return "full"; }
-          var n = 1; while (fundById("u" + n)) { n++; }
-          pf.funds.push({ id: "u" + n, name: nm2, short: nm2, isin: isin, platform: S.hold.platform, sleeve: S.nf.sleeve || null, transactions: [] });
-          S.hold.fund = "u" + n; S.nf = {}; S.sheet = null; touch(); return "full";
         case "tx.date": S.hold.newDate = value; return "none";
         case "tx.type": S.hold.newType = arg || value; return arg ? "full" : "none";
         case "tx.amount": S.hold.newAmount = value; return "none";
@@ -4521,11 +6593,17 @@ DARK {
     function download(name, text) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
     var env = Object.assign({ storage: storage || undefined, download: download, fetch: typeof fetch === "function" ? fetch.bind(window) : null, wide: window.innerWidth >= 1600 }, extra || {});
     var app = create(data, env);
-    function applyTheme() { var t = app.state.theme; if (t === "auto") { document.documentElement.removeAttribute("data-theme"); } else { document.documentElement.setAttribute("data-theme", t); } }
+    function applyTheme() {
+      var t = app.state.theme, h = document.documentElement; h.setAttribute("data-look", app.state.look);
+      if (t === "auto") { h.removeAttribute("data-theme"); } else { h.setAttribute("data-theme", t); }
+      var meta = document.querySelector('meta[name="theme-color"]'), bg = getComputedStyle(document.body).backgroundColor;
+      if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); } meta.content = bg;
+    }
     function enter() { rootEl.classList.add("x-enter"); clearTimeout(enterTimer); enterTimer = setTimeout(function () { rootEl.classList.remove("x-enter"); }, 1500); }
     function render() {
+      var ae = document.activeElement, keep = ae && ae.id && rootEl.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) ? { id: ae.id, s: ae.selectionStart, e: ae.selectionEnd } : null;
       rootEl.innerHTML = app.html();
-      var ROW = { funds: [42, 24], contrib: [24, 0], trades: [36, 0], dumbbell: [24, 18] }, changed = false;
+      var ROW = { funds: [42, 24], contrib: [24, 0], trades: [44, 0], dumbbell: [24, 18] }, changed = false;
       var phone = window.matchMedia && window.matchMedia("(max-width: 699px), (max-height: 520px)").matches;      // one scrolling column: fixed counts
       if (phone) { var PH = { funds: 10, contrib: 9, trades: 14, dumbbell: 12 }; Object.keys(PH).forEach(function (k) { if (app.state.fit[k] !== PH[k]) { app.state.fit[k] = PH[k]; changed = true; } }); }
       if (!phone) Array.prototype.forEach.call(rootEl.querySelectorAll("[data-fit]"), function (el) {
@@ -4536,13 +6614,19 @@ DARK {
       if (changed) { rootEl.innerHTML = app.html(); }
       var specs = app.charts();
       Array.prototype.forEach.call(rootEl.querySelectorAll("[data-chart]"), function (el) {
-        var spec = specs[el.getAttribute("data-chart")]; if (!spec) { el.innerHTML = '<div class="x-empty">Nothing to show with these settings</div>'; return; }
+        var spec = specs[el.getAttribute("data-chart")]; if (!spec) { el.innerHTML = '<div class="x-empty">' + esc(el.getAttribute("data-empty") || "Nothing to show with these settings") + "</div>"; return; }
         var opts = spec[1]; if (opts.onPick === "hl") { opts.onPick = function (id) { if ((id || null) !== app.state.hl) { app.act("hl", "", { arg: id }); render(); } }; }
         C[spec[0]](el, opts);
       });
+      if (keep) { var back = document.getElementById(keep.id); if (back) { back.focus(); try { back.setSelectionRange(keep.s, keep.e); } catch (e) { /* not a text field */ } } }
     }
     var ENTER = { page: 1, range: 1, mode: 1 };
+    var closing = false;
     function run(name, value, d) {
+      if (name === "sheet.close" && !closing) {            // let the window slide away first
+        var scrim = rootEl.querySelector(".x-scrim:not(.x-popscrim)");
+        if (scrim) { closing = true; scrim.classList.add("closing"); setTimeout(function () { closing = false; run("sheet.close", value, d); }, 200); return; }
+      }
       var mode = app.act(name, value, d);
       if (mode && typeof mode.then === "function") { render(); mode.then(function (m) { if (m === "full") { render(); } }); return; }
       if (mode === "theme") { applyTheme(); mode = "full"; }
@@ -4556,6 +6640,11 @@ DARK {
       var r = el.getBoundingClientRect();
       run(el.getAttribute("data-act"), el.value, { arg: el.getAttribute("data-arg"), x: Math.min(r.left, window.innerWidth - 300), y: r.bottom + 6 });
     });
+    var liveTimer = null;
+    rootEl.addEventListener("input", function (ev) {       // search boxes act while you type
+      var el = ev.target; if (!el.hasAttribute || !el.hasAttribute("data-live")) { return; }
+      clearTimeout(liveTimer); liveTimer = setTimeout(function () { run(el.getAttribute("data-act"), el.value, { arg: el.getAttribute("data-arg") }); }, 160);
+    });
     rootEl.addEventListener("change", function (ev) {
       var el = ev.target, name = el.getAttribute && el.getAttribute("data-act"); if (!name) { return; }
       run(name, el.value, { arg: el.getAttribute("data-arg"), checked: el.type === "checkbox" ? el.checked : undefined });
@@ -4567,10 +6656,15 @@ DARK {
       shownBase(); var st = app.state; st.shownSheet = st.sheet; st.shownPop = st.pop ? st.pop.key : null; st.shownDrawer = st.drawer;
       document.body.classList.toggle("x-modal", !!st.sheet);
     };
-    var drag = null;                                       // phones: pull a sheet down by its handle or title to close it
-    rootEl.ownerDocument.addEventListener("touchstart", function (ev) { var h = ev.target.closest && ev.target.closest(".x-grab, .x-sheet > .x-head"); drag = h ? { y: ev.touches[0].clientY, el: h.closest(".x-sheet"), dy: 0 } : null; }, { passive: true });
-    rootEl.ownerDocument.addEventListener("touchmove", function (ev) { if (!drag) { return; } drag.dy = Math.max(0, ev.touches[0].clientY - drag.y); drag.el.style.transform = "translateY(" + drag.dy + "px)"; }, { passive: true });
-    rootEl.ownerDocument.addEventListener("touchend", function () { if (!drag) { return; } var d0 = drag; drag = null; if (d0.dy > 90) { run("sheet.close", "", {}); } else { d0.el.style.transform = ""; } });
+    var pushed = false, withHistory = render;              // an open window is a step in the browser history: Back (or the swipe-back gesture) closes it
+    render = function () {
+      withHistory(); var open = !!app.state.sheet;
+      try {
+        if (open && !pushed) { history.pushState({ plxSheet: 1 }, ""); pushed = true; }
+        else if (!open && pushed) { pushed = false; history.back(); }
+      } catch (e) { /* no history (file opened in a viewer) */ }
+    };
+    window.addEventListener("popstate", function () { if (pushed) { pushed = false; if (app.state.sheet) { run("sheet.close", "", {}); } } });
     env.rerender = render;
     applyTheme(); enter(); render();
     window.plxApp = app; window.plxRender = render;
@@ -4585,7 +6679,7 @@ DARK {
    start the app, and the "Update prices" round trip (start the GitHub Actions job, wait for it, reload).
 
    loadBundle({user, token, fetchImpl}) -> Promise {ok, bundle, status, message}
-   dispatch({user, token, job, fetchImpl}) -> Promise {ok, message}             POST .../actions/workflows/portfolio.yml/dispatches
+   dispatch({user, token, job, inputs, fetchImpl}) -> Promise {ok, message}     POST .../actions/workflows/portfolio.yml/dispatches
    waitRun({user, token, since, fetchImpl, sleep, now, every, limit}, tick) -> Promise {ok, message}
        polls the newest workflow_dispatch run created after `since` (ms) until it completes; tick(text) reports progress.
    update(o, tick) -> Promise {ok, message}: dispatch, then waitRun.
@@ -4626,7 +6720,7 @@ DARK {
   function dispatch(o) {
     var f = fetcher(o);
     if (!f || !o.user || !o.token) { return Promise.resolve({ ok: false, message: "Enter your GitHub user name and token." }); }
-    return f(base(o) + "/actions/workflows/" + WORKFLOW + "/dispatches", { method: "POST", headers: headers(o), body: JSON.stringify({ ref: "main", inputs: { job: o.job || "prices" } }) })
+    return f(base(o) + "/actions/workflows/" + WORKFLOW + "/dispatches", { method: "POST", headers: headers(o), body: JSON.stringify({ ref: "main", inputs: Object.assign({ job: o.job || "prices" }, o.inputs || {}) }) })
       .then(function (r) { return r.status === 204 || r.status === 200 ? { ok: true } : { ok: false, message: describe(r.status, "Actions read and write") }; })
       .catch(function () { return { ok: false, message: OFFLINE }; });
   }
@@ -4647,7 +6741,8 @@ DARK {
           var run = runs[0];
           if (!run) { tick("Starting " + clock(now() - started)); return { done: false }; }
           if (run.status !== "completed") { tick((run.status === "in_progress" ? "Fetching " : "Queued ") + clock(now() - started)); return { done: false }; }
-          return { done: true, ok: run.conclusion === "success", message: run.conclusion === "success" ? "Prices updated." : "The GitHub job failed. Its report is portfolio-data/reports/prices.txt." };
+          var job = o.job || "prices";
+          return { done: true, ok: run.conclusion === "success", message: run.conclusion === "success" ? "Done." : "The GitHub job failed. Its report is portfolio-data/reports/" + job + ".txt." };
         });
       }).catch(function () { return { done: false, offline: true }; }).then(function (s) {
         if (s.done) { return { ok: s.ok, message: s.message }; }
@@ -4688,7 +6783,10 @@ DARK {
         if (!r.ok) { onFail(r.message, r.status); return; }
         try { store.setItem(KEY, JSON.stringify({ user: c.user, remember: c.remember, token: c.remember ? c.token : "" })); } catch (e) { /* ignore */ }
         var o = { user: c.user, token: c.token, fetchImpl: f };
-        win.PLXApp2.start(r.bundle, { gh: { user: c.user, token: c.token, remember: c.remember }, cloud: { update: function (tick) { return update(o, tick); }, reload: function () { win.location.reload(); } } });
+        win.PLXApp2.start(r.bundle, { gh: { user: c.user, token: c.token, remember: c.remember }, cloud: {
+          update: function (tick) { return update(o, tick); },
+          run: function (job, inputs, tick) { return update(Object.assign({}, o, { job: job, inputs: inputs }), tick); },
+          reload: function () { win.location.reload(); } } });
       });
     }
     function form(message) {
