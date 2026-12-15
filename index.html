@@ -604,6 +604,58 @@ html[data-look="terminal"] .x-brand b { text-transform: uppercase; letter-spacin
 .x-sum.x-sum6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 @media (max-width: 760px) { .x-sum.x-sum6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
+/* fund explorer (fundx.js) */
+.x-fxsearch .x-input { flex: 1; }
+.x-fxbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.x-tags { display: grid; gap: 6px; margin-top: 8px; }
+.x-tagrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.x-tagrow .lab { width: 118px; flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3); }
+.x-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--sep); border-radius: 13px; background: transparent;
+  color: var(--ink2); font: 600 12px var(--font-ui); cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.x-tag b { font: 600 10.5px var(--font-num); color: var(--ink3); }
+.x-tag.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.x-tag.on b { color: var(--on-accent); opacity: 0.8; }
+.x-fxcount { min-height: 26px; }
+.x-fxwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -20px; padding: 0 20px; }
+.x-fxt { min-width: 1040px; table-layout: auto; }
+.x-fxt th { position: sticky; top: 0; background: var(--sheet); z-index: 1; height: 30px; }
+.x-fxt td { height: 46px; font-variant-numeric: tabular-nums; }
+.x-fxt th.l, .x-fxt td.l { text-align: left; max-width: 340px; min-width: 240px; }
+.x-fxt td.l .x-fxname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.x-fxt td.l .two { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+.x-fxt td.l .two > span:first-child { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.x-fxt td.l .sub { font-size: 11.5px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; }
+.x-fxt tr.tap:hover td { background: var(--fill2); }
+.x-sort { border: 0; background: none; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.x-sort.on { color: var(--accent); }
+.x-spark { width: 64px; height: 20px; display: block; margin-left: auto; overflow: visible; }
+.x-spark path { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.x-spark path.up { stroke: var(--pos); } .x-spark path.dn { stroke: var(--neg); }
+.x-fxtop { gap: 8px; }
+.x-fxtop .sp { flex: 1; }
+.x-fxstats { table-layout: fixed; }
+.x-fxstats td, .x-fxstats th { height: 30px; }
+.x-fxchart { height: 300px; flex: none; padding-top: 10px; }
+@media (max-width: 699px) {
+  .x-tagrow .lab { width: 100%; }
+  .x-fxwrap { margin: 0 -16px; padding: 0 16px; }
+  .x-fxt { min-width: 820px; }
+  .x-fxt th.l, .x-fxt td.l { position: sticky; left: 0; background: var(--sheet); z-index: 2; width: 168px; min-width: 168px; max-width: 168px; box-shadow: 1px 0 0 var(--sep); }
+  .x-fxt th.l { z-index: 3; }
+  .x-fxt th:nth-child(2), .x-fxt td:nth-child(2) { display: none; }
+  .x-fxt td.l .x-chip { display: none; }
+  .x-fxtop { flex-wrap: wrap; }
+  .x-fxtop .sp { flex-basis: 100%; height: 0; }
+  .x-fxtop .x-btn, .x-fxtop > .x-chip { flex: 1; justify-content: center; }
+}
+.x-fxdetail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.x-fxdetail > * { flex: none; }
+.x-tag .chev { display: inline-block; transform: rotate(90deg); transition: transform 0.2s; font-weight: 700; }
+.x-tag.open .chev { transform: rotate(-90deg); }
+.x-tag .x { font-weight: 700; opacity: 0.8; }
+.x-tags { animation: x-drop 0.18s ease-out; }
+@keyframes x-drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
 /* looks.css - written by portfolio_lab/tools/make_looks.py from its LOOKS table; do not edit by hand. */
 
 html[data-look="cobalt"] {
@@ -5788,22 +5840,34 @@ html[data-look="sand"][data-theme="dark"] {
       Object.keys(B.choices || {}).forEach(function (k) { (B.choices[k] || []).forEach(function (c) { add({ name: c.name, isin: c.isin, sleeve: k, ticker: c.ticker || "", kind: c.kind, cost: c.cost_pct }); }); });
       return out;
     }
-    function sheet() {
-      var nf = S.nf, dest = nf.dest || (S.hold.watch ? "watch" : "account"), found = search(nf.q, pool(), 8), link = nf.link ? parseLink(nf.link) : null;
-      var accounts = X.pf().platforms.map(function (p) { return [p.name, p.name]; });
-      var results = nf.q ? (found.length ? found.map(function (e, i) {
+    function results() {
+      var nf = S.nf, found = search(nf.q, pool(), 8);
+      return nf.q ? (found.length ? found.map(function (e, i) {
         return '<button type="button" class="x-pick-main x-res" data-act="nf.pick" data-arg="' + i + '"><span class="two"><span>' + esc(e.name) + '</span><span class="sub">' + esc([e.isin, sleeveName[e.sleeve] || "", e.cost !== null && e.cost !== undefined ? F.pct(e.cost / 100, 2) + " a year" : ""].filter(Boolean).join(" \u00b7 ")) + "</span></span></button>";
       }).join("") : '<div class="x-field"><span class="muted">No match: paste a link or type the ISIN below</span></div>') : "";
+    }
+    function linkMsg() {
+      var link = S.nf.link ? parseLink(S.nf.link) : null;
+      return link && link.message ? '<div class="x-field"><span class="neg">' + esc(link.message) + "</span></div>" : link ? '<div class="x-field"><span class="pos">Found ' + esc([link.isin, link.symbol].filter(Boolean).join(" \u00b7 ")) + "</span></div>" : "";
+    }
+    function details() {
+      var nf = S.nf;
+      return '<div class="x-field"><label for="nf-name">Name</label><input id="nf-name" class="x-input wide" data-act="nf.name" value="' + esc(nf.name || "") + '"></div>' +
+          '<div class="x-field"><label for="nf-isin">ISIN</label><input id="nf-isin" class="x-input" style="width:170px" autocapitalize="characters" data-act="nf.isin" value="' + esc(nf.isin || "") + '"></div>' +
+          '<div class="x-field"><span class="lab">Sleeve</span><select class="x-select" style="max-width:240px" data-act="nf.sleeve"><option value="">Choose</option>' + B.sleeves.map(function (s) { return '<option value="' + s.id + '"' + (nf.sleeve === s.id ? " selected" : "") + ">" + esc(sleeveName[s.id]) + "</option>"; }).join("") + "</select></div>";
+    }
+    function part(key) { return key === "nf-results" ? results() : key === "nf-link" ? linkMsg() : key === "nf-details" ? details() : null; }
+    function sheet() {
+      var nf = S.nf, dest = nf.dest || (S.hold.watch ? "watch" : "account");
+      var accounts = X.pf().platforms.map(function (p) { return [p.name, p.name]; });
       return {
         title: "Add a fund", sub: dest === "watch" ? "Watch list" : nf.account || S.hold.platform || "",
         body: '<div class="x-field"><input id="nf-q" class="x-input wide x-search" type="search" placeholder="Search name, ISIN or ticker" autocomplete="off" autocapitalize="none" data-act="nf.q" data-live="1" value="' + esc(nf.q || "") + '"></div>' +
-          '<div class="x-results">' + results + "</div>" +
+          '<div class="x-results" data-part="nf-results">' + results() + "</div>" +
+          (X.explorer ? '<button type="button" class="x-field x-linkrow" data-act="sheet" data-arg="fx"><span class="lab">Browse all funds</span><span class="muted">' + X.explorer.count() + " funds \u203a</span></button>" : "") +
           '<div class="x-sec">Or paste a link</div><div class="x-field"><input id="nf-link" class="x-input wide" type="url" placeholder="Yahoo, FT, London Stock Exchange or fund page address" autocapitalize="none" data-act="nf.link" data-live="1" value="' + esc(nf.link || "") + '"></div>' +
-          (link && link.message ? '<div class="x-field"><span class="neg">' + esc(link.message) + "</span></div>" : link ? '<div class="x-field"><span class="pos">Found ' + esc([link.isin, link.symbol].filter(Boolean).join(" \u00b7 ")) + "</span></div>" : "") +
-          '<div class="x-sec">Details</div>' +
-          '<div class="x-field"><label for="nf-name">Name</label><input id="nf-name" class="x-input wide" data-act="nf.name" value="' + esc(nf.name || "") + '"></div>' +
-          '<div class="x-field"><label for="nf-isin">ISIN</label><input id="nf-isin" class="x-input" style="width:170px" autocapitalize="characters" data-act="nf.isin" value="' + esc(nf.isin || "") + '"></div>' +
-          '<div class="x-field"><span class="lab">Sleeve</span><select class="x-select" style="max-width:240px" data-act="nf.sleeve"><option value="">Choose</option>' + B.sleeves.map(function (s) { return '<option value="' + s.id + '"' + (nf.sleeve === s.id ? " selected" : "") + ">" + esc(sleeveName[s.id]) + "</option>"; }).join("") + "</select></div>" +
+          '<div data-part="nf-link">' + linkMsg() + "</div>" +
+          '<div class="x-sec">Details</div><div data-part="nf-details">' + details() + "</div>" +
           '<div class="x-field"><span class="lab">Add to</span>' + X.seg("nf.dest", [["account", "An account"], ["watch", "Watch list"]], dest, "sm") + "</div>" +
           (dest === "account" ? '<div class="x-field"><span class="lab">Account</span><select class="x-select" data-act="nf.account">' + accounts.map(function (a) { return '<option value="' + esc(a[0]) + '"' + ((nf.account || S.hold.platform) === a[0] ? " selected" : "") + ">" + esc(a[1]) + "</option>"; }).join("") + "</select></div>" : "") +
           (nf.err ? '<div class="x-field"><span class="neg">' + esc(nf.err) + "</span></div>" : "") +
@@ -5814,12 +5878,12 @@ html[data-look="sand"][data-theme="dark"] {
       var nf = S.nf;
       switch (name) {
         case "nf.open": S.nf = { dest: d.arg === "watch" ? "watch" : "account" }; S.sheet = "addfund"; return "full";
-        case "nf.q": nf.q = value; return "full";
+        case "nf.q": nf.q = value; return "part:nf-results";
         case "nf.link":
           nf.link = value; var l = parseLink(value);
           if (l.isin) { nf.isin = l.isin; } if (l.symbol) { nf.symbol = l.symbol; }
           if (l.isin) { var known = pool().filter(function (e) { return e.isin === l.isin; })[0]; if (known) { nf.name = nf.name || known.name; nf.sleeve = nf.sleeve || known.sleeve; } }
-          return "full";
+          return "part:nf-link,nf-details";
         case "nf.pick": var e = search(nf.q, pool(), 8)[+d.arg]; if (e) { nf.name = e.name; nf.isin = e.isin; nf.sleeve = e.sleeve || ""; nf.symbol = ""; nf.q = ""; } return "full";
         case "nf.name": nf.name = value; return "none";
         case "nf.isin": nf.isin = String(value).trim().toUpperCase(); return "none";
@@ -5862,7 +5926,7 @@ html[data-look="sand"][data-theme="dark"] {
         return "<tr class=\"" + (S.hold.wsel === f.id ? "sel" : "") + '" data-act="watch.sel" data-arg="' + esc(f.id) + '"><td>' + esc(f.short || f.name) + "</td><td>" + esc(sleeveName[f.sleeve] || "Choose") + "</td>" + (f.monthly ? "<td>" + pctCell(st.y1) + "</td><td>" + pctCell(st.y3) + "</td>" : '<td colspan="2"><span class="muted">Next update</span></td>') +
           '<td><button type="button" class="x-icon x-go" data-act="sheet" data-arg="watch:' + esc(f.id) + '" aria-label="Details">\u203a</button></td></tr>';
       }).join("");
-      return X.card("Watch list", '<button type="button" class="x-btn" data-act="nf.open" data-arg="watch">Add fund</button>',
+      return X.card("Watch list", (X.explorer ? '<button type="button" class="x-btn" data-act="sheet" data-arg="fx">Explore funds</button>' : "") + '<button type="button" class="x-btn" data-act="nf.open" data-arg="watch">Add fund</button>',
         '<div class="x-pane">' + (w.length ? '<table class="x-table x-wtab"><colgroup><col><col style="width:150px"><col style="width:84px"><col style="width:84px"><col style="width:34px"></colgroup><tr><th>Fund</th><th>Sleeve</th><th>1 year</th><th>3 years</th><th></th></tr>' + rows + "</table>"
           : '<div class="x-field"><span class="muted">Funds you do not own but want the optimiser to consider</span></div>') + "</div>");
     }
@@ -5881,7 +5945,7 @@ html[data-look="sand"][data-theme="dark"] {
       return ["timeSeries", { labels: f.monthly.months.map(function (m) { return m + "-01"; }), series: [{ id: f.id, label: f.short || f.name, values: f.monthly.values, kind: "portfolio", color: "var(--c-port)", width: 1.8 }],
         fmt: function (v) { return F.num(v, 0); }, gradient: true, endDot: false, legend: [{ label: "Growth of 100", color: "var(--c-port)" }] }];
     }
-    return { sheet: sheet, act: act, watchCard: watchCard, watchSheet: watchSheet, watchChart: watchChart, stats: stats };
+    return { sheet: sheet, part: part, act: act, watchCard: watchCard, watchSheet: watchSheet, watchChart: watchChart, stats: stats };
   }
 
   return { create: create, parseLink: parseLink, isinOk: isinOk, search: search };
@@ -5961,6 +6025,290 @@ html[data-look="sand"][data-theme="dark"] {
 
 </script>
 <script>
+/* fundx.js - the fund explorer: every fund the page can offer (bundle.choices) plus the watch list, filtered by sleeve tags, type and
+   platform, with figures over a chosen period from monthly total returns (bundle.fund_history, kept up to date by the GitHub job):
+   yearly return, volatility, worst fall, Sharpe and Sortino (cash = the money-market sleeve is the risk-free rate), and beta, Treynor
+   and alpha against global equity (the global all-cap sleeve). Tap a fund for its chart and every period, and add it from there.
+
+   PLXFundX.metrics(r, rf, mk) -> {n, ret, vol, mdd, sharpe, sortino, beta, treynor, alpha, corr}
+       r, rf, mk: monthly decimal returns of the same months (rf and mk may hold nulls: rf null counts as 0, mk null months are left
+       out of beta). ret is a yearly rate for 12 months or more. Ratios are null where they cannot be judged.
+   PLXFundX.create(X) -> {count(), sheet(), fundSheet(isin), chart(isin), part(key), act(name, value, d)}
+*/
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) { module.exports = factory(); } else { root.PLXFundX = factory(); }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var PERIODS = [["1y", "1Y", 12], ["3y", "3Y", 36], ["5y", "5Y", 60], ["10y", "10Y", 120], ["max", "Max", 0]];
+  var MARKET = "eq_global_all_cap";
+  var COLS = [["name", "Fund", ""], ["spark", "Trend", ""], ["ret", "Return", "A year over the period"], ["vol", "Volatility", "Yearly swings"],
+    ["mdd", "Worst fall", "Largest drop from a peak"], ["sharpe", "Sharpe", "Return above cash per unit of risk"], ["sortino", "Sortino", "Like Sharpe, counting only falls"],
+    ["beta", "Beta", "Moves with global equity: 1 = the same"], ["treynor", "Treynor", "Return above cash per unit of beta"], ["alpha", "Alpha", "Return beyond what its beta explains, a year"],
+    ["cost", "Cost", "Yearly charge"]];
+  var GROUPS = [["Regions", /^eq_(?!global_(small|value|quality|momentum|min)|us_small|uk_mid)/], ["Factors and size", /^eq_/], ["Sectors", /^sec_/], ["Bonds", /^bd_/], ["Other", /./]];
+
+  function mean(a) { var t = 0; for (var i = 0; i < a.length; i++) { t += a[i]; } return a.length ? t / a.length : null; }
+  function sd(a) { var m = mean(a), t = 0; if (a.length < 2) { return null; } for (var i = 0; i < a.length; i++) { t += (a[i] - m) * (a[i] - m); } return Math.sqrt(t / (a.length - 1)); }
+
+  function metrics(r, rf, mk) {
+    var n = r.length, out = { n: n, ret: null, vol: null, mdd: null, sharpe: null, sortino: null, beta: null, treynor: null, alpha: null, corr: null };
+    if (n < 12) { return out; }
+    var g = 1, peak = 1, mdd = 0, ex = [], down = 0, pairs = [];
+    for (var i = 0; i < n; i++) {
+      g *= 1 + r[i]; if (g > peak) { peak = g; } mdd = Math.max(mdd, 1 - g / peak);
+      var e = r[i] - (rf && rf[i] !== null && rf[i] !== undefined ? rf[i] : 0); ex.push(e); down += Math.min(e, 0) * Math.min(e, 0);
+      if (mk && mk[i] !== null && mk[i] !== undefined) { pairs.push([e, mk[i] - (rf && rf[i] !== null && rf[i] !== undefined ? rf[i] : 0)]); }
+    }
+    out.ret = Math.pow(g, 12 / n) - 1; out.vol = sd(r) * Math.sqrt(12); out.mdd = -mdd;
+    var me = mean(ex), se = sd(ex), dd = Math.sqrt(down / n);
+    out.sharpe = se > 1e-9 ? me / se * Math.sqrt(12) : null;
+    out.sortino = dd > 1e-9 ? me * 12 / (dd * Math.sqrt(12)) : null;
+    if (pairs.length >= 12) {
+      var fx = pairs.map(function (p) { return p[0]; }), mx = pairs.map(function (p) { return p[1]; }), mf = mean(fx), mm = mean(mx), cov = 0, vm = 0, vf = 0;
+      for (var j = 0; j < pairs.length; j++) { cov += (fx[j] - mf) * (mx[j] - mm); vm += (mx[j] - mm) * (mx[j] - mm); vf += (fx[j] - mf) * (fx[j] - mf); }
+      if (vm > 1e-12) {
+        out.beta = cov / vm; out.alpha = (mf - out.beta * mm) * 12; out.corr = vf > 1e-12 ? cov / Math.sqrt(vm * vf) : null;
+        out.treynor = Math.abs(out.beta) >= 0.1 ? me * 12 / out.beta : null;
+      }
+    }
+    return out;
+  }
+
+  function nextMonth(m) { var y = +m.slice(0, 4), k = +m.slice(5, 7) + 1; if (k > 12) { y++; k = 1; } return y + "-" + (k < 10 ? "0" : "") + k; }
+
+  function create(X) {
+    var S = X.S, B = X.B, esc = X.esc, F = X.F, H = X.H, CASH = X.CASH, sleeveName = X.sleeveName;
+    S.fx = S.fx || { q: "", period: "5y", kind: "all", plat: "any", tags: {}, sort: "ret", dir: -1 };
+    var hIndex = {}; (H.months || []).forEach(function (m, i) { hIndex[m] = i; });
+    function hist(id, months) { var d = H.data[id]; return months.map(function (m) { var i = hIndex[m]; return d && i !== undefined && d[i] !== null && d[i] !== undefined ? d[i] : null; }); }
+
+    function pool() {                                  // one entry per ISIN: the offered funds, then watched funds that are not among them
+      var seen = {}, out = [], held = {}, watching = {};
+      X.pf().funds.forEach(function (f) { if (f.isin) { held[f.isin] = true; } });
+      (X.pf().watch || []).forEach(function (f) { if (f.isin) { watching[f.isin] = true; } });
+      Object.keys(B.choices || {}).sort().forEach(function (k) {
+        (B.choices[k] || []).forEach(function (c) {
+          if (!c.isin || seen[c.isin]) { return; } seen[c.isin] = true;
+          var h = (B.fund_history || {})[c.isin];
+          out.push({ isin: c.isin, name: c.name, sleeve: k, kind: c.kind, cost: c.cost_pct, ticker: c.ticker || "", platforms: c.platforms || [], start: h ? h.start : null, r: h ? h.r.map(function (x) { return x / 10000; }) : [], held: !!held[c.isin], watching: !!watching[c.isin] });
+        });
+      });
+      (X.pf().watch || []).forEach(function (f) {
+        if (f.isin && seen[f.isin]) { return; } if (f.isin) { seen[f.isin] = true; }
+        var mo = f.monthly, r = [], start = null;
+        if (mo && mo.values && mo.values.length > 1) { start = mo.months[1]; for (var i = 1; i < mo.values.length; i++) { r.push(mo.values[i] / mo.values[i - 1] - 1); } }
+        out.push({ isin: f.isin || f.symbol || f.id, name: f.name, sleeve: f.sleeve, kind: /\bETFs?\b/i.test(f.name || "") ? "etf" : "fund", cost: null, ticker: f.symbol || "", platforms: [], start: start, r: r, held: !!held[f.isin], watching: true });
+      });
+      return out;
+    }
+    function months(e) { var out = [], m = e.start; for (var i = 0; i < e.r.length; i++) { out.push(m); m = nextMonth(m); } return out; }
+    function stats(e, key) {                           // metrics over the last N months of the fund's history (all of it for Max)
+      var n = (PERIODS.filter(function (p) { return p[0] === key; })[0] || PERIODS[2])[2];
+      if (!e.r.length || (n && e.r.length < n)) { return metrics([], null, null); }
+      var r = n ? e.r.slice(-n) : e.r, ms = months(e).slice(-r.length);
+      return metrics(r, hist(CASH, ms), hist(MARKET, ms));
+    }
+    function matches(e) {
+      var fx = S.fx, words = String(fx.q || "").toLowerCase().split(/\s+/).filter(Boolean), hay = (e.name + " " + e.isin + " " + e.ticker).toLowerCase();
+      if (!words.every(function (w) { return hay.indexOf(w) >= 0; })) { return false; }
+      if (fx.kind !== "all" && e.kind !== fx.kind) { return false; }
+      if (fx.plat !== "any" && e.platforms.length && e.platforms.indexOf(fx.plat) < 0) { return false; }
+      var tags = Object.keys(fx.tags).filter(function (k) { return fx.tags[k]; });
+      return !tags.length || tags.indexOf(e.sleeve) >= 0;
+    }
+    function rows() {
+      var key = S.fx.sort, dir = S.fx.dir, list = pool().filter(matches).map(function (e) { return { e: e, s: stats(e, S.fx.period) }; });
+      var val = function (x) { return key === "name" ? x.e.name.toLowerCase() : key === "cost" ? (x.e.cost === null || x.e.cost === undefined ? null : x.e.cost) : x.s[key]; };
+      return list.sort(function (a, b) {
+        var va = val(a), vb = val(b);
+        if (va === null || va === undefined) { return vb === null || vb === undefined ? a.e.name.localeCompare(b.e.name) : 1; }
+        if (vb === null || vb === undefined) { return -1; }
+        return (va < vb ? -1 : va > vb ? 1 : 0) * dir || a.e.name.localeCompare(b.e.name);
+      });
+    }
+    function pill(v, digits) { return v === null || v === undefined ? '<span class="muted">\u2013</span>' : '<span class="x-pill ' + (v > 0 ? "pos" : v < 0 ? "neg" : "") + '">' + esc(F.signedPct(v, digits === undefined ? 1 : digits)) + "</span>"; }
+    function num(v, d) { return v === null || v === undefined ? '<span class="muted">\u2013</span>' : esc(F.num(v, d === undefined ? 2 : d)); }
+    function pct(v) { return v === null || v === undefined ? '<span class="muted">\u2013</span>' : esc(F.pct(v, 1)); }
+    function spark(e, n) {
+      var r = n ? e.r.slice(-n) : e.r; if (r.length < 2) { return ""; }
+      var g = [1]; r.forEach(function (x) { g.push(g[g.length - 1] * (1 + x)); });
+      var lo = Math.min.apply(null, g), hi = Math.max.apply(null, g), W = 64, Hh = 20, sx = W / (g.length - 1), sy = hi - lo > 1e-9 ? (Hh - 3) / (hi - lo) : 0;
+      var d = g.map(function (v, i) { return (i ? "L" : "M") + (i * sx).toFixed(1) + " " + (Hh - 1.5 - (v - lo) * sy).toFixed(1); }).join("");
+      return '<svg class="x-spark" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none"><path d="' + d + '" class="' + (g[g.length - 1] >= 1 ? "up" : "dn") + '"/></svg>';
+    }
+    function tag(e) { return e.held ? '<span class="x-chip acct">Held</span>' : e.watching ? '<span class="x-chip">Watching</span>' : ""; }
+    function table() {
+      var list = rows(), per = (PERIODS.filter(function (p) { return p[0] === S.fx.period; })[0] || PERIODS[2])[2];
+      var head = "<tr>" + COLS.map(function (c) {
+        var on = S.fx.sort === c[0], sortable = c[0] !== "spark";
+        return "<th" + (c[0] === "name" ? ' class="l"' : "") + (c[2] ? ' title="' + esc(c[2]) + '"' : "") + ">" + (sortable ? '<button type="button" class="x-sort' + (on ? " on" : "") + '" data-act="fx.sort" data-arg="' + c[0] + '">' + esc(c[1]) + (on ? (S.fx.dir < 0 ? " \u2193" : " \u2191") : "") + "</button>" : esc(c[1])) + "</th>";
+      }).join("") + "</tr>";
+      var body = list.map(function (x) {
+        var e = x.e, s = x.s;
+        return '<tr class="tap" data-act="sheet" data-arg="fxf:' + esc(e.isin) + '"><td class="l"><div class="x-fxname"><span class="two"><span>' + esc(e.name) + "</span>" +
+          '<span class="sub">' + esc([sleeveName[e.sleeve] || "No sleeve", e.kind === "etf" ? "ETF" : "Fund", e.ticker].filter(Boolean).join(" \u00b7 ")) + "</span></span>" + tag(e) + "</div></td>" +
+          "<td>" + spark(e, per) + "</td><td>" + pill(s.ret) + "</td><td>" + pct(s.vol) + "</td><td>" + pill(s.mdd, 0) + "</td><td>" + num(s.sharpe) + "</td><td>" + num(s.sortino) + "</td><td>" + num(s.beta) +
+          "</td><td>" + (s.treynor === null ? num(null) : esc(F.signedPct(s.treynor, 1))) + "</td><td>" + (s.alpha === null ? num(null) : pill(s.alpha)) + "</td><td>" + (e.cost === null || e.cost === undefined ? num(null) : esc(F.pct(e.cost / 100, 2))) + "</td></tr>";
+      }).join("");
+      return '<table class="x-table x-fxt"><thead>' + head + "</thead><tbody>" + (body || '<tr><td class="l" colspan="11"><span class="muted">No fund matches these filters</span></td></tr>') + "</tbody></table>";
+    }
+    function counts() {
+      var all = pool(), shown = all.filter(matches).length, withH = all.filter(function (e) { return e.r.length >= 12; }).length;
+      var any = S.fx.q || S.fx.kind !== "all" || S.fx.plat !== "any" || Object.keys(S.fx.tags).some(function (k) { return S.fx.tags[k]; });
+      return '<span class="muted">' + shown + " of " + all.length + " funds" + (withH < all.length ? " \u00b7 " + (all.length - withH) + " still waiting for prices" : "") + "</span>" +
+        (any ? '<button type="button" class="x-link" data-act="fx.clear">Clear filters</button>' : "");
+    }
+    function controls() {
+      var all = pool(), n = {}; all.forEach(function (e) { if (e.sleeve) { n[e.sleeve] = (n[e.sleeve] || 0) + 1; } });
+      var used = {}, groups = GROUPS.map(function (g) {
+        var ids = Object.keys(n).filter(function (k) { return !used[k] && g[1].test(k); }).sort(function (a, b) { return (sleeveName[a] || a).localeCompare(sleeveName[b] || b); });
+        ids.forEach(function (k) { used[k] = true; });
+        return ids.length ? '<div class="x-tagrow"><span class="lab">' + esc(g[0]) + "</span>" + ids.map(function (k) { return '<button type="button" class="x-tag' + (S.fx.tags[k] ? " on" : "") + '" data-act="fx.tag" data-arg="' + esc(k) + '" aria-pressed="' + !!S.fx.tags[k] + '">' + esc(sleeveName[k] || k) + "<b>" + n[k] + "</b></button>"; }).join("") + "</div>" : "";
+      }).join("");
+      var picked = Object.keys(S.fx.tags).filter(function (k) { return S.fx.tags[k]; });
+      return '<div class="x-fxbar">' + X.seg("fx.period", PERIODS.map(function (p) { return [p[0], p[1]]; }), S.fx.period, "sm") +
+        X.seg("fx.kind", [["all", "All"], ["etf", "ETFs"], ["fund", "Funds"]], S.fx.kind, "sm") +
+        X.seg("fx.plat", [["any", "Any platform"], ["barclays", "Barclays"], ["trading212", "Trading 212"], ["ig", "IG"]], S.fx.plat, "sm") +
+        '<button type="button" class="x-tag' + (S.fx.open ? " open" : "") + (picked.length ? " on" : "") + '" data-act="fx.open" aria-expanded="' + !!S.fx.open + '">Sleeves' + (picked.length ? "<b>" + picked.length + "</b>" : "") + ' <span class="chev">\u203a</span></button>' +
+        (!S.fx.open ? picked.map(function (k) { return '<button type="button" class="x-tag on" data-act="fx.tag" data-arg="' + esc(k) + '">' + esc(sleeveName[k] || k) + ' <span class="x">\u00d7</span></button>'; }).join("") : "") +
+        "</div>" + (S.fx.open ? '<div class="x-tags">' + groups + "</div>" : "");
+    }
+    function part(key) { return key === "fx-table" ? table() : key === "fx-count" ? counts() : key === "fx-controls" ? controls() : null; }
+    function sheet() {
+      return { title: "Fund explorer", sub: pool().length + " funds",
+        body: '<div class="x-field x-fxsearch"><input id="fx-q" class="x-input wide x-search" type="search" placeholder="Search name, ISIN or ticker" autocomplete="off" autocapitalize="none" data-act="fx.q" data-live="1" value="' + esc(S.fx.q || "") + '"></div>' +
+          '<div data-part="fx-controls">' + controls() + "</div>" + '<div class="x-field x-fxcount" data-part="fx-count">' + counts() + "</div>" +
+          '<div class="x-fxwrap" data-part="fx-table">' + table() + "</div>" };
+    }
+    function find(isin) { return pool().filter(function (e) { return e.isin === isin; })[0] || null; }
+    function fundSheet(isin) {
+      var e = find(isin); if (!e) { return null; }
+      var all = PERIODS.map(function (p) { return [p, stats(e, p[0])]; }), by = {}; all.forEach(function (x) { by[x[0][0]] = x[1]; });
+      var kp = function (k, label, v, sub) { return X.kpi(k, label, v, sub); };
+      var since = e.start ? "Prices since " + X.C.dateLabel(e.start + "-01", true) : "Prices arrive with the next Update prices";
+      var actions = (e.held ? '<span class="x-chip acct">Held</span>' : "") + (e.watching ? '<span class="x-chip">On your watch list</span>' : '<button type="button" class="x-btn" data-act="fx.add" data-arg="' + esc(isin) + '" value="watch">Add to watch list</button>') +
+        '<button type="button" class="x-btn primary" data-act="fx.add" data-arg="' + esc(isin) + '" value="account">Add to an account</button>';
+      var rowsHtml = [["ret", "Return a year", pill], ["vol", "Volatility", pct], ["mdd", "Worst fall", function (v) { return pill(v, 0); }], ["sharpe", "Sharpe", num], ["sortino", "Sortino", num], ["beta", "Beta", num], ["corr", "Correlation", num],
+        ["treynor", "Treynor", function (v) { return v === null ? num(null) : esc(F.signedPct(v, 1)); }], ["alpha", "Alpha a year", pill]].map(function (m) {
+        return '<tr><td class="l">' + esc(m[1]) + "</td>" + PERIODS.map(function (p) { return "<td>" + m[2](by[p[0]][m[0]]) + "</td>"; }).join("") + "</tr>";
+      }).join("");
+      return { title: e.name, sub: [sleeveName[e.sleeve] || "No sleeve", e.kind === "etf" ? "ETF" : "Fund", e.cost !== null && e.cost !== undefined ? F.pct(e.cost / 100, 2) + " a year" : ""].filter(Boolean).join(" \u00b7 "),
+        body: '<div class="x-fxdetail"><div class="x-field x-fxtop"><button type="button" class="x-link" data-act="sheet" data-arg="fx">\u2039 All funds</button><span class="sp"></span>' + actions + "</div>" +
+          '<div class="x-kpis">' + kp("ret", "1 year", by["1y"].ret === null ? "\u2013" : esc(F.signedPct(by["1y"].ret, 1)), "Last 12 months") + kp("ret", "3 years", by["3y"].ret === null ? "\u2013" : esc(F.signedPct(by["3y"].ret, 1)), "A year") +
+          kp("ret", "5 years", by["5y"].ret === null ? "\u2013" : esc(F.signedPct(by["5y"].ret, 1)), "A year") + kp("ret", "10 years", by["10y"].ret === null ? "\u2013" : esc(F.signedPct(by["10y"].ret, 1)), "A year") +
+          kp("risk", "Volatility", by["5y"].vol === null ? "\u2013" : esc(F.pct(by["5y"].vol, 1)), "5 years") + kp("risk", "Sharpe", by["5y"].sharpe === null ? "\u2013" : esc(F.num(by["5y"].sharpe, 2)), "5 years") + "</div>" +
+          '<div class="x-card x-fxchart"><div class="x-body"><div class="x-chart" data-chart="sheet:fxf:' + esc(isin) + '" data-empty="' + esc(since) + '"></div></div></div>' +
+          '<table class="x-table x-fxstats"><thead><tr><th class="l"></th>' + PERIODS.map(function (p) { return "<th>" + esc(p[1]) + "</th>"; }).join("") + "</tr></thead><tbody>" + rowsHtml + "</tbody></table>" +
+          '<div class="x-field"><span class="muted">' + esc([e.isin, e.ticker, since].filter(Boolean).join(" \u00b7 ")) + "</span></div></div>" };
+    }
+    function chart(isin) {                             // growth of 100: the fund, its sleeve and global equity over the fund's whole history
+      var e = find(isin); if (!e || e.r.length < 2) { return null; }
+      var ms = months(e);
+      var grow = function (r) { var v = 100, out = [100], gone = false; r.forEach(function (x) { gone = gone || x === null; if (!gone) { v *= 1 + x; } out.push(gone ? null : v); }); return out; };
+      var series = [{ id: "fund", label: e.name, values: grow(e.r), kind: "portfolio", color: "var(--c-port)", width: 2 }], legend = [{ label: "This fund", color: "var(--c-port)", thick: true }];
+      if (e.sleeve && H.data[e.sleeve] && e.sleeve !== MARKET) { series.push({ id: "sleeve", label: sleeveName[e.sleeve], values: grow(hist(e.sleeve, ms)), kind: "bench", color: "var(--c-sp500)" }); legend.push({ label: sleeveName[e.sleeve], color: "var(--c-sp500)", dash: true }); }
+      if (H.data[MARKET]) { series.push({ id: "market", label: "Global equity", values: grow(hist(MARKET, ms)), kind: "bench", color: "var(--c-global)" }); legend.push({ label: "Global equity", color: "var(--c-global)", dash: true }); }
+      return ["timeSeries", { labels: [prevMonth(e.start)].concat(ms).map(function (m) { return m + "-01"; }), series: series, fmt: function (v) { return F.num(v, 0); }, log: true, gradient: true, legend: legend }];
+    }
+    function prevMonth(m) { var y = +m.slice(0, 4), k = +m.slice(5, 7) - 1; if (k < 1) { y--; k = 12; } return y + "-" + (k < 10 ? "0" : "") + k; }
+    function act(name, value, d) {
+      var fx = S.fx, parts = "part:fx-controls,fx-count,fx-table";
+      switch (name) {
+        case "fx.q": fx.q = value; return "part:fx-count,fx-table";
+        case "fx.period": fx.period = d.arg; return parts;
+        case "fx.kind": fx.kind = d.arg; return parts;
+        case "fx.plat": fx.plat = d.arg; return parts;
+        case "fx.tag": fx.tags[d.arg] = !fx.tags[d.arg]; return parts;
+        case "fx.open": fx.open = !fx.open; return parts;
+        case "fx.sort": if (fx.sort === d.arg) { fx.dir = -fx.dir; } else { fx.sort = d.arg; fx.dir = d.arg === "name" || d.arg === "cost" || d.arg === "vol" ? 1 : -1; } return "part:fx-table";
+        case "fx.clear": S.fx = { q: "", period: fx.period, kind: "all", plat: "any", tags: {}, sort: fx.sort, dir: fx.dir, open: false }; return parts;
+        case "fx.add":
+          var e = find(d.arg); if (!e) { return "none"; }
+          S.nf = { dest: value === "account" ? "account" : "watch", name: e.name, isin: /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(e.isin) ? e.isin : "", sleeve: e.sleeve || "" };
+          S.sheet = "addfund"; return "full";
+      }
+      return undefined;
+    }
+    return { count: function () { return pool().length; }, sheet: sheet, fundSheet: fundSheet, chart: chart, part: part, act: act, stats: stats, pool: pool };
+  }
+
+  return { create: create, metrics: metrics, PERIODS: PERIODS };
+});
+
+</script>
+<script>
+/* holdfile.js - config/holdings.json on the page: the rules of config/holdings.py (so the page never saves a file the launcher refuses)
+   and the text it saves.
+   PLXHoldFile.problem(pf, B, dateLabel, today?) -> "" when fine, else the first problem in one sentence
+   PLXHoldFile.text(pf) -> the file text (ASCII, one fund per entry);  isinOk(isin), ACCOUNT, SYMBOL
+*/
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) { module.exports = factory(); } else { root.PLXHoldFile = factory(); }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  var ACCOUNT = /^[A-Za-z0-9][A-Za-z0-9 &.,'()\/+_-]{0,39}$/, SYMBOL = /^[A-Za-z0-9.^=-]{1,24}$/;
+  function isinOk(v) {                                   // ISO 6166: letters become 10..35, then the Luhn check over all digits
+    if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(v)) { return false; }
+    var d = v.replace(/[A-Z]/g, function (c) { return String(c.charCodeAt(0) - 55); }), sum = 0, dbl = false;
+    for (var i = d.length - 1; i >= 0; i--) { var n = +d[i]; if (dbl) { n *= 2; if (n > 9) { n -= 9; } } sum += n; dbl = !dbl; }
+    return sum % 10 === 0;
+  }
+  function problem(pf, B, dateLabel, today) {  // the rules of config/holdings.py, so the page never saves a file the launcher refuses ("" = fine)
+    var names = {}, ids = {}; today = today || new Date().toISOString().slice(0, 10);
+    B.sleeves.forEach(function (x) { ids[x.id] = true; });
+    if (pf.funds.length > 60) { return "At most 60 funds."; }
+    for (var i = 0; i < pf.platforms.length; i++) {
+      var nm = pf.platforms[i].name;
+      if (!ACCOUNT.test(nm)) { return "Account names use letters, digits, spaces and & . , ' ( ) / + _ - only, up to 40 characters."; }
+      if (names[nm.toLowerCase()]) { return "Two accounts have the same name."; }
+      names[nm.toLowerCase()] = nm;
+    }
+    for (var j = 0; j < pf.funds.length; j++) {
+      var f = pf.funds[j], label = f.short || f.name || "A fund";
+      if (!String(f.name || "").trim()) { return "A fund has no name."; }
+      if (f.isin && !isinOk(f.isin)) { return label + ": the ISIN is not valid."; }
+      if (names[String(f.platform).toLowerCase()] !== f.platform) { return label + ": its account is missing."; }
+      if (f.sleeve && !ids[f.sleeve]) { return label + ": unknown sleeve."; }
+      if (f.symbol && !SYMBOL.test(f.symbol)) { return label + ": the symbol is not valid."; }
+      if ((f.transactions || []).length > 400) { return label + ": at most 400 purchases and sales."; }
+      var held = 0, known = true, txs = (f.transactions || []).map(function (t, k) { return [t, k]; }).sort(function (a, b) { return a[0].date < b[0].date ? -1 : a[0].date > b[0].date ? 1 : a[1] - b[1]; });
+      for (var k = 0; k < txs.length; k++) {
+        var t = txs[k][0];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date) || t.date > today) { return label + ": a date is not valid or in the future."; }
+        if (!(t.amount_gbp > 0) || (t.units !== undefined && t.units !== null && !(t.units > 0))) { return label + ": an amount or a number of units is not above zero."; }
+        if (t.units === undefined || t.units === null) { known = false; continue; }
+        if (t.type === "sell" && known && t.units > held + 1e-6) { return label + ": the sale on " + dateLabel(t.date, true) + " sells more units than are held."; }
+        held = t.type === "sell" ? Math.max(held - t.units, 0) : held + t.units;
+      }
+    }
+    var wl = pf.watch || [];
+    if (wl.length > 60) { return "At most 60 funds on the watch list."; }
+    for (var q = 0; q < wl.length; q++) {
+      var wn = wl[q].short || wl[q].name || "A watched fund";
+      if (!String(wl[q].name || "").trim() || String(wl[q].name).length > 120) { return "Every watched fund needs a name of up to 120 characters."; }
+      if (wl[q].isin && !isinOk(wl[q].isin)) { return wn + ": the ISIN is not valid."; }
+      if (wl[q].sleeve && !ids[wl[q].sleeve]) { return wn + ": unknown sleeve."; }
+      if (wl[q].symbol && !SYMBOL.test(wl[q].symbol)) { return wn + ": the price symbol is not valid."; }
+    }
+    return "";
+  }
+  function text(pf) {  // config/holdings.json as the launcher reads it (ASCII, one fund per entry)
+    var doc = { platforms: pf.platforms.map(function (p) { return { name: p.name, kind: p.kind || "other" }; }), funds: pf.funds.map(function (f) {
+      var o = { name: f.name, short: f.short || undefined, isin: f.isin || "", platform: f.platform, sleeve: f.sleeve || null, symbol: f.symbol || undefined, transactions: f.transactions };
+      Object.keys(o).forEach(function (k) { if (o[k] === undefined) { delete o[k]; } }); return o; }) };
+    if ((pf.watch || []).length) {
+      doc.watch = pf.watch.map(function (f) { var o = { name: f.name, short: f.short || undefined, isin: f.isin || "", sleeve: f.sleeve || null, symbol: f.symbol || undefined }; Object.keys(o).forEach(function (k) { if (o[k] === undefined) { delete o[k]; } }); return o; });
+    }
+    return JSON.stringify(doc, null, 1).replace(/[\u007f-\uffff]/g, function (c) { return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4); }) + "\n";
+  }
+  return { problem: problem, text: text, isinOk: isinOk, ACCOUNT: ACCOUNT, SYMBOL: SYMBOL };
+});
+
+</script>
+<script>
 /* app2.js - the explorer v2: three pages (Performance, Optimise, Holdings) that each fit one iPad screen; detail opens in sheets.
 
    create(B, env) -> app.  B = the bundle (history, sleeves, universe, python target, constants, regions) plus B.portfolio = {platforms (the
@@ -5974,9 +6322,9 @@ html[data-look="sand"][data-theme="dark"] {
   "use strict";
   if (typeof module === "object" && module.exports) {
     module.exports = factory(require("./format.js"), require("./charts2.js"), require("./engine.js"), require("./perf.js"), require("./plan.js"), require("./optimise2.js"), require("./github2.js"),
-      require("./looks.js"), require("./funds2.js"), require("./brief2.js"));
-  } else { root.PLXApp2 = factory(root.PLXFormat, root.PLXC2, root.PLX, root.PLXPerf, root.PLXPlan, root.PLXOpt2, root.PLXGit, root.PLXLooks, root.PLXFunds2, root.PLXBrief2); }
-})(typeof self !== "undefined" ? self : this, function (F, C, E, P, PL, Opt, G, LOOKS, Funds2, Brief2) {
+      require("./looks.js"), require("./funds2.js"), require("./brief2.js"), require("./fundx.js"), require("./holdfile.js"));
+  } else { root.PLXApp2 = factory(root.PLXFormat, root.PLXC2, root.PLX, root.PLXPerf, root.PLXPlan, root.PLXOpt2, root.PLXGit, root.PLXLooks, root.PLXFunds2, root.PLXBrief2, root.PLXFundX, root.PLXHoldFile); }
+})(typeof self !== "undefined" ? self : this, function (F, C, E, P, PL, Opt, G, LOOKS, Funds2, Brief2, FundX, HF) {
   "use strict";
 
   var esc = C.esc;
@@ -6011,14 +6359,7 @@ html[data-look="sand"][data-theme="dark"] {
   var PAGES = [["performance", "Performance"], ["optimise", "Optimise"], ["holdings", "Holdings"]];
   var ICON_THEME = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 1 0 11.6z" fill="currentColor" stroke="none"/></svg>';
 
-  var ACCOUNT = /^[A-Za-z0-9][A-Za-z0-9 &.,'()\/+_-]{0,39}$/, SYMBOL = /^[A-Za-z0-9.^=-]{1,24}$/;
   function fingerprint(text) { var h = 2166136261; for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return text.length + ":" + h; }
-  function isinOk(v) {                                   // ISO 6166: letters become 10..35, then the Luhn check over all digits
-    if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(v)) { return false; }
-    var d = v.replace(/[A-Z]/g, function (c) { return String(c.charCodeAt(0) - 55); }), sum = 0, dbl = false;
-    for (var i = d.length - 1; i >= 0; i--) { var n = +d[i]; if (dbl) { n *= 2; if (n > 9) { n -= 9; } } sum += n; dbl = !dbl; }
-    return sum % 10 === 0;
-  }
 
   function create(B, env) {
     env = env || {};
@@ -6230,7 +6571,8 @@ html[data-look="sand"][data-theme="dark"] {
     // ---------------------------------------------------------------- OPTIMISE (optimise2.js)
     var O = Opt({ S: S, B: B, pf: function () { return pf; }, model: model, kpi: kpi, card: card, chart: chart, seg: seg, esc: esc, acctByName: acctByName, acctChip: acctChip,
       taxFree: taxFree, newTotal: newTotal, benchName: benchName, sleeveName: sleeveName, sleeveGroup: sleeveGroup, BCOLOR: BCOLOR, GROUPS: GROUPS, F: F, C: C, E: E, P: P, PL: PL });
-    var FU = Funds2.create({ S: S, B: B, esc: esc, F: F, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, card: card, kpi: kpi, touch: function () { touch(); } });
+    var FX = FundX.create({ S: S, B: B, esc: esc, F: F, C: C, H: H, CASH: CASH, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, kpi: kpi });
+    var FU = Funds2.create({ S: S, B: B, esc: esc, F: F, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, card: card, kpi: kpi, touch: function () { touch(); }, explorer: FX });
     var BR = Brief2.create({ S: S, B: B, esc: esc, F: F, C: C, env: env, proposal: function () { return O.proposal(); } });
     var proposal = O.proposal, trades = O.trades, mixStats = O.mixStats, currentWeights = O.currentWeights, optPage = O.optPage, optCharts = O.optCharts, moneyRows = O.moneyRows, tradesSheet = O.tradesSheet;
 
@@ -6361,6 +6703,10 @@ html[data-look="sand"][data-theme="dark"] {
         return frame(title, body, true, "", true, LOOKS.list.filter(function (l) { return l.id === S.look; })[0].name);
       } else if (sh === "addfund") {
         var nfs = FU.sheet(); return frame(nfs.title, nfs.body, true, "", true, nfs.sub);
+      } else if (sh === "fx") {
+        var fxs = FX.sheet(); return frame(fxs.title, fxs.body, false, "", true, fxs.sub);
+      } else if (/^fxf:/.test(sh)) {
+        var ff = FX.fundSheet(sh.slice(4)); if (!ff) { return ""; } return frame(ff.title, ff.body, false, "", true, ff.sub);
       } else if (/^watch:/.test(sh)) {
         var ws = FU.watchSheet(sh.slice(6)); if (!ws) { return ""; } return frame(ws.title, ws.body, false, "grid-template-rows:auto minmax(0,1fr) auto", false, ws.sub);
       } else if (sh === "save") {
@@ -6430,65 +6776,21 @@ html[data-look="sand"][data-theme="dark"] {
       if (sh && /^(perfMain|risk|rets|expo|hold)$/.test(sh)) { c["sheet:" + sh] = perfCharts(true)[sh]; }
       if (sh && /^(frontier|outcome|dumbbell)$/.test(sh)) { c["sheet:" + sh] = optCharts(true)[sh]; }
       if (sh && /^watch:/.test(sh)) { var wcs = FU.watchChart(sh.slice(6)); if (wcs) { c["sheet:" + sh] = wcs; } }
+      if (sh && /^fxf:/.test(sh)) { var fxc = FX.chart(sh.slice(4)); if (fxc) { c["sheet:" + sh] = fxc; } }
       if (sh && /^fund:/.test(sh)) {
         var id = sh.slice(5), mf = model().funds.filter(function (x) { return x.id === id; })[0];
         if (mf) { c["sheet:fundchart:" + id] = priceChart(mf, fundById(id)); }
       }
       return c;
     }
-    function holdingsProblem() {                         // the rules of config/holdings.py, so the page never saves a file the launcher refuses ("" = fine)
-      var names = {}, ids = {}, today = new Date().toISOString().slice(0, 10);
-      B.sleeves.forEach(function (x) { ids[x.id] = true; });
-      if (pf.funds.length > 60) { return "At most 60 funds."; }
-      for (var i = 0; i < pf.platforms.length; i++) {
-        var nm = pf.platforms[i].name;
-        if (!ACCOUNT.test(nm)) { return "Account names use letters, digits, spaces and & . , ' ( ) / + _ - only, up to 40 characters."; }
-        if (names[nm.toLowerCase()]) { return "Two accounts have the same name."; }
-        names[nm.toLowerCase()] = nm;
-      }
-      for (var j = 0; j < pf.funds.length; j++) {
-        var f = pf.funds[j], label = f.short || f.name || "A fund";
-        if (!String(f.name || "").trim()) { return "A fund has no name."; }
-        if (f.isin && !isinOk(f.isin)) { return label + ": the ISIN is not valid."; }
-        if (names[String(f.platform).toLowerCase()] !== f.platform) { return label + ": its account is missing."; }
-        if (f.sleeve && !ids[f.sleeve]) { return label + ": unknown sleeve."; }
-        if (f.symbol && !SYMBOL.test(f.symbol)) { return label + ": the symbol is not valid."; }
-        if ((f.transactions || []).length > 400) { return label + ": at most 400 purchases and sales."; }
-        var held = 0, known = true, txs = (f.transactions || []).map(function (t, k) { return [t, k]; }).sort(function (a, b) { return a[0].date < b[0].date ? -1 : a[0].date > b[0].date ? 1 : a[1] - b[1]; });
-        for (var k = 0; k < txs.length; k++) {
-          var t = txs[k][0];
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date) || t.date > today) { return label + ": a date is not valid or in the future."; }
-          if (!(t.amount_gbp > 0) || (t.units !== undefined && t.units !== null && !(t.units > 0))) { return label + ": an amount or a number of units is not above zero."; }
-          if (t.units === undefined || t.units === null) { known = false; continue; }
-          if (t.type === "sell" && known && t.units > held + 1e-6) { return label + ": the sale on " + C.dateLabel(t.date, true) + " sells more units than are held."; }
-          held = t.type === "sell" ? Math.max(held - t.units, 0) : held + t.units;
-        }
-      }
-      var wl = pf.watch || [];
-      if (wl.length > 60) { return "At most 60 funds on the watch list."; }
-      for (var q = 0; q < wl.length; q++) {
-        var wn = wl[q].short || wl[q].name || "A watched fund";
-        if (!String(wl[q].name || "").trim() || String(wl[q].name).length > 120) { return "Every watched fund needs a name of up to 120 characters."; }
-        if (wl[q].isin && !isinOk(wl[q].isin)) { return wn + ": the ISIN is not valid."; }
-        if (wl[q].sleeve && !ids[wl[q].sleeve]) { return wn + ": unknown sleeve."; }
-        if (wl[q].symbol && !SYMBOL.test(wl[q].symbol)) { return wn + ": the price symbol is not valid."; }
-      }
-      return "";
-    }
-    function savedText() {                               // config/holdings.json as the launcher reads it (ASCII, one fund per entry)
-      var doc = { platforms: pf.platforms.map(function (p) { return { name: p.name, kind: p.kind || "other" }; }), funds: pf.funds.map(function (f) {
-        var o = { name: f.name, short: f.short || undefined, isin: f.isin || "", platform: f.platform, sleeve: f.sleeve || null, symbol: f.symbol || undefined, transactions: f.transactions };
-        Object.keys(o).forEach(function (k) { if (o[k] === undefined) { delete o[k]; } }); return o; }) };
-      if ((pf.watch || []).length) {
-        doc.watch = pf.watch.map(function (f) { var o = { name: f.name, short: f.short || undefined, isin: f.isin || "", sleeve: f.sleeve || null, symbol: f.symbol || undefined }; Object.keys(o).forEach(function (k) { if (o[k] === undefined) { delete o[k]; } }); return o; });
-      }
-      return JSON.stringify(doc, null, 1).replace(/[\u007f-\uffff]/g, function (c) { return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4); }) + "\n";
-    }
+    function holdingsProblem() { return HF.problem(pf, B, C.dateLabel); }
+    function savedText() { return HF.text(pf); }
     function persistGh() { try { store.setItem("plx2_gh", JSON.stringify({ user: S.gh.user, remember: S.gh.remember, token: S.gh.remember ? S.gh.token : "" })); } catch (e) { /* ignore */ } }
     function touch() { S.version++; S.dirty = true; cache = {}; try { store.setItem("plx2_draft", JSON.stringify({ base: draftBase, pf: pf })); } catch (e) { /* ignore */ } }
     function numIn(v) { var t = String(v).replace(/[,\s\u00a3]/g, ""); return /^\d+(\.\d+)?$/.test(t) ? +t : null; }
     function act(name, value, d) {
       if (name === "brief.run") { return BR.act(name); }
+      if (/^fx\./.test(name)) { var xr = FX.act(name, value, d || {}); if (xr !== undefined) { return xr; } }
       if (/^(nf\.|watch\.|hold\.watch)/.test(name)) { var fr = FU.act(name, value, d || {}); if (fr !== undefined) { return fr; } }
       d = d || {}; var arg = d.arg, o = S.opt;
       switch (name) {
@@ -6527,7 +6829,7 @@ html[data-look="sand"][data-theme="dark"] {
         case "plat.add": var k = 1; while (pf.platforms.some(function (p) { return p.name === "New account " + k; })) { k++; } pf.platforms.push({ name: "New account " + k, kind: "isa" }); S.hold.platform = "New account " + k; S.sheet = "platform"; touch(); return "full";
         case "plat.name":
           var pl = acctByName(S.hold.platform), nm = String(value).trim();
-          S.hold.err = nm && !ACCOUNT.test(nm) ? "Letters, digits, spaces and & . , ' ( ) / + _ - only, up to 40 characters." : "";
+          S.hold.err = nm && !HF.ACCOUNT.test(nm) ? "Letters, digits, spaces and & . , ' ( ) / + _ - only, up to 40 characters." : "";
           if (pl && nm && !S.hold.err && !pf.platforms.some(function (p) { return p !== pl && p.name.toLowerCase() === nm.toLowerCase(); })) {
             pf.funds.forEach(function (f) { if (f.platform === pl.name) { f.platform = nm; } });
             if (o.newMoney[pl.name] !== undefined) { o.newMoney[nm] = o.newMoney[pl.name]; delete o.newMoney[pl.name]; }
@@ -6583,7 +6885,8 @@ html[data-look="sand"][data-theme="dark"] {
         default: return "none";
       }
     }
-    return { state: S, html: html, charts: charts, act: act, model: model, proposal: proposal, trades: trades, mixStats: mixStats, portfolio: function () { return pf; } };
+    function part(key) { var h = FU.part(key); return typeof h === "string" ? h : FX.part(key); }
+    return { state: S, html: html, part: part, charts: charts, act: act, model: model, proposal: proposal, trades: trades, mixStats: mixStats, portfolio: function () { return pf; } };
   }
 
   // ---------------------------------------------------------------- browser wiring
@@ -6628,6 +6931,10 @@ html[data-look="sand"][data-theme="dark"] {
         if (scrim) { closing = true; scrim.classList.add("closing"); setTimeout(function () { closing = false; run("sheet.close", value, d); }, 200); return; }
       }
       var mode = app.act(name, value, d);
+      if (typeof mode === "string" && mode.indexOf("part:") === 0) {   // only these regions change (a search list while typing): no full redraw
+        mode.slice(5).split(",").forEach(function (key) { var el = rootEl.querySelector('[data-part="' + key + '"]'), h = app.part(key); if (el && typeof h === "string") { el.innerHTML = h; } });
+        return;
+      }
       if (mode && typeof mode.then === "function") { render(); mode.then(function (m) { if (m === "full") { render(); } }); return; }
       if (mode === "theme") { applyTheme(); mode = "full"; }
       if (mode === "full") { if (ENTER[name]) { enter(); } render(); }
@@ -6680,7 +6987,8 @@ html[data-look="sand"][data-theme="dark"] {
 
    loadBundle({user, token, fetchImpl}) -> Promise {ok, bundle, status, message}
    dispatch({user, token, job, inputs, fetchImpl}) -> Promise {ok, message}     POST .../actions/workflows/portfolio.yml/dispatches
-   waitRun({user, token, since, fetchImpl, sleep, now, every, limit}, tick) -> Promise {ok, message}
+   waitRun({user, token, since, runId?, before?, fetchImpl, sleep, now, every, limit}, tick) -> Promise {ok, message}
+       runId: follow that run; else the newest run created since `since` that is not among the ids in `before`
        polls the newest workflow_dispatch run created after `since` (ms) until it completes; tick(text) reports progress.
    update(o, tick) -> Promise {ok, message}: dispatch, then waitRun.
    boot(doc, win): the sign-in screen when no token is known, else load and PLXApp2.start(bundle, {cloud, gh}).
@@ -6698,11 +7006,16 @@ html[data-look="sand"][data-theme="dark"] {
   function base(o) { return API + "/repos/" + enc(o.user) + "/" + REPO; }
   function headers(o, raw) { return { "Authorization": "Bearer " + o.token, "Accept": raw ? "application/vnd.github.raw+json" : "application/vnd.github+json" }; }
   function fetcher(o) { return o.fetchImpl || (typeof fetch === "function" ? fetch : null); }
-  function describe(status, what) {
+  function describe(status, what, said) {             // said: GitHub's own message (never holds the token)
     if (status === 401) { return "GitHub refused the token: it may be wrong or expired."; }
-    if (status === 403) { return "GitHub refused: the token needs " + what + " on portfolio-data."; }
+    if (status === 403) { return "GitHub refused: the token needs " + what + " on portfolio-data." + (said ? " GitHub said: " + said : ""); }
     if (status === 404) { return what === "Contents read" ? "No data yet: the first GitHub run has not finished, or the user name is wrong." : "GitHub cannot find the job file .github/workflows/portfolio.yml in portfolio-data."; }
-    return "GitHub answered " + status + ".";
+    if (status === 422 && /unexpected inputs|not a valid|input/i.test(said || "")) { return "The job file in portfolio-data is older than this page: replace .github/workflows/portfolio.yml with dist/portfolio_workflow.txt. GitHub said: " + said; }
+    return "GitHub answered " + status + (said ? ": " + said : ".");
+  }
+  function said(r) {                                   // GitHub's error message from a response, short; "" when there is none
+    if (!r || typeof r.json !== "function") { return Promise.resolve(""); }
+    return r.json().then(function (j) { return j && typeof j.message === "string" ? j.message.replace(/\s+/g, " ").slice(0, 200) : ""; }, function () { return ""; });
   }
   var OFFLINE = "Could not reach GitHub (offline, or the browser blocked it).";
 
@@ -6717,12 +7030,26 @@ html[data-look="sand"][data-theme="dark"] {
     }).catch(function () { return { ok: false, status: 0, message: OFFLINE }; });
   }
 
-  function dispatch(o) {
+  function dispatch(o) {                               // -> {ok, runId?}: GitHub names the run it started when asked (return_run_details)
     var f = fetcher(o);
     if (!f || !o.user || !o.token) { return Promise.resolve({ ok: false, message: "Enter your GitHub user name and token." }); }
-    return f(base(o) + "/actions/workflows/" + WORKFLOW + "/dispatches", { method: "POST", headers: headers(o), body: JSON.stringify({ ref: "main", inputs: Object.assign({ job: o.job || "prices" }, o.inputs || {}) }) })
-      .then(function (r) { return r.status === 204 || r.status === 200 ? { ok: true } : { ok: false, message: describe(r.status, "Actions read and write") }; })
-      .catch(function () { return { ok: false, message: OFFLINE }; });
+    function post(details) {
+      var body = { ref: "main", inputs: Object.assign({ job: o.job || "prices" }, o.inputs || {}) };
+      if (details) { body.return_run_details = true; }
+      return f(base(o) + "/actions/workflows/" + WORKFLOW + "/dispatches", { method: "POST", headers: headers(o), body: JSON.stringify(body) }).then(function (r) {
+        if (r.status === 204) { return { ok: true }; }
+        if (r.status === 200) { return r.json().then(function (j) { return { ok: true, runId: j && j.workflow_run_id ? j.workflow_run_id : null }; }, function () { return { ok: true }; }); }
+        return said(r).then(function (m) {
+          if (details && r.status === 422 && /return_run_details/i.test(m)) { return post(false); }      // an older GitHub API: ask without it
+          return { ok: false, message: describe(r.status, "Actions read and write", m) };
+        });
+      });
+    }
+    return post(true).catch(function () { return { ok: false, message: OFFLINE }; });
+  }
+  function listRuns(o) {                               // -> [runs] of the job file, newest first, or null
+    return fetcher(o)(base(o) + "/actions/workflows/" + WORKFLOW + "/runs?event=workflow_dispatch&per_page=20", { headers: headers(o), cache: "no-store" })
+      .then(function (r) { return r.status === 200 ? r.json().then(function (j) { return (j && j.workflow_runs) || []; }) : null; }).catch(function () { return null; });
   }
 
   function clock(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
@@ -6730,19 +7057,26 @@ html[data-look="sand"][data-theme="dark"] {
   function waitRun(o, tick) {
     var f = fetcher(o), now = o.now || Date.now, sleep = o.sleep || function (ms) { return new Promise(function (res) { setTimeout(res, ms); }); };
     var every = o.every || 8000, limit = o.limit || 25 * 60000, started = now(), since = (o.since || started) - 90000;       // 90 s for clock drift
+    var before = (o.before || []).filter(function (x) { return x !== undefined && x !== null; });
     tick = tick || function () {};
     function poll() {
       if (now() - started > limit) { return Promise.resolve({ ok: false, message: "The GitHub job is taking unusually long. Open this page again later." }); }
-      return f(base(o) + "/actions/workflows/" + WORKFLOW + "/runs?event=workflow_dispatch&per_page=5", { headers: headers(o), cache: "no-store" }).then(function (r) {
-        if (r.status !== 200) { return { done: true, ok: false, message: describe(r.status, "Actions read and write") }; }
+      var url = o.runId ? base(o) + "/actions/runs/" + enc(o.runId) : base(o) + "/actions/workflows/" + WORKFLOW + "/runs?event=workflow_dispatch&per_page=20";
+      return f(url, { headers: headers(o), cache: "no-store" }).then(function (r) {
+        if (r.status !== 200) { return said(r).then(function (m) { return { done: true, ok: false, message: describe(r.status, "Actions read and write", m) }; }); }
         return r.json().then(function (j) {
-          var runs = ((j && j.workflow_runs) || []).filter(function (x) { return Date.parse(x.created_at) >= since; });
-          runs.sort(function (a, b) { return Date.parse(b.created_at) - Date.parse(a.created_at); });
-          var run = runs[0];
+          var run;
+          if (o.runId) { run = j; } else {                 // not a run that was there before the tap (a Update prices a moment earlier, say)
+            var runs = ((j && j.workflow_runs) || []).filter(function (x) { return Date.parse(x.created_at) >= since && (x.id === undefined || before.indexOf(x.id) < 0); });
+            runs.sort(function (a, b) { return Date.parse(b.created_at) - Date.parse(a.created_at); });
+            run = runs[0];
+          }
           if (!run) { tick("Starting " + clock(now() - started)); return { done: false }; }
-          if (run.status !== "completed") { tick((run.status === "in_progress" ? "Fetching " : "Queued ") + clock(now() - started)); return { done: false }; }
+          if (run.status !== "completed") { tick((run.status === "in_progress" ? "Running " : "Queued ") + clock(now() - started)); return { done: false }; }
           var job = o.job || "prices";
-          return { done: true, ok: run.conclusion === "success", message: run.conclusion === "success" ? "Done." : "The GitHub job failed. Its report is portfolio-data/reports/" + job + ".txt." };
+          if (run.conclusion === "success") { return { done: true, ok: true, message: "Done." }; }
+          if (run.conclusion === "cancelled") { return { done: true, ok: false, message: "GitHub cancelled the job, usually because another one was started straight after it. Try again." }; }
+          return { done: true, ok: false, message: "The GitHub job failed. Its report is portfolio-data/reports/" + job + ".txt." };
         });
       }).catch(function () { return { done: false, offline: true }; }).then(function (s) {
         if (s.done) { return { ok: s.ok, message: s.message }; }
@@ -6753,9 +7087,13 @@ html[data-look="sand"][data-theme="dark"] {
     return poll();
   }
 
-  function update(o, tick) {
+  function update(o, tick) {                           // the runs already there are noted first, so the one this tap starts is the one followed
     var since = (o.now || Date.now)();
-    return dispatch(o).then(function (r) { return r.ok ? waitRun(Object.assign({}, o, { since: since }), tick) : r; });
+    if (!fetcher(o) || !o.user || !o.token) { return dispatch(o); }
+    return listRuns(o).then(function (runs) {
+      var before = (runs || []).map(function (x) { return x.id; });
+      return dispatch(o).then(function (r) { return r.ok ? waitRun(Object.assign({}, o, { since: since, runId: r.runId || null, before: before }), tick) : r; });
+    });
   }
 
   // ---------------------------------------------------------------- the page
