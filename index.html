@@ -235,16 +235,22 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) { .x-enter * { animation: none !important; } .c-halo { animation: none; } }
 
 /* ---------- sheets and popovers */
-.x-scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 20; display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: fade 0.18s ease both; }
+.x-scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 20; display: flex; align-items: center; justify-content: center; }
+.x-scrim.fresh { animation: fade 0.2s ease both; }
 .x-sheet { width: min(1140px, 92vw); height: min(710px, 88vh); background: var(--sheet); border-radius: 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--card-line);
-  display: flex; flex-direction: column; overflow: hidden; animation: rise 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  display: flex; flex-direction: column; overflow: hidden; }
+.x-scrim.fresh .x-sheet { animation: sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes slide-in { from { transform: translateX(-104%); } to { transform: none; } }
 .x-sheet.sm { width: min(560px, 92vw); height: auto; max-height: 88vh; }
 .x-sheet .x-head { padding: 14px 16px 10px 20px; border-bottom: 1px solid var(--sep); }
 .x-sheet .x-head .x-title { font: 400 20px/1.2 var(--font-num); letter-spacing: -0.1px; text-transform: none; color: var(--ink); }
 .x-sheet-body { flex: 1; min-height: 0; display: grid; gap: 14px; padding: 14px 20px 18px; overflow: hidden; }
 .x-sheet-body.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; align-content: start; }
-.x-pop { position: fixed; z-index: 30; width: 290px; padding: 13px 15px; border-radius: 14px; background: var(--tipbg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--card-line); font-size: 12.5px; animation: rise 0.18s ease both; }
+.x-pop { position: fixed; z-index: 30; width: 290px; padding: 13px 15px; border-radius: 14px; background: var(--tipbg);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--card-line); font-size: 12.5px; }
+.x-pop.fresh { animation: rise 0.18s ease both; }
 .x-pop b { display: block; margin-bottom: 5px; font: 500 16px var(--font-num); }
 .x-acctcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
 .x-acctcol { border: 1px solid var(--card-line); border-radius: 16px; padding: 10px 12px; background: var(--fill2); }
@@ -409,7 +415,9 @@ DARK {
   .x-app[data-nav="closed"] .x-nav-i.hot i { left: 25px; }
   .x-nav-i { height: 48px; } .x-nav-i.act { height: 44px; }
   .x-nav-i.fold { display: none; }
-  .x-drawer-scrim { display: block; position: fixed; inset: 0; z-index: 25; background: var(--scrim); animation: fade 0.18s ease both; }
+  .x-drawer-scrim { display: block; position: fixed; inset: 0; z-index: 25; background: var(--scrim); }
+  .x-app[data-drawer="fresh"] .x-drawer-scrim { animation: fade 0.2s ease both; }
+  .x-app[data-drawer="fresh"] .x-side { animation: slide-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .x-mbar { display: flex; position: sticky; top: 0; z-index: 10; align-items: center; gap: 8px; height: 52px; padding: 0 12px 0 4px; padding-top: env(safe-area-inset-top);
     background: var(--page-bg); border-bottom: 2px solid var(--rule); }
   .x-mbar .x-icon { width: 44px; height: 44px; color: var(--ink); } .x-mbar .x-icon svg { width: 22px; height: 22px; }
@@ -434,10 +442,15 @@ DARK {
   .x-ftab td:first-child { white-space: normal; line-height: 1.25; padding-top: 6px; padding-bottom: 6px; }
   .pg-perf .main > .x-card:last-child, .pg-opt .main > .col:last-child > .x-card:last-child { height: auto; }
   .pg-perf .tiles > .x-card:nth-child(3) { height: 250px; }
-  .x-sheet .x-body { flex: none; height: 58vh; }
-  .x-scrim { align-items: stretch; }
-  .x-sheet, .x-sheet.sm { width: 100vw; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
-  .x-sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px 24px; }
+  body.x-modal { overflow: hidden; }
+  .x-scrim { align-items: flex-end; }
+  .x-sheet, .x-sheet.sm { width: 100vw; height: calc(100dvh - 52px); max-height: none; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.28); }
+  .x-sheet.sm { height: auto; max-height: calc(100dvh - 52px); }
+  .x-scrim.fresh .x-sheet { animation: sheet-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .x-grab { display: block; }
+  .x-sheet .x-head { padding: 6px 12px 10px 18px; }
+  .x-sheet .x-head .x-title { font-size: 21px; }
+  .x-sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); }
 }
 @media (max-height: 520px) and (min-width: 600px) {
   .x-kpis, .pg-perf .x-kpis, .pg-opt .x-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -447,6 +460,50 @@ DARK {
 @media (orientation: portrait) and (min-width: 700px) and (min-height: 521px) {
   .pg-perf .x-kpis .x-kpi:nth-child(5) { padding-left: 0; } .pg-perf .x-kpis .x-kpi:nth-child(5)::before { display: none; }
 }
+
+/* ---------- sheets: a clear window - title and subtitle, a round close button, a handle on phones */
+.x-grab { display: none; width: 40px; height: 5px; border-radius: 3px; background: var(--ink3); opacity: 0.4; margin: 8px auto 2px; flex: none; }
+.x-sheet { border-radius: 10px; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.38), 0 0 0 1px var(--card-line); }
+.x-sheet .x-head { padding: 16px 14px 12px 22px; border-bottom: 1px solid var(--rule); align-items: flex-start; }
+.x-ttl { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.x-sheet .x-head .x-title { font: 700 22px/1.2 var(--font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x-st { font-size: 13px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x-close { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: var(--fill); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+.x-close svg { width: 18px; height: 18px; }
+.x-close:active { background: var(--sep); }
+.x-sheet-body { overscroll-behavior: contain; }
+.x-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink3); font-size: 13px; text-align: center; padding: 12px; }
+.x-row.tap { cursor: pointer; }
+.x-row.tap:active, .x-pick-main:active, .x-nav-i:active { background: var(--fill); }
+.x-go { color: var(--ink2); font-size: 20px; }
+.x-picks1 { display: flex; flex-direction: column; }
+.x-pick { display: flex; align-items: center; gap: 6px; min-height: 56px; border-top: 1px solid var(--sep); }
+.x-pick:first-child { border-top: 0; }
+.x-pick-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 8px 6px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); text-align: left; font: inherit; }
+.x-pick-main i { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--ink3); }
+.x-pick.on .x-pick-main i { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 5px, transparent 5.5px); }
+.x-pick-main[disabled] { opacity: 0.45; cursor: default; }
+.x-pick .two { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.x-pick .two > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x-pick .two > span:first-child { font-size: 14.5px; font-weight: 600; }
+.x-pick .sub { font-size: 12px; color: var(--ink3); }
+@media (prefers-reduced-motion: reduce) { .x-scrim.fresh, .x-scrim.fresh .x-sheet, .x-pop.fresh, .x-app[data-drawer="fresh"] .x-side { animation: none !important; } }
+@media (max-width: 699px), (max-height: 520px) {      /* after the sheet rules above, so the phone versions win */
+  .x-sheet, .x-sheet.sm { border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.28); }
+  .x-grab { display: block; }
+  .x-sheet .x-head { padding: 6px 12px 10px 18px; }
+  .x-sheet .x-head .x-title { font-size: 21px; }
+  .x-pick { min-height: 60px; }
+  .x-sheet > .x-head { flex-wrap: nowrap; }
+  .x-sheet-body > .x-body { flex: none; height: 58vh; }
+  .x-sheet-body > .x-card { flex: none; height: 52vh; }
+  .x-sheet-body > .x-card .x-body { flex: 1; height: auto; }
+}
+.x-ttl { flex: 1 1 auto; }
+.x-sheet > .x-head .sp { display: none; }
+.x-pick .two { flex: 1 1 auto; overflow: hidden; }
+.x-sheet-body > * { min-width: 0; }
+.x-picks1, .x-pick { min-width: 0; max-width: 100%; }
 
 </style></head><body><noscript>This page needs JavaScript. Open it in Microsoft Edge.</noscript><div id="app"></div>
 <script>
@@ -3513,8 +3570,10 @@ DARK {
       return Object.keys(pool).filter(function (k) { return (o.include[k] || (heldNow[k] && o.include[k] !== false)) && H.data[k] && k !== CASH; });
     }
     function isGrowth(k) { return sleeveGroup[k] === "Equity"; }
+    function cashOnly() { return onlyHeld() && !!H.data[CASH]; }
     function solveSet(ids, strict) {                     // the method, tilts, risk level and cap on one set of sleeves -> {weights, flag, g, d, cov} or null (strict: null when the cap cannot hold)
       var o = S.opt, growth = ids.filter(isGrowth), defensive = ids.filter(function (k) { return !isGrowth(k); });
+      if (!defensive.length && cashOnly()) { defensive = [CASH]; }                 // only equity held and nothing new allowed: cash is the safe part
       if (!growth.length || !defensive.length) { return null; }
       try {
         var inp = E.blockInputs(H, growth, defensive, o.method, { minMonths: MIN });
@@ -3541,14 +3600,14 @@ DARK {
       var key = JSON.stringify([S.version, S.opt.level, S.opt.custom, S.opt.method, S.opt.cap, S.opt.cash, S.opt.include, S.opt.pref, onlyHeld(), S.opt.auto]);
       if (optCache.key === key && optCache.value) { return optCache.value; }
       var o = S.opt, ids = candidates(), res, first = solveSet(ids);
-      if (!ids.filter(isGrowth).length || ids.every(isGrowth)) { res = { error: onlyHeld() ? "Your funds need an equity and a defensive sleeve: turn off Only funds I hold." : "Choose at least one equity and one defensive sleeve." }; }
+      if (!ids.filter(isGrowth).length || (ids.every(isGrowth) && !cashOnly())) { res = { error: onlyHeld() ? "Your funds need an equity and a defensive sleeve: turn off Only funds I hold." : "Choose at least one equity and one defensive sleeve." }; }
       else if (!first) { res = { error: "These choices cannot be solved: add sleeves or relax the limits." }; }
       else {
         var kept = ids, sol = first, dropped = [];
         if (o.auto) {
           var minCount = o.cap < 100 ? Math.ceil(100 / o.cap) : 2;
           var sel = PL.select(ids, { build: function (x) { return solveSet(x, true); }, prefer: evidence(ids), minWeight: 0.02, confidence: 0.9,
-            canDrop: function (k, cur) { var rest = cur.filter(function (x) { return x !== k; }); return !(+o.pref[k] > 1) && rest.length >= minCount && rest.some(isGrowth) && !rest.every(isGrowth); } });
+            canDrop: function (k, cur) { var rest = cur.filter(function (x) { return x !== k; }); return !(+o.pref[k] > 1) && rest.length >= minCount && rest.some(isGrowth) && (cashOnly() || !rest.every(isGrowth)); } });
           if (sel) { kept = sel.ids; sol = sel.result; dropped = sel.dropped.map(function (x) { return x.id; }); }
         }
         var curve = [];
@@ -3578,18 +3637,59 @@ DARK {
       var t = PL.trades({ accounts: X.pf().platforms.map(function (p) { return { name: p.name, free: taxFree(p), add: +S.opt.newMoney[p.name] || 0, holdings: hold[p.name] || {} }; }), target: prop, onlyHeld: onlyHeld(), cashId: CASH });
       t.rows = [];
       t.accounts.forEach(function (a) {
-        a.rows = Object.keys(a.net).map(function (k) { var f = fundFor(a.name, k); return { platform: a.name, sleeve: k, amount: a.net[k], fund: f.label, isNew: f.isNew }; });
+        a.rows = [];
+        Object.keys(a.net).forEach(function (k) { splitSleeve(a.name, k, a.net[k]).forEach(function (r) { a.rows.push(r); }); });
         t.rows = t.rows.concat(a.rows);
       });
       t.turnover = t.bought + t.sold;
       return t;
     }
-    function fundFor(platform, sleeve) {
-      if (sleeve === CASH) { return { label: "Cash", isNew: false }; }
-      var f = X.pf().funds.filter(function (x) { return x.platform === platform && x.sleeve === sleeve; })[0];
-      if (f) { return { label: f.short, isNew: false }; }
-      var c = (B.instruments || {})[sleeve];
-      return { label: c && c[0] ? c[0].ticker || c[0].name : sleeveName[sleeve] || sleeve, isNew: true };
+    // ---- which fund carries a sleeve in an account: the user's pick, else the largest held, else the first candidate (cheapest that the
+    //      platform carries). A sale comes out of the other funds of the sleeve first (largest first), new money goes into the chosen one.
+    function heldIn(platform, sleeve) {
+      var m = model(), e = m.n - 1;
+      return m.funds.filter(function (f) { return f.platform === platform && f.sleeve === sleeve && f.value[e] > 0; })
+        .map(function (f) { return { id: f.id, short: f.short, name: f.name, isin: f.isin, value: f.value[e] }; }).sort(function (a, b) { return b.value - a.value; });
+    }
+    function platformKey(name) { var n = String(name).toLowerCase(); return /barclays/.test(n) ? "barclays" : /trading ?212|t212/.test(n) ? "trading212" : /\big\b/.test(n) ? "ig" : null; }
+    function choicesFor(platform, sleeve) {
+      var out = [], seen = {}, key = platformKey(platform);
+      heldIn(platform, sleeve).forEach(function (h) { out.push({ key: "f:" + h.id, label: h.short, name: h.name, fundId: h.id, value: h.value, held: true, ok: true }); if (h.isin) { seen[h.isin] = true; } });
+      X.pf().funds.forEach(function (f) {
+        if (f.sleeve !== sleeve || f.platform === platform || !f.isin || seen[f.isin]) { return; }
+        seen[f.isin] = true; out.push({ key: "i:" + f.isin, label: f.short || f.name, name: f.name, isin: f.isin, elsewhere: f.platform, ok: true });
+      });
+      ((B.choices || {})[sleeve] || []).forEach(function (c) {
+        if (seen[c.isin]) { return; }
+        seen[c.isin] = true;
+        out.push({ key: "i:" + c.isin, label: c.ticker || c.name, name: c.name, isin: c.isin, kind: c.kind, cost: c.cost_pct, ok: !key || !c.platforms.length || c.platforms.indexOf(key) >= 0 });
+      });
+      var rank = function (x) { return x.held ? 0 : x.elsewhere ? 1 : x.ok ? 2 : 3; };
+      return out.map(function (x, i) { x.i = i; return x; }).sort(function (a, b) { return rank(a) - rank(b) || a.i - b.i; });
+    }
+    function chosen(platform, sleeve) {
+      var list = choicesFor(platform, sleeve), want = S.opt.pick[platform + "|" + sleeve];
+      return list.filter(function (x) { return x.key === want; })[0] || list[0] || { key: "", label: sleeveName[sleeve] || sleeve };
+    }
+    function splitSleeve(platform, sleeve, amount) {
+      var row = function (amt, label, fundId, isNew) { return { platform: platform, sleeve: sleeve, amount: amt, fund: label, fundId: fundId || null, isNew: !!isNew }; };
+      if (sleeve === CASH) { return [row(amount, "Cash")]; }
+      var ch = chosen(platform, sleeve);
+      if (amount >= 0) { return [row(amount, ch.label, ch.fundId, !ch.held)]; }
+      var held = heldIn(platform, sleeve), order = held.filter(function (h) { return h.id !== ch.fundId; }).concat(held.filter(function (h) { return h.id === ch.fundId; }));
+      var left = -amount, rows = [];
+      order.forEach(function (h) { if (left <= 0.005) { return; } var x = Math.min(left, h.value); rows.push(row(-x, h.short, h.id)); left -= x; });
+      if (left > 0.005) { rows.push(row(-left, ch.label, ch.fundId)); }
+      return rows;
+    }
+    function pickSheet(arg) {
+      var cut = arg.lastIndexOf("|"), platform = arg.slice(0, cut), sleeve = arg.slice(cut + 1), list = choicesFor(platform, sleeve), cur = chosen(platform, sleeve);
+      var rows = list.map(function (x) {
+        var sub = x.held ? "Held \u00b7 " + F.gbp(x.value) : x.elsewhere ? "Held in " + x.elsewhere : (x.kind === "etf" ? "ETF" : "Fund") + (x.cost !== null && x.cost !== undefined ? " \u00b7 " + F.pct(x.cost / 100, 2) + " a year" : "") + (x.ok ? "" : " \u00b7 not on this platform");
+        return '<div class="x-pick' + (x.key === cur.key ? " on" : "") + '"><button type="button" class="x-pick-main" data-act="opt.pick" data-arg="' + esc(platform + "|" + sleeve) + '" value="' + esc(x.key) + '"' + (x.ok ? "" : " disabled") + '><i></i><span class="two"><span>' + esc(x.name) + '</span><span class="sub">' + esc(sub) + "</span></span></button>" +
+          (x.fundId ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(x.fundId) + '" aria-label="Performance">\u203a</button>' : "") + "</div>";
+      }).join("");
+      return { title: sleeveName[sleeve] || sleeve, sub: platform, body: '<div class="x-picks1">' + rows + "</div>" };
     }
     function optPage() {
       var o = S.opt, prop = proposal(), cur = currentWeights(), a = mixStats(cur.w), b = prop.error ? null : mixStats(prop.weights), t = prop.error ? null : trades(prop.weights);
@@ -3637,8 +3737,9 @@ DARK {
     }
     function stepper(act, shown) { return '<span class="x-step"><button type="button" data-act="' + act + '" data-arg="-1" aria-label="Less">\u2212</button><span>' + esc(shown) + '</span><button type="button" data-act="' + act + '" data-arg="1" aria-label="More">+</button></span>'; }
     function tradeLine(r) {
-      return '<div class="x-row" style="grid-template-columns:40px minmax(0,1fr) auto 84px"><span class="' + (r.amount > 0 ? "pos" : "neg") + '">' + (r.amount > 0 ? "Buy" : "Sell") + "</span><span>" + esc(r.fund) + "</span>" +
-        (r.isNew ? '<span class="x-chip acct">New</span>' : "<span></span>") + '<span class="r">' + esc(F.gbp(Math.abs(r.amount))) + "</span></div>";
+      var tap = r.sleeve === CASH ? "" : ' data-act="sheet" data-arg="pick:' + esc(r.platform + "|" + r.sleeve) + '"';
+      return '<' + (tap ? 'button type="button"' : "div") + ' class="x-row' + (tap ? " tap" : "") + '" style="grid-template-columns:40px minmax(0,1fr) auto 84px 12px"' + tap + '><span class="' + (r.amount > 0 ? "pos" : "neg") + '">' + (r.amount > 0 ? "Buy" : "Sell") + "</span><span>" + esc(r.fund) + "</span>" +
+        (r.isNew ? '<span class="x-chip acct">New</span>' : "<span></span>") + '<span class="r">' + esc(F.gbp(Math.abs(r.amount))) + '</span><span class="muted">' + (tap ? "\u203a" : "") + "</span></" + (tap ? "button" : "div") + ">";
     }
     function shownTrades(t) {
       var floor = Math.max(250, t.total * 0.002);
@@ -3733,7 +3834,7 @@ DARK {
         return vol === null ? null : { x: vol, y: mu }; } catch (e) { return null; }
     }
 
-    return { onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet };
+    return { pickSheet: pickSheet, choicesFor: choicesFor, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet };
   }
   PLXOpt2.LEVELS = LEVELS;
   return PLXOpt2;
@@ -3865,7 +3966,7 @@ DARK {
   function icon(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>"; }
   var ICONS = { performance: icon('<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>'), optimise: icon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
     holdings: icon('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7M3 12.5h18"/>'), update: icon('<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>'),
-    save: icon('<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/>'), menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), fold: icon('<path d="M15 6l-6 6 6 6"/>'), unfold: icon('<path d="M9 6l6 6-6 6"/>') };
+    save: icon('<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/>'), menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), fold: icon('<path d="M15 6l-6 6 6 6"/>'), close: icon('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'), unfold: icon('<path d="M9 6l6 6-6 6"/>') };
   var PAGES = [["performance", "Performance"], ["optimise", "Optimise"], ["holdings", "Holdings"]];
   var ICON_THEME = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 1 0 11.6z" fill="currentColor" stroke="none"/></svg>';
 
@@ -3899,7 +4000,8 @@ DARK {
     if (env.gh) { S.gh.user = String(env.gh.user || ""); S.gh.token = String(env.gh.token || ""); S.gh.remember = !!env.gh.remember; }     // the hosted page signed in
     S.up = { busy: false, msg: "" };
     S.nav = store.getItem("plx2_nav"); if (S.nav !== "open" && S.nav !== "closed") { S.nav = env.wide ? "open" : "closed"; }
-    S.drawer = false;
+    S.drawer = false; S.shownSheet = null; S.shownPop = null; S.shownDrawer = false;
+    try { S.opt.pick = JSON.parse(store.getItem("plx2_picks") || "{}") || {}; } catch (e) { S.opt.pick = {}; }
     var draftBase = fingerprint(JSON.stringify({ p: B.portfolio.platforms, f: B.portfolio.funds }));
     try { var saved = JSON.parse(store.getItem("plx2_draft") || "null"); if (saved && saved.base === draftBase && saved.pf) { pf = saved.pf; S.dirty = true; } } catch (e) { /* ignore */ }
 
@@ -4091,11 +4193,12 @@ DARK {
       }).join("") + '<button type="button" class="x-row more" data-act="plat.add"><span>Add an account</span></button></div>' + acctTotals(m);
       var plat = acctByName(S.hold.platform), funds = pf.funds.filter(function (f) { return plat && f.platform === plat.name; });
       var fr = fundReturns(), stat = {}; fr.forEach(function (r) { stat[r.id] = r; });
-      var table = '<div class="x-pane"><table class="x-table x-ftab"><colgroup><col><col style="width:128px"><col style="width:112px"><col style="width:72px"><col style="width:92px"><col style="width:84px"></colgroup><tr><th>Fund</th><th>ISIN</th><th>Sleeve</th><th>Units</th><th>Value</th><th>Return</th></tr>' +
+      var table = '<div class="x-pane"><table class="x-table x-ftab"><colgroup><col><col style="width:128px"><col style="width:112px"><col style="width:72px"><col style="width:92px"><col style="width:84px"><col style="width:34px"></colgroup><tr><th>Fund</th><th>ISIN</th><th>Sleeve</th><th>Units</th><th>Value</th><th>Return</th><th></th></tr>' +
         funds.map(function (f) { var st = stat[f.id];
           return '<tr data-act="hold.fund" data-arg="' + esc(f.id) + '"' + (S.hold.fund === f.id ? ' class="sel"' : "") + "><td>" + esc(f.short || f.name) + "</td><td>" + esc(f.isin || "") + "</td><td>" + esc(sleeveName[f.sleeve] || "Choose") + "</td>" +
             (st ? "<td>" + esc(F.num(st.units || 0, 2)) + "</td><td>" + esc(F.gbp(st.value || 0)) + "</td><td>" + (st.ret === null || st.ret === undefined ? "" : '<span class="x-pill ' + sign(st.ret) + '">' + esc(F.signedPct(st.ret, 1)) + "</span>") + "</td>"
-              : '<td colspan="3"><span class="x-chip">Prices next run</span></td>') + "</tr>"; }).join("") + "</table></div>";
+              : '<td colspan="3"><span class="x-chip">Prices next run</span></td>') +
+            "<td>" + (st ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(f.id) + '" aria-label="Performance">\u203a</button>' : "") + "</td></tr>"; }).join("") + "</table></div>";
       var mid = '<div class="right">' + card(plat ? plat.name : "No account", (plat ? acctChip(plat) + '<button type="button" class="x-link" data-act="sheet" data-arg="platform">Edit</button>' + '<button type="button" class="x-btn" data-act="sheet" data-arg="addfund">Add fund</button>' : ""), table) +
         card("Value in this account", "", chart("platvalue")) + "</div>";
       var f = fundById(S.hold.fund) || funds[0];
@@ -4165,7 +4268,10 @@ DARK {
         body = '<div class="x-kpis" style="box-shadow:none;background:var(--fill2)">' + kpi("value", "Value", esc(F.gbp(r.value)), esc(f.platform)) + kpi("gain", "Gain", '<span class="' + sign(r.gain) + '">' + esc(F.signedGbp(r.gain)) + "</span>", "Cost " + esc(F.gbp(r.cost))) +
           kpi("ret", "Return", esc(r.ret === null ? "n/a" : F.signedPct(r.ret, 1)), "Since first purchase") + kpi("value", "Units", esc(F.num(r.units, 2)), "Price " + esc(F.num(r.price, 2))) + kpi("value", "Sleeve", esc(sleeveName[f.sleeve] || "Not set"), esc(f.isin || "")) + "</div>" +
           '<div class="x-card" style="box-shadow:none"><div class="x-body" style="padding:6px"><div class="x-chart" style="inset:6px" data-chart="sheet:fundchart:' + esc(id) + '"></div></div></div>';
-        return frame(f.name, body, false, "grid-template-rows:auto minmax(0,1fr)");
+        return frame(f.name, body, false, "grid-template-rows:auto minmax(0,1fr)", false, f.platform + (f.sleeve ? " \u00b7 " + (sleeveName[f.sleeve] || "") : ""));
+      } else if (/^pick:/.test(sh)) {
+        var ps = O.pickSheet(sh.slice(5));
+        return frame(ps.title, ps.body, true, "", true, ps.sub);
       } else if (sh === "prefs") {
         title = "Sleeves and preferences";
         var held = currentWeights().w, list = B.sleeves.filter(function (s) { return s.id !== CASH && s.group !== "Cash" && (!O.onlyHeld() || held[s.id]); });
@@ -4219,8 +4325,10 @@ DARK {
       }
       return frame(title, body, small);
     }
-    function frame(title, body, small, rows, scroll) {
-      return '<div class="x-scrim" data-act="sheet.close"><div class="x-sheet' + (small ? " sm" : "") + '" data-stop="1"><div class="x-head"><span class="x-title">' + esc(title) + '</span><span class="sp"></span><button type="button" class="x-btn" data-act="sheet.close">Done</button></div><div class="x-sheet-body' + (scroll ? " scroll" : "") + '"' + (rows ? ' style="' + rows + '"' : "") + ">" + body + "</div></div></div>";
+    function frame(title, body, small, rows, scroll, sub) {                // a sheet; it animates only on the render that opens it
+      return '<div class="x-scrim' + (S.sheet !== S.shownSheet ? " fresh" : "") + '" data-act="sheet.close"><div class="x-sheet' + (small ? " sm" : "") + '" data-stop="1" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+        '<div class="x-grab" aria-hidden="true"></div><div class="x-head"><span class="x-ttl"><span class="x-title">' + esc(title) + "</span>" + (sub ? '<span class="x-st">' + esc(sub) + "</span>" : "") + '</span><span class="sp"></span>' +
+        '<button type="button" class="x-close" data-act="sheet.close" aria-label="Close">' + ICONS.close + '</button></div><div class="x-sheet-body' + (scroll ? " scroll" : "") + '"' + (rows ? ' style="' + rows + '"' : "") + ">" + body + "</div></div></div>";
     }
     function sheetTable(sh) {
       var p = period(), m = p.m;
@@ -4243,13 +4351,13 @@ DARK {
     function popHtml() {
       if (!S.pop || !INFO[S.pop.key]) { return ""; }
       var i = INFO[S.pop.key];
-      return '<div class="x-scrim" style="background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none" data-act="pop.close"><div class="x-pop" style="left:' + Math.round(S.pop.x) + "px;top:" + Math.round(S.pop.y) + 'px"><b>' + esc(i[0]) + "</b>" + esc(i[1]) + "</div></div>";
+      return '<div class="x-scrim" style="background:transparent" data-act="pop.close"><div class="x-pop' + (S.shownPop !== S.pop.key ? " fresh" : "") + '" style="left:' + Math.round(S.pop.x) + "px;top:" + Math.round(S.pop.y) + 'px"><b>' + esc(i[0]) + "</b>" + esc(i[1]) + "</div></div>";
     }
 
     // ---------------------------------------------------------------- public
     function html() {
       var page = S.page === "optimise" ? optPage() : S.page === "holdings" ? holdPage() : perfPage();
-      return '<div class="x-app" data-nav="' + S.nav + '"' + (S.drawer ? ' data-drawer="1"' : "") + ">" + side() + '<div class="x-content">' + mbar() + page + "</div>" +
+      return '<div class="x-app" data-nav="' + S.nav + '"' + (S.drawer ? ' data-drawer="' + (S.shownDrawer ? "1" : "fresh") + '"' : "") + ">" + side() + '<div class="x-content">' + mbar() + page + "</div>" +
         (S.drawer ? '<div class="x-drawer-scrim" data-act="nav.menu"></div>' : "") + "</div>" + sheetHtml() + popHtml();
     }
     function charts() {
@@ -4329,6 +4437,7 @@ DARK {
         case "opt.auto": o.auto = !!d.checked; return "full";
         case "opt.view": o.view = arg; return "full";
         case "opt.include": o.include[arg] = !!d.checked; return "full";
+        case "opt.pick": o.pick[arg] = String(value || ""); try { store.setItem("plx2_picks", JSON.stringify(o.pick)); } catch (e) { /* ignore */ } return "full";
         case "opt.pref": o.pref[arg] = +value; return "full";
         case "opt.reset": o.include = {}; B.universe.core11.forEach(function (id) { o.include[id] = true; }); o.pref = {}; o.cap = 40; o.cash = 0; o.method = PY.base_method || "erc"; o.holdOnly = null; o.auto = true; return "full";
         case "hold.platform": S.hold.platform = arg; S.hold.fund = null; return "full";
@@ -4427,7 +4536,7 @@ DARK {
       if (changed) { rootEl.innerHTML = app.html(); }
       var specs = app.charts();
       Array.prototype.forEach.call(rootEl.querySelectorAll("[data-chart]"), function (el) {
-        var spec = specs[el.getAttribute("data-chart")]; if (!spec) { return; }
+        var spec = specs[el.getAttribute("data-chart")]; if (!spec) { el.innerHTML = '<div class="x-empty">Nothing to show with these settings</div>'; return; }
         var opts = spec[1]; if (opts.onPick === "hl") { opts.onPick = function (id) { if ((id || null) !== app.state.hl) { app.act("hl", "", { arg: id }); render(); } }; }
         C[spec[0]](el, opts);
       });
@@ -4453,6 +4562,15 @@ DARK {
     });
     var timer = null;
     window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(render, 120); });
+    var shownBase = render;
+    render = function () {                                 // remember what is on screen, so a sheet, pop or drawer animates once, not on every tap
+      shownBase(); var st = app.state; st.shownSheet = st.sheet; st.shownPop = st.pop ? st.pop.key : null; st.shownDrawer = st.drawer;
+      document.body.classList.toggle("x-modal", !!st.sheet);
+    };
+    var drag = null;                                       // phones: pull a sheet down by its handle or title to close it
+    rootEl.ownerDocument.addEventListener("touchstart", function (ev) { var h = ev.target.closest && ev.target.closest(".x-grab, .x-sheet > .x-head"); drag = h ? { y: ev.touches[0].clientY, el: h.closest(".x-sheet"), dy: 0 } : null; }, { passive: true });
+    rootEl.ownerDocument.addEventListener("touchmove", function (ev) { if (!drag) { return; } drag.dy = Math.max(0, ev.touches[0].clientY - drag.y); drag.el.style.transform = "translateY(" + drag.dy + "px)"; }, { passive: true });
+    rootEl.ownerDocument.addEventListener("touchend", function () { if (!drag) { return; } var d0 = drag; drag = null; if (d0.dy > 90) { run("sheet.close", "", {}); } else { d0.el.style.transform = ""; } });
     env.rerender = render;
     applyTheme(); enter(); render();
     window.plxApp = app; window.plxRender = render;
