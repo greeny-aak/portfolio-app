@@ -48,21 +48,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .num { font-family: var(--font-num); font-variant-numeric: tabular-nums lining-nums; }
 
 /* ---------- shell */
-.x-app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: 54px minmax(0, 1fr); position: relative; z-index: 1; }
-.x-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 18px; border-bottom: 1px solid var(--card-line);
-  background: color-mix(in srgb, var(--card-solid) 70%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
-.x-brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-.x-brand b { font: italic 500 22px/1 var(--font-num); letter-spacing: -0.2px; }
-.x-brand span { font-size: 10px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent-ink); }
-.x-status { justify-self: end; display: flex; gap: 8px; align-items: center; }
 .x-page { min-height: 0; padding: 14px 18px 16px; display: grid; gap: 14px; overflow: hidden; }
 
 /* ---------- navigation and segmented controls */
-.x-nav { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--fill2); border: 1px solid var(--card-line); }
-.x-nav button { border: 0; background: transparent; height: 34px; min-width: 128px; padding: 0 16px; border-radius: 10px; font-weight: 600; font-size: 13.5px; color: var(--ink2);
-  position: relative; transition: color 0.2s ease, background 0.2s ease; }
-.x-nav button[aria-pressed="true"] { color: var(--ink); background: var(--raise); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10), 0 0 0 1px var(--card-line); }
-.x-nav button[aria-pressed="true"]::after { content: ""; position: absolute; left: 36%; right: 36%; bottom: 4px; height: 2px; border-radius: 2px; background: var(--accent); }
 .x-seg { display: inline-flex; background: var(--fill); border-radius: 9px; padding: 2px; gap: 2px; }
 .x-seg button { border: 0; background: transparent; padding: 0 11px; height: 27px; border-radius: 7px; font-weight: 600; color: var(--ink2); white-space: nowrap; font-size: 12.5px;
   transition: background 0.18s ease, color 0.18s ease; }
@@ -320,13 +308,6 @@ DARK {
   --c-cur: #948A80; --c-pos: #4CC485; --c-neg: #E8675A; --grid: rgba(242, 223, 206, 0.08); --zero: rgba(242, 223, 206, 0.35); --glow: none;
   --shadow: none; --tipbg: #2A2E37; --sheet: #23272F; --scrim: rgba(0, 0, 0, 0.55); --warn-ink: #F3C46B; --area-top: 0.16;
 }
-.x-top { background: var(--page-bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 2px solid var(--rule); }
-.x-brand b { font: 700 23px/1 var(--font-head); font-style: normal; letter-spacing: -0.3px; }
-.x-brand span { color: var(--accent); letter-spacing: 0.2em; }
-.x-nav { background: transparent; border: 0; padding: 0; gap: 18px; }
-.x-nav button { min-width: 0; padding: 0 6px; border-radius: 0; font: 600 15px var(--font-ui); color: var(--ink3); height: 54px; }
-.x-nav button[aria-pressed="true"] { background: transparent; box-shadow: none; color: var(--ink); }
-.x-nav button[aria-pressed="true"]::after { left: 0; right: 0; bottom: -1px; height: 4px; border-radius: 0; background: var(--accent); }
 .x-page { gap: 16px 22px; padding-top: 12px; }
 .x-card { background: transparent; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
 .x-card::before { display: none; }
@@ -378,6 +359,94 @@ DARK {
 .x-signin #s-msg { flex: 1; padding-right: 16px; font-size: 13px; }
 .x-signin .x-field > label { flex: 0 0 190px; overflow: visible; white-space: nowrap; }
 .x-signin .x-field > .x-input { flex: 1 1 auto; width: auto; min-width: 0; }
+
+/* ---------- shell: a side bar on every screen (open: labels, closed: icons); phones: a drawer and one scrolling column */
+.x-app { --side-w: 192px; height: 100vh; height: 100dvh; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); position: relative; z-index: 1; }
+.x-app[data-nav="closed"] { --side-w: 62px; }
+.x-content { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+.x-mbar, .x-drawer-scrim { display: none; }
+.x-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 10px; background: var(--page-bg); border-right: 2px solid var(--rule); }
+.x-brand { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; padding: 6px 8px 14px; margin-bottom: 8px; border-bottom: 1px solid var(--sep); }
+.x-brand b { font: 700 22px/1 var(--font-head); letter-spacing: -0.3px; }
+.x-brand span { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+.x-brand em { display: none; font: 700 22px/1 var(--font-head); font-style: normal; }
+.x-nav { display: flex; flex-direction: column; gap: 2px; }
+.x-nav-i { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 42px; padding: 0 11px; border: 0; border-radius: 3px; background: transparent;
+  color: var(--ink2); font: 600 14.5px var(--font-ui); white-space: nowrap; text-align: left; flex: none; }
+.x-nav-i svg { width: 20px; height: 20px; flex: none; }
+.x-nav-i span { overflow: hidden; text-overflow: ellipsis; }
+.x-nav-i:hover { background: var(--fill2); color: var(--ink); }
+.x-nav .x-nav-i[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.x-nav .x-nav-i[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: var(--accent); }
+.x-nav-i.act { height: 38px; font-size: 13px; }
+.x-nav-i.hot { color: var(--accent-ink); }
+.x-nav-i.hot i { position: absolute; left: 25px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.x-nav-i.busy { color: var(--accent-ink); }
+.x-nav-i.busy svg { animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.x-side-sp { flex: 1; }
+.x-side-status { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 6px; margin-bottom: 4px; border-top: 1px solid var(--sep); }
+.x-nav-i.fold { margin-top: 4px; border-top: 1px solid var(--sep); border-radius: 0; color: var(--ink3); }
+.x-app[data-nav="closed"] .x-side { padding: 12px 8px; }
+.x-app[data-nav="closed"] .x-nav-i { justify-content: center; padding: 0; }
+.x-app[data-nav="closed"] .x-nav-i span, .x-app[data-nav="closed"] .x-side-status, .x-app[data-nav="closed"] .x-brand b, .x-app[data-nav="closed"] .x-brand span { display: none; }
+.x-app[data-nav="closed"] .x-brand { justify-content: center; padding: 6px 0 14px; }
+.x-app[data-nav="closed"] .x-brand em { display: block; }
+.x-app[data-nav="closed"] .x-nav-i.hot i { left: calc(50% + 4px); }
+
+@media (max-width: 699px), (max-height: 520px) {
+  html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  .x-chart { touch-action: pan-y; }                                   /* a vertical swipe on a chart scrolls the page */
+  .x-app, .x-app[data-nav="closed"] { display: block; height: auto; min-height: 100vh; min-height: 100dvh; }
+  .x-content { display: block; }
+  .x-side, .x-app[data-nav="closed"] .x-side { position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: 256px; padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
+    transform: translateX(-104%); transition: transform 0.22s ease; }
+  .x-app[data-drawer] .x-side { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, 0.28); }
+  .x-app[data-nav="closed"] .x-nav-i { justify-content: flex-start; padding: 0 11px; }
+  .x-app[data-nav="closed"] .x-nav-i span, .x-app[data-nav="closed"] .x-brand b, .x-app[data-nav="closed"] .x-brand span { display: inline; }
+  .x-app[data-nav="closed"] .x-side-status { display: flex; }
+  .x-app[data-nav="closed"] .x-brand { justify-content: flex-start; padding: 6px 8px 14px; } .x-app[data-nav="closed"] .x-brand em { display: none; }
+  .x-app[data-nav="closed"] .x-nav-i.hot i { left: 25px; }
+  .x-nav-i { height: 48px; } .x-nav-i.act { height: 44px; }
+  .x-nav-i.fold { display: none; }
+  .x-drawer-scrim { display: block; position: fixed; inset: 0; z-index: 25; background: var(--scrim); animation: fade 0.18s ease both; }
+  .x-mbar { display: flex; position: sticky; top: 0; z-index: 10; align-items: center; gap: 8px; height: 52px; padding: 0 12px 0 4px; padding-top: env(safe-area-inset-top);
+    background: var(--page-bg); border-bottom: 2px solid var(--rule); }
+  .x-mbar .x-icon { width: 44px; height: 44px; color: var(--ink); } .x-mbar .x-icon svg { width: 22px; height: 22px; }
+  .x-mtitle { flex: 1; min-width: 0; font: 700 20px var(--font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .x-page, .pg-perf, .pg-opt, .pg-hold { display: flex; flex-direction: column; gap: 22px; overflow: visible; min-height: 0; padding: 8px 14px calc(36px + env(safe-area-inset-bottom)); }
+  .x-page .main, .x-page .tiles, .x-page .col, .x-page .right { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+  .x-card { flex: none; height: 300px; }
+  .x-head { flex-wrap: wrap; row-gap: 6px; min-height: 38px; }
+  .x-sub { flex-wrap: wrap; row-gap: 6px; }
+  .x-kpis, .pg-perf .x-kpis, .pg-opt .x-kpis { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: none; }
+  .x-kpi, .x-kpi + .x-kpi { padding: 10px 10px 10px 0; border-top: 1px solid var(--sep); }
+  .x-kpi + .x-kpi::before { display: none; }
+  .x-kpi.big { grid-column: 1 / -1; border-top: 0; } .x-kpi.big .v { font-size: 36px; }
+  .x-kpi .v { font-size: 23px; }
+  .pg-perf .main > .x-card:first-child { height: 420px; }
+  .pg-perf .fund-rows { display: block; } .pg-perf .fund-rows .x-row.hdr { display: grid; }
+  .pg-opt .main > .x-card:first-child, .pg-hold .main > .x-card:first-child { height: auto; }
+  .pg-hold .right > .x-card:first-child { height: auto; min-height: 160px; }
+  .pg-hold .right > .x-card:last-child { height: 240px; }
+  .x-ftab { table-layout: auto; } .x-ftab col { width: auto !important; }
+  .x-ftab th:nth-child(2), .x-ftab td:nth-child(2), .x-ftab th:nth-child(3), .x-ftab td:nth-child(3), .x-ftab th:nth-child(4), .x-ftab td:nth-child(4) { display: none; }
+  .x-ftab td:first-child { white-space: normal; line-height: 1.25; padding-top: 6px; padding-bottom: 6px; }
+  .pg-perf .main > .x-card:last-child, .pg-opt .main > .col:last-child > .x-card:last-child { height: auto; }
+  .pg-perf .tiles > .x-card:nth-child(3) { height: 250px; }
+  .x-sheet .x-body { flex: none; height: 58vh; }
+  .x-scrim { align-items: stretch; }
+  .x-sheet, .x-sheet.sm { width: 100vw; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
+  .x-sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px 24px; }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  .x-kpis, .pg-perf .x-kpis, .pg-opt .x-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .x-kpi.big { grid-column: auto; border-top: 1px solid var(--sep); } .x-kpi.big .v { font-size: 27px; }
+  .pg-perf .main > .x-card:first-child { height: 340px; }
+}
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 521px) {
+  .pg-perf .x-kpis .x-kpi:nth-child(5) { padding-left: 0; } .pg-perf .x-kpis .x-kpi:nth-child(5)::before { display: none; }
+}
 
 </style></head><body><noscript>This page needs JavaScript. Open it in Microsoft Edge.</noscript><div id="app"></div>
 <script>
@@ -3793,6 +3862,11 @@ DARK {
     trades: ["Trades", "Each account spends only its own new money and sale proceeds; nothing moves between accounts. Sales come from tax-free accounts first. CGT is a rough estimate for sales in taxable accounts (24% after the 3,000 exemption)."]
   };
   var ICON_EXPAND = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg>';
+  function icon(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>"; }
+  var ICONS = { performance: icon('<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>'), optimise: icon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
+    holdings: icon('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7M3 12.5h18"/>'), update: icon('<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>'),
+    save: icon('<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/>'), menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), fold: icon('<path d="M15 6l-6 6 6 6"/>'), unfold: icon('<path d="M9 6l6 6-6 6"/>') };
+  var PAGES = [["performance", "Performance"], ["optimise", "Optimise"], ["holdings", "Holdings"]];
   var ICON_THEME = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 1 0 11.6z" fill="currentColor" stroke="none"/></svg>';
 
   var ACCOUNT = /^[A-Za-z0-9][A-Za-z0-9 &.,'()\/+_-]{0,39}$/, SYMBOL = /^[A-Za-z0-9.^=-]{1,24}$/;
@@ -3824,6 +3898,8 @@ DARK {
     try { var g0 = JSON.parse(store.getItem("plx2_gh") || "null"); if (g0) { S.gh.user = String(g0.user || ""); S.gh.remember = !!g0.remember; S.gh.token = g0.remember ? String(g0.token || "") : ""; } } catch (e) { /* ignore */ }
     if (env.gh) { S.gh.user = String(env.gh.user || ""); S.gh.token = String(env.gh.token || ""); S.gh.remember = !!env.gh.remember; }     // the hosted page signed in
     S.up = { busy: false, msg: "" };
+    S.nav = store.getItem("plx2_nav"); if (S.nav !== "open" && S.nav !== "closed") { S.nav = env.wide ? "open" : "closed"; }
+    S.drawer = false;
     var draftBase = fingerprint(JSON.stringify({ p: B.portfolio.platforms, f: B.portfolio.funds }));
     try { var saved = JSON.parse(store.getItem("plx2_draft") || "null"); if (saved && saved.base === draftBase && saved.pf) { pf = saved.pf; S.dirty = true; } } catch (e) { /* ignore */ }
 
@@ -3861,16 +3937,24 @@ DARK {
     function kpi(key, label, value, sub, subCls, cls) {
       return '<button type="button" class="x-kpi' + (cls ? " " + cls : "") + '" data-act="info" data-arg="' + key + '"><div class="l">' + esc(label) + '</div><div class="v">' + value + '</div><div class="s ' + (subCls || "") + '">' + sub + "</div></button>";
     }
-    function top() {
+    function side() {                                    // the side bar: pages, status and actions; collapsed = icons only; on a phone a drawer
       var label = B.label === "REAL" ? '<span class="x-chip ok">Your data</span>' : '<span class="x-chip warn">Sample data</span>';
-      var nav = '<nav class="x-nav">' + [["performance", "Performance"], ["optimise", "Optimise"], ["holdings", "Holdings"]].map(function (p) {
-        return '<button type="button" data-act="page" data-arg="' + p[0] + '" aria-pressed="' + (S.page === p[0]) + '">' + p[1] + "</button>";
-      }).join("") + "</nav>";
-      return '<header class="x-top"><span class="x-brand"><b>Portfolio</b><span>Lab</span></span>' + nav +
-        '<span class="x-status">' + (S.dirty ? '<span class="x-chip bad">Unsaved</span>' : "") + label + '<span class="x-chip">Prices ' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>" +
-        '<button type="button" class="x-icon" data-act="theme" aria-label="Theme: ' + S.theme + '" title="Theme: ' + S.theme + '">' + ICON_THEME + "</button>" +
-        (env.cloud ? '<button type="button" class="x-btn" data-act="cloud.update"' + (S.up.busy ? " disabled" : "") + ">" + esc(S.up.busy ? S.up.msg || "Starting" : "Update prices") + "</button>" : "") +
-        '<button type="button" class="x-btn' + (S.dirty ? " primary" : "") + '" data-act="sheet" data-arg="save">Save</button></span></header>';
+      var nav = PAGES.map(function (p) {
+        return '<button type="button" class="x-nav-i" data-act="page" data-arg="' + p[0] + '" aria-pressed="' + (S.page === p[0]) + '" title="' + p[1] + '">' + ICONS[p[0]] + "<span>" + p[1] + "</span></button>";
+      }).join("");
+      var up = env.cloud ? '<button type="button" class="x-nav-i act' + (S.up.busy ? " busy" : "") + '" data-act="cloud.update"' + (S.up.busy ? " disabled" : "") + ' title="Update prices">' + ICONS.update +
+        "<span>" + esc(S.up.busy ? S.up.msg || "Starting" : "Update prices") + "</span></button>" : "";
+      return '<aside class="x-side"><div class="x-brand"><b>Portfolio</b><span>Lab</span><em>P</em></div><nav class="x-nav">' + nav + "</nav>" +
+        '<div class="x-side-sp"></div><div class="x-side-status">' + label + '<span class="x-chip">Prices ' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>" + (S.dirty ? '<span class="x-chip bad">Unsaved</span>' : "") + "</div>" + up +
+        '<button type="button" class="x-nav-i act' + (S.dirty ? " hot" : "") + '" data-act="sheet" data-arg="save" title="Save">' + ICONS.save + "<span>Save</span>" + (S.dirty ? "<i></i>" : "") + "</button>" +
+        '<button type="button" class="x-nav-i act" data-act="theme" title="Theme: ' + S.theme + '">' + ICON_THEME + "<span>Theme: " + S.theme + "</span></button>" +
+        '<button type="button" class="x-nav-i act fold" data-act="nav.toggle" aria-label="' + (S.nav === "open" ? "Collapse" : "Expand") + ' the side bar">' + (S.nav === "open" ? ICONS.fold : ICONS.unfold) + "<span>Collapse</span></button></aside>";
+    }
+    function mbar() {                                    // phones only (CSS): the menu button, the page name and the unsaved mark
+      var name = PAGES.filter(function (p) { return p[0] === S.page; })[0][1];
+      return '<header class="x-mbar"><button type="button" class="x-icon" data-act="nav.menu" aria-label="Menu">' + ICONS.menu + '</button><span class="x-mtitle">' + name + "</span>" +
+        (S.up.busy ? '<span class="x-chip warn">' + esc(S.up.msg || "Starting") + "</span>" : S.dirty ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' :
+          '<span class="x-chip">' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>") + "</header>";
     }
 
     // ---------------------------------------------------------------- PERFORMANCE
@@ -4007,7 +4091,7 @@ DARK {
       }).join("") + '<button type="button" class="x-row more" data-act="plat.add"><span>Add an account</span></button></div>' + acctTotals(m);
       var plat = acctByName(S.hold.platform), funds = pf.funds.filter(function (f) { return plat && f.platform === plat.name; });
       var fr = fundReturns(), stat = {}; fr.forEach(function (r) { stat[r.id] = r; });
-      var table = '<div class="x-pane"><table class="x-table"><colgroup><col><col style="width:128px"><col style="width:112px"><col style="width:72px"><col style="width:92px"><col style="width:84px"></colgroup><tr><th>Fund</th><th>ISIN</th><th>Sleeve</th><th>Units</th><th>Value</th><th>Return</th></tr>' +
+      var table = '<div class="x-pane"><table class="x-table x-ftab"><colgroup><col><col style="width:128px"><col style="width:112px"><col style="width:72px"><col style="width:92px"><col style="width:84px"></colgroup><tr><th>Fund</th><th>ISIN</th><th>Sleeve</th><th>Units</th><th>Value</th><th>Return</th></tr>' +
         funds.map(function (f) { var st = stat[f.id];
           return '<tr data-act="hold.fund" data-arg="' + esc(f.id) + '"' + (S.hold.fund === f.id ? ' class="sel"' : "") + "><td>" + esc(f.short || f.name) + "</td><td>" + esc(f.isin || "") + "</td><td>" + esc(sleeveName[f.sleeve] || "Choose") + "</td>" +
             (st ? "<td>" + esc(F.num(st.units || 0, 2)) + "</td><td>" + esc(F.gbp(st.value || 0)) + "</td><td>" + (st.ret === null || st.ret === undefined ? "" : '<span class="x-pill ' + sign(st.ret) + '">' + esc(F.signedPct(st.ret, 1)) + "</span>") + "</td>"
@@ -4165,7 +4249,8 @@ DARK {
     // ---------------------------------------------------------------- public
     function html() {
       var page = S.page === "optimise" ? optPage() : S.page === "holdings" ? holdPage() : perfPage();
-      return '<div class="x-app">' + top() + page + "</div>" + sheetHtml() + popHtml();
+      return '<div class="x-app" data-nav="' + S.nav + '"' + (S.drawer ? ' data-drawer="1"' : "") + ">" + side() + '<div class="x-content">' + mbar() + page + "</div>" +
+        (S.drawer ? '<div class="x-drawer-scrim" data-act="nav.menu"></div>' : "") + "</div>" + sheetHtml() + popHtml();
     }
     function charts() {
       var c = S.page === "optimise" ? optCharts(false) : S.page === "holdings" ? holdCharts() : perfCharts(false), sh = S.sheet;
@@ -4219,7 +4304,9 @@ DARK {
     function act(name, value, d) {
       d = d || {}; var arg = d.arg, o = S.opt;
       switch (name) {
-        case "page": S.page = arg; S.sheet = null; return "full";
+        case "page": S.page = arg; S.sheet = null; S.drawer = false; return "full";
+        case "nav.toggle": S.nav = S.nav === "open" ? "closed" : "open"; try { store.setItem("plx2_nav", S.nav); } catch (e) { /* ignore */ } return "full";
+        case "nav.menu": S.drawer = !S.drawer; return "full";
         case "range": S.range = arg; return "full";
         case "mode": S.mode = arg; return "full";
         case "bench": S.benches[arg] = !S.benches[arg]; return "full";
@@ -4323,14 +4410,16 @@ DARK {
     var data = given || JSON.parse(document.getElementById("plx-bundle").textContent), rootEl = document.getElementById("app"), storage = null, enterTimer = null;
     try { storage = window.localStorage; storage.getItem("x"); } catch (e) { storage = null; }
     function download(name, text) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
-    var env = Object.assign({ storage: storage || undefined, download: download, fetch: typeof fetch === "function" ? fetch.bind(window) : null }, extra || {});
+    var env = Object.assign({ storage: storage || undefined, download: download, fetch: typeof fetch === "function" ? fetch.bind(window) : null, wide: window.innerWidth >= 1600 }, extra || {});
     var app = create(data, env);
     function applyTheme() { var t = app.state.theme; if (t === "auto") { document.documentElement.removeAttribute("data-theme"); } else { document.documentElement.setAttribute("data-theme", t); } }
     function enter() { rootEl.classList.add("x-enter"); clearTimeout(enterTimer); enterTimer = setTimeout(function () { rootEl.classList.remove("x-enter"); }, 1500); }
     function render() {
       rootEl.innerHTML = app.html();
       var ROW = { funds: [42, 24], contrib: [24, 0], trades: [36, 0], dumbbell: [24, 18] }, changed = false;
-      Array.prototype.forEach.call(rootEl.querySelectorAll("[data-fit]"), function (el) {
+      var phone = window.matchMedia && window.matchMedia("(max-width: 699px), (max-height: 520px)").matches;      // one scrolling column: fixed counts
+      if (phone) { var PH = { funds: 10, contrib: 9, trades: 14, dumbbell: 12 }; Object.keys(PH).forEach(function (k) { if (app.state.fit[k] !== PH[k]) { app.state.fit[k] = PH[k]; changed = true; } }); }
+      if (!phone) Array.prototype.forEach.call(rootEl.querySelectorAll("[data-fit]"), function (el) {
         var key = el.getAttribute("data-fit"), rh = ROW[key] || [34, 0], cs = getComputedStyle(el), cols = cs.display === "grid" ? cs.gridTemplateColumns.split(" ").length : 1;
         var k = cols > 1 ? cols * Math.max(2, Math.floor((el.clientHeight - 4) / rh[0])) : Math.max(3, Math.floor((el.clientHeight - rh[1] - 4) / rh[0]));
         if (app.state.fit[key] !== k) { app.state.fit[key] = k; changed = true; }
