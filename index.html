@@ -658,6 +658,69 @@ html[data-look="terminal"] .x-brand b { text-transform: uppercase; letter-spacin
 .x-brecent { align-items: flex-start; }
 .x-brs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 
+/* touch: no double-tap zoom anywhere (the layouts are sized for the screen already), and no zoom-in when a field gets focus (iOS zooms
+   into any input under 16px) */
+html, body, button, a, input, select, label, .x-row, .x-kpi, .x-tag, [data-act] { touch-action: manipulation; }
+@media (pointer: coarse) { .x-input, .x-select, .x-search, input, select, textarea { font-size: 16px; } }
+/* trades by sleeve */
+.x-row.slv { height: 46px; }
+.x-row.slv .x-chip { justify-content: center; height: 22px; padding: 0 8px; font-size: 11px; }
+.x-row.slv .two { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.x-row.slv .two > span:first-child { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.x-row.slv .sub { font-size: 11.5px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; }
+.x-row.fnd { height: 30px; font-size: 12.5px; color: var(--ink2); }
+.x-row.fnd > span:first-child { padding-left: 10px; font-size: 11.5px; }
+.x-row.fnd > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x-chip.pos { background: var(--pos-fill); color: var(--pos); } .x-chip.neg { background: var(--neg-fill); color: var(--neg); }
+.x-steps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.x-steps > span { font: 700 10px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3); padding: 4px 9px; border-radius: 10px; background: var(--fill2); }
+.x-steps > span.on { color: var(--accent); background: var(--accent-soft); }
+.x-steps .x-btn { margin-left: auto; }
+.x-sheet-body > .x-sum:first-child { margin-top: 4px; }
+/* a tall, narrow screen (iPad upright, Split View): a card whose content is longer than its slot scrolls inside instead of being cut */
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) { .pg-opt .main > .x-card .x-pane { overflow-y: auto; -webkit-overflow-scrolling: touch; } }
+.x-row.fnd.rec { height: 40px; }
+.x-btn.sm { height: 26px; padding: 0 10px; font-size: 12px; }
+
+/* iPad and laptop: a fund opens as an inspector at the right edge, the page beside it stays usable */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .x-scrim.insp { background: transparent; pointer-events: none; justify-content: flex-end; align-items: stretch; }
+  .x-scrim.insp.fresh { animation: none; }
+  .x-sheet.insp { pointer-events: auto; width: min(520px, 42vw); height: auto; max-height: none; margin: 10px 10px 10px 0; border-radius: 20px;
+    box-shadow: -18px 0 60px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--card-line); }
+  .x-scrim.insp.fresh .x-sheet { animation: insp-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .x-scrim.insp.closing { animation: none; }
+  .x-scrim.insp.closing .x-sheet { animation: insp-in 0.2s ease reverse both; }
+  .x-sheet.insp .x-kpis { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .x-sheet.insp .x-acctcols, .x-sheet.insp .x-cols2 { grid-template-columns: minmax(0, 1fr); }
+}
+@keyframes insp-in { from { transform: translateX(104%); } to { transform: none; } }
+/* the fund explorer as a split view: the list on the left, the chosen fund on the right, each scrolling on its own */
+.x-sheet.wide { width: min(1320px, 96vw); height: min(800px, 92vh); }
+@media (min-height: 1100px) { .x-sheet.wide { height: min(1200px, 90vh); } }
+.x-fxsplit { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; min-height: 0; height: 100%; }
+.x-fxleft, .x-fxright { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; }
+.x-fxright { border-left: 1px solid var(--sep); padding-left: 18px; }
+.x-fxsplit .x-fxwrap { overflow: visible; margin: 0; padding: 0; }
+.x-fxsplit .x-fxt { min-width: 0; }
+.x-fxsplit .x-fxt th:nth-child(n+7), .x-fxsplit .x-fxt td:nth-child(n+7) { display: none; }
+.x-fxsplit .x-fxt th.l, .x-fxsplit .x-fxt td.l { min-width: 0; max-width: 260px; }
+.x-fxsplit .x-fxt tr.sel td { background: var(--accent-soft); }
+.x-fxsplit .x-fxtop > .x-link { display: none; }
+.x-fxsplit .x-kpis { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.x-fxhead .x-title { font-size: 18px; } .x-fxhead .x-st { color: var(--ink3); font-size: 12.5px; }
+.x-fxempty { flex: 1; display: grid; place-items: center; }
+.x-fxstats th:first-child { width: 118px; }
+.x-sheet-body .x-field > label { flex-shrink: 0; }
+/* a narrow window (Split View at a third or a quarter, or a phone): the sleeve row above already says buy or sell */
+@media (max-width: 560px) {
+  .x-row.fnd.rec { grid-template-columns: minmax(0, 1fr) auto auto 84px !important; }
+  .x-row.fnd.rec > span:first-child { display: none; }
+  .x-row.fnd.rec > span:nth-child(2) { padding-left: 10px; }
+}
+.x-fxsplit .x-fxstats td, .x-fxsplit .x-fxstats th { padding-left: 4px; padding-right: 4px; font-size: 13px; }
+.x-fxsplit .x-fxstats th:first-child { width: 96px; }
+
 /* looks.css - written by portfolio_lab/tools/make_looks.py from its LOOKS table; do not edit by hand. */
 
 html[data-look="cobalt"] {
@@ -4775,13 +4838,17 @@ html[data-look="sand"][data-theme="dark"] {
       var cur = {}, held = {}, gr = {};
       Object.keys(a.holdings || {}).forEach(function (k) { var h = a.holdings[k]; if (h.value > 0) { cur[k] = h.value; held[k] = true; gr[k] = h; } });
       var add = Math.max(+a.add || 0, 0);
-      return { name: a.name, free: !!a.free, cur: cur, held: held, gr: gr, add: add, cash: add, net: {}, gains: 0 };
+      return { name: a.name, free: !!a.free, cur: cur, held: held, gr: gr, add: add, cash: add, net: {}, gains: 0, can: a.can || null };
     });
     var target = o.target || {}, curTot = 0, need = {};
     accts.forEach(function (a) { Object.keys(a.cur).forEach(function (k) { curTot += a.cur[k]; need[k] = (need[k] || 0) - a.cur[k]; }); });
     var total = curTot + accts.reduce(function (t, a) { return t + a.add; }, 0);
     Object.keys(target).forEach(function (k) { need[k] = (need[k] || 0) + target[k] * total; });
-    function allowed(a, k) { return k === o.cashId || !o.onlyHeld || a.held[k] || !Object.keys(a.held).length; }   // cash can always be held
+    function allowed(a, k) {                                     // what an account may buy: a sleeve its platform offers a fund for (cash always)
+      if (k === o.cashId) { return true; }
+      if (a.can && a.can[k] === false) { return false; }
+      return !o.onlyHeld || a.held[k] || !Object.keys(a.held).length;
+    }
     function move(a, k, amt) { a.net[k] = (a.net[k] || 0) + amt; a.cur[k] = (a.cur[k] || 0) + amt; need[k] -= amt; }
     function sell(a, k, amt) { var g = a.gr[k]; if (!a.free && g && g.value > 0) { a.gains += amt * Math.max(g.gain / g.value, 0); } move(a, k, -amt); }
     function under() { return Object.keys(need).filter(function (k) { return need[k] > MINT; }).sort(function (x, y) { return need[y] - need[x]; }); }
@@ -5375,11 +5442,11 @@ html[data-look="sand"][data-theme="dark"] {
       Object.keys(o.include).concat(Object.keys(heldNow), Object.keys(watched)).forEach(function (k) { pool[k] = true; });
       return Object.keys(pool).filter(function (k) { return (o.include[k] || ((heldNow[k] || watched[k]) && o.include[k] !== false)) && H.data[k] && k !== CASH; });
     }
-    function isGrowth(k) { return sleeveGroup[k] === "Equity"; }
+    function isGrowth(k) { return X.sleeveGrowth ? !!X.sleeveGrowth[k] : sleeveGroup[k] === "Equity"; }   // equity, and multi-asset sleeves with mostly shares
     // ---- two steps: sleeves that overlap others (sectors, factors, global, small caps) are carve-outs of the regions they sit in
     var REGION_BASE = { "US": "eq_us_large", "UK": "eq_uk_large", "Japan": "eq_japan", "Europe ex UK": "eq_europe_ex_uk", "Emerging markets": "eq_emerging_markets", "Other developed": "eq_asia_pacific_ex_japan" };
     function parentOf(k) {                               // {base sleeve: share} for a carve-out, null for a base sleeve
-      if (!isGrowth(k) || Object.keys(REGION_BASE).some(function (r) { return REGION_BASE[r] === k; })) { return null; }
+      if (sleeveGroup[k] !== "Equity" || Object.keys(REGION_BASE).some(function (r) { return REGION_BASE[r] === k; })) { return null; }
       if (/^sec_/.test(k) || k === "eq_us_small") { return { eq_us_large: 1 }; }
       if (k === "eq_uk_mid_small") { return { eq_uk_large: 1 }; }
       var t = ((B.regions || {}).table || {})[k === "eq_global_all_cap" ? "all_cap" : "developed"]; if (!t) { return null; }
@@ -5500,12 +5567,21 @@ html[data-look="sand"][data-theme="dark"] {
         var st = P.fundStats(m, f, m.first, e), h = (hold[f.platform] = hold[f.platform] || {}), x = h[f.sleeve] = h[f.sleeve] || { value: 0, gain: 0 };
         x.value += st.value; x.gain += st.gain;
       });
-      var t = PL.trades({ accounts: X.pf().platforms.map(function (p) { return { name: p.name, free: taxFree(p), add: +S.opt.newMoney[p.name] || 0, holdings: hold[p.name] || {} }; }), target: prop, onlyHeld: onlyHeld(), cashId: CASH });
+      var t = PL.trades({ accounts: X.pf().platforms.map(function (p) {
+        var can = {}; Object.keys(prop).forEach(function (k) { if (prop[k] > 1e-9) { can[k] = available(p.name, k); } });   // only what its platform offers
+        return { name: p.name, free: taxFree(p), add: +S.opt.newMoney[p.name] || 0, holdings: hold[p.name] || {}, can: can };
+      }), target: prop, onlyHeld: onlyHeld(), cashId: CASH });
       t.rows = [];
       t.accounts.forEach(function (a) {
         a.rows = [];
         Object.keys(a.net).forEach(function (k) { splitSleeve(a.name, k, a.net[k]).forEach(function (r) { a.rows.push(r); }); });
         t.rows = t.rows.concat(a.rows);
+      });
+      t.bought = 0; t.sold = 0;                          // fund by fund (a switch inside a sleeve is a sale and a purchase)
+      t.accounts.forEach(function (a) {
+        a.bought = a.rows.filter(function (r) { return r.amount > 0; }).reduce(function (x, r) { return x + r.amount; }, 0);
+        a.sold = -a.rows.filter(function (r) { return r.amount < 0; }).reduce(function (x, r) { return x + r.amount; }, 0);
+        t.bought += a.bought; t.sold += a.sold;
       });
       t.turnover = t.bought + t.sold;
       var floor = Math.max(250, t.total * 0.002);
@@ -5520,50 +5596,93 @@ html[data-look="sand"][data-theme="dark"] {
       return m.funds.filter(function (f) { return f.platform === platform && f.sleeve === sleeve && f.value[e] > 0; })
         .map(function (f) { return { id: f.id, short: f.short, name: f.name, isin: f.isin, value: f.value[e] }; }).sort(function (a, b) { return b.value - a.value; });
     }
-    function platformKey(name) { var n = String(name).toLowerCase(); return /barclays/.test(n) ? "barclays" : /trading ?212|t212/.test(n) ? "trading212" : /\big\b/.test(n) ? "ig" : null; }
+    function platformKey(name) {                         // the platform an account is held on (its own setting; old files: from its name); null = any fund
+      var p = acctByName(name), k = p && p.platform;
+      if (k) { return k === "other" ? null : k; }
+      var n = String(name).toLowerCase(); return /barclays/.test(n) ? "barclays" : /trading ?212|t212/.test(n) ? "trading212" : /\big\b/.test(n) ? "ig" : null;
+    }
+    var PLAT = null;
+    function onPlatform(isin, key) {                     // is this ISIN offered on that platform? (unknown funds: yes)
+      if (!key || !isin) { return true; }
+      if (!PLAT) { PLAT = {}; Object.keys(B.choices || {}).forEach(function (k) { (B.choices[k] || []).forEach(function (c) { if (c.isin && c.platforms && c.platforms.length) { PLAT[c.isin] = c.platforms; } }); });
+        (B.funds_extra || []).forEach(function (c) { if (c.isin && c.platforms && c.platforms.length) { PLAT[c.isin] = c.platforms; } }); }
+      return !PLAT[isin] || PLAT[isin].indexOf(key) >= 0;
+    }
+    function available(platform, sleeve) {               // can this account buy anything for the sleeve on its platform?
+      if (sleeve === CASH || heldIn(platform, sleeve).length) { return true; }
+      return choicesFor(platform, sleeve).some(function (x) { return x.ok; });
+    }
     function choicesFor(platform, sleeve) {
       var out = [], seen = {}, key = platformKey(platform);
       heldIn(platform, sleeve).forEach(function (h) { out.push({ key: "f:" + h.id, label: h.short, name: h.name, fundId: h.id, value: h.value, held: true, ok: true }); if (h.isin) { seen[h.isin] = true; } });
       X.pf().funds.forEach(function (f) {
         if (f.sleeve !== sleeve || f.platform === platform || !f.isin || seen[f.isin]) { return; }
-        seen[f.isin] = true; out.push({ key: "i:" + f.isin, label: f.short || f.name, name: f.name, isin: f.isin, elsewhere: f.platform, ok: true });
+        seen[f.isin] = true; out.push({ key: "i:" + f.isin, label: f.short || f.name, name: f.name, isin: f.isin, elsewhere: f.platform, ok: onPlatform(f.isin, key) });
       });
       (X.pf().watch || []).forEach(function (f) {
         if (f.sleeve !== sleeve || (f.isin && seen[f.isin])) { return; }
-        if (f.isin) { seen[f.isin] = true; } out.push({ key: "i:" + (f.isin || f.symbol), label: f.short || f.name, name: f.name, isin: f.isin, watching: true, ok: true });
+        if (f.isin) { seen[f.isin] = true; } out.push({ key: "i:" + (f.isin || f.symbol), label: f.short || f.name, name: f.name, isin: f.isin, watching: true, ok: onPlatform(f.isin, key) });
       });
       ((B.choices || {})[sleeve] || []).forEach(function (c) {
         if (seen[c.isin]) { return; }
         seen[c.isin] = true;
         out.push({ key: "i:" + c.isin, label: c.ticker || c.name, name: c.name, isin: c.isin, kind: c.kind, cost: c.cost_pct, ok: !key || !c.platforms.length || c.platforms.indexOf(key) >= 0 });
       });
-      var rank = function (x) { return x.held ? 0 : x.elsewhere ? 1 : x.watching ? 2 : x.ok ? 3 : 4; };
+      var rank = function (x) { return x.held ? 0 : !x.ok ? 4 : x.elsewhere ? 1 : x.watching ? 2 : 3; };
       return out.map(function (x, i) { x.i = i; return x; }).sort(function (a, b) { return rank(a) - rank(b) || a.i - b.i; });
     }
     function chosen(platform, sleeve) {
       var list = choicesFor(platform, sleeve), want = S.opt.pick[platform + "|" + sleeve];
-      return list.filter(function (x) { return x.key === want; })[0] || list[0] || { key: "", label: sleeveName[sleeve] || sleeve };
+      var ok = list.filter(function (x) { return x.ok; });           // never a fund the account's platform does not offer
+      return ok.filter(function (x) { return x.key === want; })[0] || ok[0] || list[0] || { key: "", label: sleeveName[sleeve] || sleeve };
+    }
+    function consolidating(platform, sleeve) {         // move what the account holds in the sleeve into the chosen fund: on once a fund it does not hold is picked
+      var key = platform + "|" + sleeve, v = (S.opt.consol || {})[key];
+      if (v !== undefined) { return !!v; }
+      return !!S.opt.pick[key] && !chosen(platform, sleeve).held;
     }
     function splitSleeve(platform, sleeve, amount) {
-      var row = function (amt, label, fundId, isNew, etf) { return { platform: platform, sleeve: sleeve, amount: amt, fund: label, fundId: fundId || null, isNew: !!isNew, etf: !!etf }; };
+      var ch0 = sleeve === CASH ? null : chosen(platform, sleeve);
+      var row = function (amt, label, fundId, isNew, etf) { return { platform: platform, sleeve: sleeve, amount: amt, fund: label, fundId: fundId || null, isNew: !!isNew, etf: !!etf,
+        isin: isNew && ch0 ? ch0.isin || "" : "", name: isNew && ch0 ? ch0.name || label : "" }; };
       if (sleeve === CASH) { return [row(amount, "Cash")]; }
-      var ch = chosen(platform, sleeve), chEtf = isEtf(ch.name, ch.isin, ch.kind);
+      var ch = ch0, chEtf = isEtf(ch.name, ch.isin, ch.kind), held = heldIn(platform, sleeve);
+      if (consolidating(platform, sleeve)) {             // sell the other funds of the sleeve, put it all (and the trade) into the chosen one
+        var others = held.filter(function (h) { return h.id !== ch.fundId; }), moved = others.reduce(function (t, h) { return t + h.value; }, 0), out = [];
+        others.forEach(function (h) { out.push(row(-h.value, h.short, h.id, false, isEtf(h.name, h.isin))); });
+        var into = amount + moved;
+        if (Math.abs(into) > 0.005) { out.push(row(into, ch.label, ch.fundId, into > 0 && !ch.held, chEtf)); }
+        return out;
+      }
       if (amount >= 0) { return [row(amount, ch.label, ch.fundId, !ch.held, chEtf)]; }
-      var held = heldIn(platform, sleeve), order = held.filter(function (h) { return h.id !== ch.fundId; }).concat(held.filter(function (h) { return h.id === ch.fundId; }));
+      var order = held.filter(function (h) { return h.id !== ch.fundId; }).concat(held.filter(function (h) { return h.id === ch.fundId; }));
       var left = -amount, rows = [];
       order.forEach(function (h) { if (left <= 0.005) { return; } var x = Math.min(left, h.value); rows.push(row(-x, h.short, h.id, false, isEtf(h.name, h.isin))); left -= x; });
       if (left > 0.005) { rows.push(row(-left, ch.label, ch.fundId, false, chEtf)); }
       return rows;
     }
+    function sleeveNow(platform, sleeve) { return heldIn(platform, sleeve).reduce(function (t, h) { return t + h.value; }, 0); }
     function pickSheet(arg) {
       var cut = arg.lastIndexOf("|"), platform = arg.slice(0, cut), sleeve = arg.slice(cut + 1), list = choicesFor(platform, sleeve), cur = chosen(platform, sleeve);
-      var MAXP = 40, hidden = Math.max(0, list.length - MAXP);
+      var prop = proposal(), t = prop.error ? null : trades(prop.weights), acct = t ? t.accounts.filter(function (a) { return a.name === platform; })[0] : null;
+      var now = sleeveNow(platform, sleeve), after = now + (acct && acct.net[sleeve] ? acct.net[sleeve] : 0), fee = dealingFee(platform);
+      var MAXP = 40, hidden = Math.max(0, list.length - MAXP), info = X.fundInfo || function () { return null; };
       var rows = list.slice(0, MAXP).map(function (x) {
-        var sub = x.held ? "Held \u00b7 " + F.gbp(x.value) : x.elsewhere ? "Held in " + x.elsewhere : x.watching ? "On your watch list" : (x.kind === "etf" ? "ETF" : "Fund") + (x.cost !== null && x.cost !== undefined ? " \u00b7 " + F.pct(x.cost / 100, 2) + " a year" : "") + (x.ok ? "" : " \u00b7 not on this platform");
-        return '<div class="x-pick' + (x.key === cur.key ? " on" : "") + '"><button type="button" class="x-pick-main" data-act="opt.pick" data-arg="' + esc(platform + "|" + sleeve) + '" value="' + esc(x.key) + '"' + (x.ok ? "" : " disabled") + '><i></i><span class="two"><span>' + esc(x.name) + '</span><span class="sub">' + esc(sub) + "</span></span></button>" +
-          (x.fundId ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(x.fundId) + '" aria-label="Performance">\u203a</button>' : "") + "</div>";
+        var fi = x.isin ? info(x.isin) : null, cost = x.cost !== null && x.cost !== undefined ? x.cost : fi && fi.cost !== null && fi.cost !== undefined ? fi.cost : null;
+        var bits = [x.held ? "Held " + F.gbp(x.value) : x.elsewhere ? "Held in " + x.elsewhere : x.watching ? "Watching" : x.kind === "etf" ? "ETF" : "Fund"];
+        if (cost !== null) { bits.push(F.pct(cost / 100, 2) + " a year" + (after > 0 ? " = " + F.gbp(after * cost / 100) : "")); }
+        if (fi && fi.ret5 !== null && fi.ret5 !== undefined) { bits.push("5y " + F.signedPct(fi.ret5, 1) + " a year"); }
+        if (fi && fi.vol5 !== null && fi.vol5 !== undefined) { bits.push("risk " + F.pct(fi.vol5, 0)); }
+        if (fee && isEtf(x.name, x.isin, x.kind)) { bits.push(F.gbp(fee) + " a trade"); }
+        if (!x.ok) { bits.push("not on this platform"); }
+        return '<div class="x-pick' + (x.key === cur.key ? " on" : "") + '"><button type="button" class="x-pick-main" data-act="opt.pick" data-arg="' + esc(platform + "|" + sleeve) + '" value="' + esc(x.key) + '"' + (x.ok ? "" : " disabled") + '><i></i><span class="two"><span>' + esc(x.name) + '</span><span class="sub">' + esc(bits.join(" \u00b7 ")) + "</span></span></button>" +
+          (x.fundId ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(x.fundId) + '" aria-label="Performance">\u203a</button>' : x.isin ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fxf:' + esc(x.isin) + '" aria-label="Details">\u203a</button>' : "") + "</div>";
       }).join("");
-      return { title: sleeveName[sleeve] || sleeve, sub: platform, body: '<div class="x-picks1">' + rows + "</div>" +
+      var held = heldIn(platform, sleeve), key = platform + "|" + sleeve;
+      var top = '<div class="x-sum"><div><span>Now</span><b>' + esc(F.gbp(now)) + '</b></div><div><span>After</span><b>' + esc(F.gbp(after)) + '</b></div><div><span>Change</span><b class="' + (after - now >= 0 ? "pos" : "neg") + '">' + esc(F.signedGbp ? F.signedGbp(after - now) : (after - now >= 0 ? "+" : "-") + F.gbp(Math.abs(after - now))) + "</b></div></div>" +
+        (held.length && (held.length > 1 || !cur.held) ? '<div class="x-field"><label for="o-consol">Move my ' + esc(F.gbp(held.filter(function (h) { return h.id !== cur.fundId; }).reduce(function (s2, h) { return s2 + h.value; }, 0))) + " here into the chosen fund</label>" +
+          '<input id="o-consol" type="checkbox" class="x-switch" data-act="opt.consol" data-arg="' + esc(key) + '"' + (consolidating(platform, sleeve) ? " checked" : "") + "></div>" : "");
+      return { title: sleeveName[sleeve] || sleeve, sub: platform, body: top + '<div class="x-picks1">' + rows + "</div>" +
         (hidden ? '<button type="button" class="x-field x-linkrow" data-act="sheet" data-arg="fx"><span class="lab">' + hidden + ' more in the fund explorer</span><span class="muted">\u203a</span></button>' : "") };
     }
     function optPage() {
@@ -5612,44 +5731,67 @@ html[data-look="sand"][data-theme="dark"] {
         '<div class="c-legend" style="position:static;background:none;flex-wrap:wrap;padding:2px 0 6px">' + GROUPS.filter(function (g) { return used[g[0]]; }).map(function (g) { return '<span><i style="border-color:' + g[1] + ';border-top-width:8px;width:9px"></i>' + esc(g[0]) + "</span>"; }).join("") + "</div>";
     }
     function stepper(act, shown) { return '<span class="x-step"><button type="button" data-act="' + act + '" data-arg="-1" aria-label="Less">\u2212</button><span>' + esc(shown) + '</span><button type="button" data-act="' + act + '" data-arg="1" aria-label="More">+</button></span>'; }
-    function tradeLine(r) {
-      var tap = r.sleeve === CASH ? "" : ' data-act="sheet" data-arg="pick:' + esc(r.platform + "|" + r.sleeve) + '"';
-      return '<' + (tap ? 'button type="button"' : "div") + ' class="x-row trd' + (tap ? " tap" : "") + '" style="grid-template-columns:40px minmax(0,1fr) auto 84px 12px"' + tap + '><span class="' + (r.amount > 0 ? "pos" : "neg") + '">' + (r.amount > 0 ? "Buy" : "Sell") + "</span>" + (r.sleeve === CASH ? "<span>" + esc(r.fund) + "</span>" : '<span class="two"><span>' + esc(r.fund) + '</span><span class="sub">' + esc(sleeveName[r.sleeve] || r.sleeve) + "</span></span>") +
-        (r.isNew ? '<span class="x-chip acct">New</span>' : "<span></span>") + '<span class="r">' + esc(F.gbp(Math.abs(r.amount))) + '</span><span class="muted">' + (tap ? "\u203a" : "") + "</span></" + (tap ? "button" : "div") + ">";
+    function floorOf(t) { return Math.max(250, t.total * 0.002); }
+    function groups(t, a) {                             // the account's trades by sleeve: {sleeve, now, after, buys, sells, action, rows}
+      var floor = floorOf(t), by = {}, order = [];
+      a.rows.forEach(function (r) { if (!by[r.sleeve]) { by[r.sleeve] = []; order.push(r.sleeve); } by[r.sleeve].push(r); });
+      return order.map(function (k) {
+        var rows = by[k].filter(function (r) { return Math.abs(r.amount) >= floor; }).sort(function (x, y) { return x.amount - y.amount; });
+        var buys = rows.filter(function (r) { return r.amount > 0; }).reduce(function (x, r) { return x + r.amount; }, 0), sells = -rows.filter(function (r) { return r.amount < 0; }).reduce(function (x, r) { return x + r.amount; }, 0);
+        var now = k === CASH ? 0 : sleeveNow(a.name, k), net = a.net[k] || 0;
+        return { sleeve: k, now: now, after: now + net, net: net, buys: buys, sells: sells, rows: rows, action: buys && sells ? "Switch" : buys ? "Buy" : sells ? "Sell" : "" };
+      }).filter(function (g) { return g.rows.length; }).sort(function (x, y) { return Math.abs(y.net) + y.buys - (Math.abs(x.net) + x.buys); });
     }
-    function shownTrades(t) {
-      var floor = Math.max(250, t.total * 0.002);
-      return t.accounts.map(function (a) { return { a: a, rows: a.rows.filter(function (r) { return Math.abs(r.amount) >= floor; }).sort(function (x, y) { return x.amount - y.amount; }) }; });
+    var ACTION = { Buy: "pos", Sell: "neg", Switch: "warn" };
+    function sleeveLine(a, g) {                         // one sleeve: what happens to it, now -> after, and which fund carries it (tap to choose)
+      var tap = g.sleeve !== CASH, ch = tap ? chosen(a.name, g.sleeve) : null;
+      return "<" + (tap ? 'button type="button" data-act="sheet" data-arg="pick:' + esc(a.name + "|" + g.sleeve) + '"' : "div") + ' class="x-row slv' + (tap ? " tap" : "") + '" style="grid-template-columns:64px minmax(0,1fr) auto 12px">' +
+        '<span class="x-chip ' + (ACTION[g.action] || "") + '">' + esc(g.action || "Hold") + '</span><span class="two"><span>' + esc(g.sleeve === CASH ? "Cash" : sleeveName[g.sleeve] || g.sleeve) + '</span><span class="sub">' +
+        esc(F.gbpCompact(g.now) + " \u2192 " + F.gbpCompact(g.after) + (ch ? " \u00b7 " + ch.label : "")) + "</span></span>" + '<span class="r ' + (g.net >= 0 ? "pos" : "neg") + '">' + esc((g.net >= 0 ? "+" : "\u2212") + F.gbp(Math.abs(g.net))) + "</span>" +
+        '<span class="muted">' + (tap ? "\u203a" : "") + "</span></" + (tap ? "button" : "div") + ">";
+    }
+    function tradeKey(r) { return [r.platform, r.sleeve, r.fund, r.amount > 0 ? "buy" : "sell"].join("|"); }
+    function fundLine(r, rec) {                           // rec: the trades window, where each trade can be recorded as placed
+      var done = rec && (S.opt.done || {})[tradeKey(r)];
+      return '<div class="x-row fnd' + (rec ? " rec" : "") + '" style="grid-template-columns:64px minmax(0,1fr) auto 84px' + (rec ? " 92px" : "") + '"><span class="' + (r.amount > 0 ? "pos" : "neg") + '">' + (r.amount > 0 ? "Buy" : "Sell") + "</span><span>" + esc(r.fund) + "</span>" +
+        (r.isNew ? '<span class="x-chip acct">New</span>' : "<span></span>") + '<span class="r">' + esc(F.gbp(Math.abs(r.amount))) + "</span>" +
+        (rec ? (done ? '<span class="x-chip pos">Recorded</span>' : '<button type="button" class="x-btn sm" data-act="rec.open" data-arg="' + esc(tradeKey(r)) + '">Record</button>') : "") + "</div>";
     }
     function tradeRows(t, limit) {
       if (!t) { return ""; }
       var items = [];
-      shownTrades(t).forEach(function (g) {
-        if (!g.rows.length && !(g.a.cashLeft >= 50)) { return; }
-        items.push({ head: g.a }); g.rows.forEach(function (r) { items.push(r); });
-        if (g.a.cashLeft >= 50) { items.push({ left: g.a.cashLeft }); }
+      t.accounts.forEach(function (a) {
+        var gs = groups(t, a);
+        if (!gs.length && !(a.cashLeft >= 50)) { return; }
+        items.push({ head: a });
+        gs.forEach(function (g) { items.push({ g: g, a: a }); if (g.rows.length > 1) { g.rows.forEach(function (r) { items.push({ r: r }); }); } });   // one trade: the sleeve line says it all
+        if (a.cashLeft >= 50) { items.push({ left: a.cashLeft }); }
       });
       if (!items.length) { return '<div class="x-row"><span class="muted">No trades needed</span></div>'; }
       var shown = items.length > limit ? items.slice(0, limit - 1) : items.slice();
-      while (shown.length && shown[shown.length - 1].head) { shown.pop(); }
-      var left = items.filter(function (x) { return x.amount !== undefined; }).length - shown.filter(function (x) { return x.amount !== undefined; }).length;
-      return shown.map(function (r) {
-        if (r.head) { return '<div class="x-row hdr" style="grid-template-columns:minmax(0,1fr) auto"><span>' + esc(r.head.name) + "</span><span>" + (r.head.add > 0 ? "+" + esc(F.gbp(r.head.add)) + " new" : "") + "</span></div>"; }
-        if (r.left !== undefined) { return '<div class="x-row" style="grid-template-columns:minmax(0,1fr) 84px"><span class="muted">Left as cash</span><span class="r muted">' + esc(F.gbp(r.left)) + "</span></div>"; }
-        return tradeLine(r);
-      }).join("") + (left > 0 ? '<button type="button" class="x-row more" style="grid-template-columns:1fr auto" data-act="sheet" data-arg="trades"><span>' + left + " more trades</span><span>\u203a</span></button>" : "");
+      while (shown.length && shown[shown.length - 1].head) { shown.pop(); }             // never end on an account's name
+      var more = items.filter(function (x) { return x.g; }).length - shown.filter(function (x) { return x.g; }).length;
+      return shown.map(function (x) {
+        if (x.head) { return '<div class="x-row hdr" style="grid-template-columns:minmax(0,1fr) auto"><span>' + esc(x.head.name) + "</span><span>" + (x.head.add > 0 ? "+" + esc(F.gbp(x.head.add)) + " new" : "") + "</span></div>"; }
+        if (x.left !== undefined) { return '<div class="x-row" style="grid-template-columns:minmax(0,1fr) 84px"><span class="muted">Left as cash</span><span class="r muted">' + esc(F.gbp(x.left)) + "</span></div>"; }
+        return x.g ? sleeveLine(x.a, x.g) : fundLine(x.r);
+      }).join("") + (more > 0 ? '<button type="button" class="x-row more" style="grid-template-columns:1fr auto" data-act="sheet" data-arg="trades"><span>' + more + " more sleeves</span><span>\u203a</span></button>" : "");
     }
+    function recordable(t) { var floor = floorOf(t); return t.rows.filter(function (r) { return r.sleeve !== CASH && Math.abs(r.amount) >= floor; }); }
     function tradesSheet(t) {
       if (!t) { return '<div class="muted">No proposal</div>'; }
-      var cols = shownTrades(t).map(function (g) {
-        var a = g.a, p = acctByName(a.name);
+      var cols = t.accounts.map(function (a) {
+        var p = acctByName(a.name), gs = groups(t, a), tax = !taxFree(p) && gs.some(function (g) { return g.action === "Switch"; });
         return '<div class="x-acctcol"><h3>' + esc(a.name) + acctChip(p) + '</h3><div class="x-sum"><div><span>New money</span><b>' + esc(F.gbp(a.add)) + '</b></div><div><span>Buy</span><b>' + esc(F.gbp(a.bought)) + '</b></div><div><span>Sell</span><b>' + esc(F.gbp(a.sold)) + "</b></div></div>" +
-          (g.rows.length ? g.rows.map(tradeLine).join("") : '<div class="x-row"><span class="muted">No trades</span></div>') +
+          (gs.length ? gs.map(function (g) { return sleeveLine(a, g) + g.rows.map(function (r) { return fundLine(r, true); }).join(""); }).join("") : '<div class="x-row"><span class="muted">No trades</span></div>') +
           (a.cashLeft >= 50 ? '<div class="x-row" style="grid-template-columns:minmax(0,1fr) 84px"><span class="muted">Left as cash</span><span class="r muted">' + esc(F.gbp(a.cashLeft)) + "</span></div>" : "") +
           (a.cgt > 0 ? '<div class="x-row" style="grid-template-columns:minmax(0,1fr) 84px"><span class="muted">Est. CGT</span><span class="r neg">' + esc(F.gbp(a.cgt)) + "</span></div>" : "") +
+          (tax ? '<div class="x-row" style="grid-template-columns:minmax(0,1fr)"><span class="x-chip warn">A switch here can realise gains</span></div>' : "") +
           (a.fees > 0 ? '<div class="x-row" style="grid-template-columns:minmax(0,1fr) 84px"><span class="muted">Dealing, ' + a.fees / 6 + " ETF trades</span><span class=\"r neg\">" + esc(F.gbp(a.fees)) + "</span></div>" : "") + "</div>";
       }).join("");
-      return '<div class="x-sum x-sum6"><div><span>New money</span><b>' + esc(F.gbp(t.newMoney)) + '</b></div><div><span>Buy</span><b>' + esc(F.gbp(t.bought)) + '</b></div><div><span>Sell</span><b>' + esc(F.gbp(t.sold)) +
+      var list = recordable(t), done = list.filter(function (r) { return (S.opt.done || {})[tradeKey(r)]; }).length;
+      return '<div class="x-steps"><span class="on">1 Plan</span><span class="on">2 Place the trades</span><span' + (done ? ' class="on"' : "") + ">3 Record them \u00b7 " + done + " of " + list.length + "</span></div>" +
+        '<div class="x-sum x-sum6"><div><span>New money</span><b>' + esc(F.gbp(t.newMoney)) + '</b></div><div><span>Buy</span><b>' + esc(F.gbp(t.bought)) + '</b></div><div><span>Sell</span><b>' + esc(F.gbp(t.sold)) +
         '</b></div><div><span>Est. CGT</span><b>' + esc(F.gbp(t.cgt)) + '</b></div><div><span>Dealing</span><b>' + esc(F.gbp(t.fees)) + '</b></div><div><span>Off target</span><b>' + esc(F.gbp(t.offTarget)) + '</b></div></div><div class="x-acctcols">' + cols + "</div>";
     }
     function optCharts(big) {
@@ -5711,7 +5853,7 @@ html[data-look="sand"][data-theme="dark"] {
         return vol === null ? null : { x: vol, y: mu }; } catch (e) { return null; }
     }
 
-    return { banded: banded, pickSheet: pickSheet, choicesFor: choicesFor, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet };
+    return { tradeKey: tradeKey, recordable: recordable, banded: banded, pickSheet: pickSheet, choicesFor: choicesFor, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet };
   }
   PLXOpt2.LEVELS = LEVELS;
   PLXOpt2.DEFAULT_INCLUDE = ["eq_us_large", "eq_uk_large", "eq_europe_ex_uk", "eq_japan", "eq_asia_pacific_ex_japan", "eq_emerging_markets",   // sleeves that do not overlap
@@ -5901,7 +6043,66 @@ html[data-look="sand"][data-theme="dark"] {
           '<div class="x-field"><label for="nf-isin">ISIN</label><input id="nf-isin" class="x-input" style="width:170px" autocapitalize="characters" data-act="nf.isin" value="' + esc(nf.isin || "") + '"></div>' +
           '<div class="x-field"><span class="lab">Sleeve</span><select class="x-select" style="max-width:240px" data-act="nf.sleeve"><option value="">Choose</option>' + B.sleeves.map(function (s) { return '<option value="' + s.id + '"' + (nf.sleeve === s.id ? " selected" : "") + ">" + esc(sleeveName[s.id]) + "</option>"; }).join("") + "</select></div>";
     }
-    function part(key) { return key === "nf-results" ? results() : key === "nf-link" ? linkMsg() : key === "nf-details" ? details() : null; }
+    // ---- recording one placed trade: what was actually bought or sold (it may be a different fund from the one suggested)
+    function recResults() {
+      var r = S.rec || {}, found = search(r.q, pool(), 8);
+      return r.q ? (found.length ? found.map(function (e, i) {
+        return '<button type="button" class="x-pick-main x-res" data-act="rec.pick" data-arg="' + i + '"><span class="two"><span>' + esc(e.name) + '</span><span class="sub">' + esc([e.isin, sleeveName[e.sleeve] || ""].filter(Boolean).join(" \u00b7 ")) + "</span></span></button>";
+      }).join("") : '<div class="x-field"><span class="muted">No match: type the name and ISIN below</span></div>') : "";
+    }
+    function recordSheet() {
+      var r = S.rec; if (!r) { return null; }
+      return { title: (r.type === "sell" ? "Record a sale" : "Record a purchase"), sub: r.platform + " \u00b7 " + (sleeveName[r.sleeve] || r.sleeve),
+        body: '<div class="x-field"><span class="lab">Suggested</span><span class="muted">' + esc(r.suggested + " \u00b7 " + F.gbp(r.suggestedAmount)) + "</span></div>" +
+          '<div class="x-field"><input id="rec-q" class="x-input wide x-search" type="search" placeholder="Bought something else? Search name, ISIN or ticker" autocomplete="off" autocapitalize="none" data-act="rec.q" data-live="1" value="' + esc(r.q || "") + '"></div>' +
+          '<div class="x-results" data-part="rec-results">' + recResults() + "</div>" +
+          '<div class="x-field"><label for="rec-name">Fund</label><input id="rec-name" class="x-input wide" data-act="rec.name" value="' + esc(r.name || "") + '"></div>' +
+          '<div class="x-field"><label for="rec-isin">ISIN</label><input id="rec-isin" class="x-input" style="width:170px" autocapitalize="characters" data-act="rec.isin" value="' + esc(r.isin || "") + '"></div>' +
+          '<div class="x-field"><span class="lab">Trade</span>' + X.seg("rec.type", [["buy", "Bought"], ["sell", "Sold"]], r.type, "sm") + "</div>" +
+          '<div class="x-field"><label for="rec-date">Date</label><input id="rec-date" class="x-input" type="date" style="width:170px" data-act="rec.date" value="' + esc(r.date) + '"></div>' +
+          '<div class="x-field"><label for="rec-amt">Amount</label><input id="rec-amt" class="x-input" inputmode="decimal" data-act="rec.amount" value="' + esc(F.num(r.amount, 2)) + '"></div>' +
+          '<div class="x-field"><label for="rec-units">Units</label><input id="rec-units" class="x-input" inputmode="decimal" placeholder="Optional" data-act="rec.units" value="' + esc(r.units || "") + '"></div>' +
+          (r.err ? '<div class="x-field"><span class="neg">' + esc(r.err) + "</span></div>" : "") +
+          '<div class="x-field"><button type="button" class="x-link" data-act="sheet" data-arg="trades">\u2039 Trades</button><button type="button" class="x-btn primary" data-act="rec.save">Save to Holdings</button></div>' };
+    }
+    function recAct(name, value, d) {
+      var r = S.rec;
+      switch (name) {
+        case "rec.open":
+          var t = (X.trades ? X.trades() : []).filter(function (x) { return X.tradeKey(x) === d.arg; })[0]; if (!t) { return "none"; }
+          var f = t.fundId ? X.pf().funds.filter(function (x) { return x.id === t.fundId; })[0] : null;
+          S.rec = { key: d.arg, platform: t.platform, sleeve: t.sleeve, type: t.amount > 0 ? "buy" : "sell", amount: Math.round(Math.abs(t.amount) * 100) / 100, suggested: t.fund, suggestedAmount: Math.abs(t.amount),
+            name: f ? f.name : t.name || t.fund, isin: f ? f.isin || "" : t.isin || "", fundId: t.fundId || null, date: new Date().toISOString().slice(0, 10), q: "" };
+          S.sheet = "rec"; return "full";
+        case "rec.q": r.q = value; return "part:rec-results";
+        case "rec.pick": var e = search(r.q, pool(), 8)[+d.arg]; if (e) { r.name = e.name; r.isin = e.isin || ""; r.fundId = null; r.q = ""; } return "full";
+        case "rec.name": r.name = value; r.fundId = null; return "none";
+        case "rec.isin": r.isin = String(value).trim().toUpperCase(); r.fundId = null; return "none";
+        case "rec.type": r.type = d.arg; return "full";
+        case "rec.date": r.date = value; return "none";
+        case "rec.amount": r.amount = +String(value).replace(/[^0-9.]/g, ""); return "none";
+        case "rec.units": r.units = String(value).replace(/[^0-9.]/g, ""); return "none";
+        case "rec.save":
+          var today = new Date().toISOString().slice(0, 10), units = +r.units;
+          if (!(r.amount > 0)) { r.err = "Enter the amount."; return "full"; }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date || "") || r.date > today) { r.err = "Enter a date that is not in the future."; return "full"; }
+          if (r.isin && !isinOk(r.isin)) { r.err = "That ISIN is not valid."; return "full"; }
+          if (!String(r.name || "").trim()) { r.err = "Enter the fund's name."; return "full"; }
+          var funds = X.pf().funds, fund = r.fundId ? funds.filter(function (x) { return x.id === r.fundId; })[0] : funds.filter(function (x) { return x.platform === r.platform && r.isin && x.isin === r.isin; })[0];
+          if (!fund && r.type === "sell") { r.err = "Choose the fund you sold: one this account holds."; return "full"; }
+          if (!fund) {
+            var n = 1; while (funds.some(function (x) { return x.id === "u" + n; })) { n++; }
+            fund = { id: "u" + n, name: String(r.name).trim(), short: String(r.name).trim(), isin: r.isin || "", platform: r.platform, sleeve: r.sleeve || null, transactions: [] };
+            funds.push(fund);
+          }
+          var tx = { date: r.date, type: r.type, amount_gbp: Math.round(r.amount * 100) / 100 }; if (units > 0) { tx.units = units; }
+          fund.transactions = (fund.transactions || []).concat([tx]);
+          S.opt.done = S.opt.done || {}; S.opt.done[r.key] = true;
+          S.rec = null; S.sheet = "trades"; X.touch(); return "full";
+      }
+      return undefined;
+    }
+    function part(key) { return key === "nf-results" ? results() : key === "nf-link" ? linkMsg() : key === "nf-details" ? details() : key === "rec-results" ? recResults() : null; }
     function sheet() {
       var nf = S.nf, dest = nf.dest || (S.hold.watch ? "watch" : "account");
       var accounts = X.pf().platforms.map(function (p) { return [p.name, p.name]; });
@@ -5920,6 +6121,7 @@ html[data-look="sand"][data-theme="dark"] {
       };
     }
     function act(name, value, d) {
+      if (/^rec\./.test(name)) { return recAct(name, value, d); }
       var nf = S.nf;
       switch (name) {
         case "nf.open": S.nf = { dest: d.arg === "watch" ? "watch" : "account" }; S.sheet = "addfund"; return "full";
@@ -5990,7 +6192,7 @@ html[data-look="sand"][data-theme="dark"] {
       return ["timeSeries", { labels: f.monthly.months.map(function (m) { return m + "-01"; }), series: [{ id: f.id, label: f.short || f.name, values: f.monthly.values, kind: "portfolio", color: "var(--c-port)", width: 1.8 }],
         fmt: function (v) { return F.num(v, 0); }, gradient: true, endDot: false, legend: [{ label: "Growth of 100", color: "var(--c-port)" }] }];
     }
-    return { sheet: sheet, part: part, act: act, watchCard: watchCard, watchSheet: watchSheet, watchChart: watchChart, stats: stats };
+    return { recordSheet: recordSheet, sheet: sheet, part: part, act: act, watchCard: watchCard, watchSheet: watchSheet, watchChart: watchChart, stats: stats };
   }
 
   return { create: create, parseLink: parseLink, isinOk: isinOk, search: search };
@@ -6017,9 +6219,10 @@ html[data-look="sand"][data-theme="dark"] {
 
   function distance(a, b) { var t = 0, k, seen = {}; a = a || {}; b = b || {}; for (k in a) { seen[k] = 1; } for (k in b) { seen[k] = 1; } for (k in seen) { t += Math.abs((a[k] || 0) - (b[k] || 0)); } return t / 2; }
   function ageHours(doc, now) { var t = Date.parse(doc && doc.generated); return isNaN(t) ? Infinity : (now - t) / 3600000; }
-  function same(doc, current, asked, now) {               // a usable earlier briefing: recent, with a summary, for the same holdings and the same mix asked about
+  function same(doc, current, asked, now, hkey) {         // a usable earlier briefing: recent, with a summary, for the same holdings and the same mix asked about
     var w = (doc && doc.weights) || {}, ai = (doc && doc.ai) || {};
-    return ai.status === "ok" && !ai.reused_from && ageHours(doc, now) <= REUSE_HOURS && distance(w.current, current) <= SAME_MIX && distance(w.proposed || w.current, asked || current) <= SAME_MIX;
+    var holdings = hkey && doc.holdings_key ? doc.holdings_key === hkey : distance(w.current, current) <= SAME_MIX;   // the fingerprint when both have one
+    return ai.status === "ok" && !(ai.reused_from && ai.reason !== "same_mix") && ageHours(doc, now) <= REUSE_HOURS && holdings && distance(w.proposed || w.current, asked || current) <= SAME_MIX;
   }
 
   function create(X) {
@@ -6077,9 +6280,10 @@ html[data-look="sand"][data-theme="dark"] {
       if (name !== "brief.run" || !env.cloud || S.brief.busy) { return undefined; }
       var out = asked() || {}, force = d && d.arg === "force", now = (X.now || Date.now)();
       if (!force) {                                       // the same mix was briefed lately: show that one, ask Google only when told to
-        var hit = recent().filter(function (doc) { return same(doc, X.current(), asked(), now); })[0];
+        var hit = recent().filter(function (doc) { return same(doc, X.current(), asked(), now, X.holdingsKey ? X.holdingsKey() : ""); })[0];
         if (hit) { S.brief.pick = hit.generated; S.brief.err = ""; S.brief.note = "Same mix as the briefing of " + X.C.dateLabel(hit.generated.slice(0, 10), true) + " " + hit.generated.slice(11, 16) + ": shown instead of a new one."; return "full"; }
       }
+      out._h = X.holdingsKey ? X.holdingsKey() : ""; if (force) { out._force = 1; }
       S.brief.busy = true; S.brief.err = ""; S.brief.note = ""; S.brief.msg = "Starting";
       return env.cloud.run("briefing", { weights: JSON.stringify(out) }, function (t) { S.brief.msg = t; if (env.tick) { env.tick("brief", t); } else if (env.rerender) { env.rerender(); } }).then(function (r) {
         S.brief.busy = false;
@@ -6117,7 +6321,7 @@ html[data-look="sand"][data-theme="dark"] {
     ["mdd", "Worst fall", "Largest drop from a peak"], ["sharpe", "Sharpe", "Return above cash per unit of risk"], ["sortino", "Sortino", "Like Sharpe, counting only falls"],
     ["beta", "Beta", "Moves with global equity: 1 = the same"], ["treynor", "Treynor", "Return above cash per unit of beta"], ["alpha", "Alpha", "Return beyond what its beta explains, a year"],
     ["cost", "Cost", "Yearly charge"]];
-  var GROUPS = [["Regions", /^eq_(?!global_(small|value|quality|momentum|min)|us_small|uk_mid)/], ["Factors and size", /^eq_/], ["Sectors", /^sec_/], ["Bonds", /^bd_/], ["Other", /./]];
+  var GROUPS = [["Regions", /^eq_(?!global_(small|value|quality|momentum|min)|us_small|uk_mid)/], ["Factors and size", /^eq_/], ["Sectors", /^sec_/], ["Bonds", /^bd_/], ["Multi-asset", /^(ma_|alt_)/], ["Other", /./]];
 
   function mean(a) { var t = 0; for (var i = 0; i < a.length; i++) { t += a[i]; } return a.length ? t / a.length : null; }
   function sd(a) { var m = mean(a), t = 0; if (a.length < 2) { return null; } for (var i = 0; i < a.length; i++) { t += (a[i] - m) * (a[i] - m); } return Math.sqrt(t / (a.length - 1)); }
@@ -6162,7 +6366,7 @@ html[data-look="sand"][data-theme="dark"] {
       env.cloud.funds().then(function (r) {
         loading = false;
         if (r && r.ok) { B.fund_history = r.funds || {}; cache.key = null; statCache = {}; } else { loadErr = (r && r.message) || "Could not load the price histories."; }
-        if (/^fxf:/.test(S.sheet || "") && env.rerender) { env.rerender(); } else if (env.redraw) { env.redraw(["fx-count", "fx-table"]); }
+        if (/^(fxf|pick):/.test(S.sheet || "") && env.rerender) { env.rerender(); } else if (env.redraw) { env.redraw(["fx-count", "fx-table"]); }
       });
     }
     function pool() {                                  // cached: it only changes when the histories arrive or the holdings are edited
@@ -6241,7 +6445,8 @@ html[data-look="sand"][data-theme="dark"] {
       var limit = S.fx.limit || PAGE, more = list.length - limit;
       var body = list.slice(0, limit).map(function (x) {
         var e = x.e, s = x.s;
-        return '<tr class="tap" data-act="sheet" data-arg="fxf:' + esc(e.isin) + '"><td class="l"><div class="x-fxname"><span class="two"><span>' + esc(e.name) + "</span>" +
+        var split = X.env && X.env.split;                // a wide screen: the fund opens beside the list, not over it
+        return '<tr class="tap' + (split && S.fx.sel === e.isin ? " sel" : "") + '" data-act="' + (split ? "fx.sel" : "sheet") + '" data-arg="' + (split ? "" : "fxf:") + esc(e.isin) + '"><td class="l"><div class="x-fxname"><span class="two"><span>' + esc(e.name) + "</span>" +
           '<span class="sub">' + esc([sleeveName[e.sleeve] || e.sector || "No sleeve", e.kind === "etf" ? "ETF" : "Fund", e.ticker].filter(Boolean).join(" \u00b7 ")) + "</span></span>" + tag(e) + "</div></td>" +
           "<td>" + spark(e, per) + "</td><td>" + pill(s.ret) + "</td><td>" + pct(s.vol) + "</td><td>" + pill(s.mdd, 0) + "</td><td>" + num(s.sharpe) + "</td><td>" + num(s.sortino) + "</td><td>" + num(s.beta) +
           "</td><td>" + (s.treynor === null ? num(null) : esc(F.signedPct(s.treynor, 1))) + "</td><td>" + (s.alpha === null ? num(null) : pill(s.alpha)) + "</td><td>" + (e.cost === null || e.cost === undefined ? num(null) : esc(F.pct(e.cost / 100, 2))) + "</td></tr>";
@@ -6275,10 +6480,14 @@ html[data-look="sand"][data-theme="dark"] {
     }
     function part(key) { return key === "fx-table" ? table() : key === "fx-count" ? counts() : key === "fx-controls" ? controls() : null; }
     function sheet() {
-      return { title: "Fund explorer", sub: pool().length + " funds",
-        body: '<div class="x-field x-fxsearch"><input id="fx-q" class="x-input wide x-search" type="search" placeholder="Search name, ISIN or ticker" autocomplete="off" autocapitalize="none" data-act="fx.q" data-live="1" value="' + esc(S.fx.q || "") + '"></div>' +
+      var split = !!(X.env && X.env.split), list = '<div class="x-field x-fxsearch"><input id="fx-q" class="x-input wide x-search" type="search" placeholder="Search name, ISIN or ticker" autocomplete="off" autocapitalize="none" data-act="fx.q" data-live="1" value="' + esc(S.fx.q || "") + '"></div>' +
           '<div data-part="fx-controls">' + controls() + "</div>" + '<div class="x-field x-fxcount" data-part="fx-count">' + counts() + "</div>" +
-          '<div class="x-fxwrap" data-part="fx-table">' + table() + "</div>" };
+          '<div class="x-fxwrap" data-part="fx-table">' + table() + "</div>";
+      if (!split) { return { title: "Fund explorer", sub: pool().length + " funds", body: list }; }
+      var f = S.fx.sel ? fundSheet(S.fx.sel) : null;
+      var detail = f ? '<div class="x-fxhead"><div class="x-title">' + esc(f.title) + '</div><div class="x-st">' + esc(f.sub) + "</div></div>" + f.body
+        : '<div class="x-fxempty"><span class="muted">Choose a fund to see its chart and figures</span></div>';
+      return { title: "Fund explorer", sub: pool().length + " funds", split: true, body: '<div class="x-fxsplit"><div class="x-fxleft">' + list + '</div><div class="x-fxright">' + detail + "</div></div>" };
     }
     function find(isin) { pool(); return cache.by[isin] || null; }
     function fundSheet(isin) {
@@ -6315,6 +6524,7 @@ html[data-look="sand"][data-theme="dark"] {
       var fx = S.fx, parts = "part:fx-controls,fx-count,fx-table";
       switch (name) {
         case "fx.q": fx.q = value; fx.limit = PAGE; return "part:fx-count,fx-table";
+        case "fx.sel": fx.sel = fx.sel === d.arg ? "" : d.arg; return "full";
         case "fx.more": fx.limit = (fx.limit || PAGE) + PAGE; return "part:fx-table";
         case "fx.period": fx.period = d.arg; fx.limit = PAGE; return parts;
         case "fx.kind": fx.kind = d.arg; fx.limit = PAGE; return parts;
@@ -6322,7 +6532,7 @@ html[data-look="sand"][data-theme="dark"] {
         case "fx.tag": fx.tags[d.arg] = !fx.tags[d.arg]; fx.limit = PAGE; return parts;
         case "fx.open": fx.open = !fx.open; return parts;
         case "fx.sort": if (fx.sort === d.arg) { fx.dir = -fx.dir; } else { fx.sort = d.arg; fx.dir = d.arg === "name" || d.arg === "cost" || d.arg === "vol" ? 1 : -1; } return "part:fx-table";
-        case "fx.clear": S.fx = { q: "", period: fx.period, kind: "all", plat: "any", tags: {}, sort: fx.sort, dir: fx.dir, open: false }; return parts;
+        case "fx.clear": S.fx = { q: "", period: fx.period, kind: "all", plat: "any", tags: {}, sort: fx.sort, dir: fx.dir, open: false, sel: fx.sel }; return parts;
         case "fx.add":
           var e = find(d.arg); if (!e) { return "none"; }
           S.nf = { dest: value === "account" ? "account" : "watch", name: e.name, isin: /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(e.isin) ? e.isin : "", sleeve: e.sleeve || "" };
@@ -6330,7 +6540,11 @@ html[data-look="sand"][data-theme="dark"] {
       }
       return undefined;
     }
-    return { count: function () { return pool().length; }, sheet: sheet, fundSheet: fundSheet, chart: chart, part: part, act: act, stats: stats, pool: pool };
+    function info(isin) {                              // for the fund picker: cost and the last five years (null until the histories have loaded)
+      load(); var e = find(isin); if (!e) { return null; }
+      var s5 = stats(e, "5y"); return { cost: e.cost, ret5: s5.ret, vol5: s5.vol, months: e.r.length };
+    }
+    return { info: info, count: function () { return pool().length; }, sheet: sheet, fundSheet: fundSheet, chart: chart, part: part, act: act, stats: stats, pool: pool };
   }
 
   return { create: create, metrics: metrics, PERIODS: PERIODS };
@@ -6349,6 +6563,8 @@ html[data-look="sand"][data-theme="dark"] {
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   var ACCOUNT = /^[A-Za-z0-9][A-Za-z0-9 &.,'()\/+_-]{0,39}$/, SYMBOL = /^[A-Za-z0-9.^=-]{1,24}$/;
+  var PROVIDERS = ["barclays", "trading212", "ig", "other"];
+  function providerOf(name) { var n = String(name || "").toLowerCase(); return /barclays/.test(n) ? "barclays" : /trading ?212|t212/.test(n) ? "trading212" : /\big\b/.test(n) ? "ig" : "other"; }
   function isinOk(v) {                                   // ISO 6166: letters become 10..35, then the Luhn check over all digits
     if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(v)) { return false; }
     var d = v.replace(/[A-Z]/g, function (c) { return String(c.charCodeAt(0) - 55); }), sum = 0, dbl = false;
@@ -6363,6 +6579,7 @@ html[data-look="sand"][data-theme="dark"] {
       var nm = pf.platforms[i].name;
       if (!ACCOUNT.test(nm)) { return "Account names use letters, digits, spaces and & . , ' ( ) / + _ - only, up to 40 characters."; }
       if (names[nm.toLowerCase()]) { return "Two accounts have the same name."; }
+      if (pf.platforms[i].platform && PROVIDERS.indexOf(pf.platforms[i].platform) < 0) { return nm + ": choose its platform."; }
       names[nm.toLowerCase()] = nm;
     }
     for (var j = 0; j < pf.funds.length; j++) {
@@ -6395,7 +6612,7 @@ html[data-look="sand"][data-theme="dark"] {
     return "";
   }
   function text(pf) {  // config/holdings.json as the launcher reads it (ASCII, one fund per entry)
-    var doc = { platforms: pf.platforms.map(function (p) { return { name: p.name, kind: p.kind || "other" }; }), funds: pf.funds.map(function (f) {
+    var doc = { platforms: pf.platforms.map(function (p) { return { name: p.name, kind: p.kind || "other", platform: p.platform || providerOf(p.name) }; }), funds: pf.funds.map(function (f) {
       var o = { name: f.name, short: f.short || undefined, isin: f.isin || "", platform: f.platform, sleeve: f.sleeve || null, symbol: f.symbol || undefined, transactions: f.transactions };
       Object.keys(o).forEach(function (k) { if (o[k] === undefined) { delete o[k]; } }); return o; }) };
     if ((pf.watch || []).length) {
@@ -6403,7 +6620,7 @@ html[data-look="sand"][data-theme="dark"] {
     }
     return JSON.stringify(doc, null, 1).replace(/[\u007f-\uffff]/g, function (c) { return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4); }) + "\n";
   }
-  return { problem: problem, text: text, isinOk: isinOk, ACCOUNT: ACCOUNT, SYMBOL: SYMBOL };
+  return { providerOf: providerOf, PROVIDERS: PROVIDERS, problem: problem, text: text, isinOk: isinOk, ACCOUNT: ACCOUNT, SYMBOL: SYMBOL };
 });
 
 </script>
@@ -6431,7 +6648,7 @@ html[data-look="sand"][data-theme="dark"] {
   var RANGES = ["YTD", "1Y", "3Y", "5Y", "ALL"];
   var KINDS = [["isa", "ISA"], ["gia", "GIA"], ["pension", "Pension"], ["other", "Other"]];
   var KCOLOR = { isa: "var(--c-port)", gia: "var(--c-sp500)", pension: "var(--c-global)", other: "var(--c-6040)" };
-  var GROUPS = [["Equity", "var(--c-port)"], ["Bonds", "var(--c-ftse100)"], ["Gold & commodities", "var(--c-sp500)"], ["Property", "var(--c-global)"], ["Cash", "var(--c-cur)"]];
+  var GROUPS = [["Equity", "var(--c-port)"], ["Multi-asset", "var(--c-6040)"], ["Bonds", "var(--c-ftse100)"], ["Gold & commodities", "var(--c-sp500)"], ["Property", "var(--c-global)"], ["Cash", "var(--c-cur)"]];
   var TILES = [["risk", "Risk", [["dd", "Drawdown"], ["vol", "Volatility"]]], ["rets", "Returns", [["month", "Monthly"], ["roll", "12m"], ["years", "Years"]]],
     ["expo", "Mix", [["asset", "Asset"], ["region", "Region"], ["acct", "Account"]]], ["hold", "By fund", [["gain", "Gain"], ["risk", "Risk"], ["corr", "Correlation"]]]];
   var VIEWNAME = { dd: "Drawdown", vol: "Rolling volatility", month: "Monthly returns", roll: "Rolling 12-month return", years: "Calendar years", asset: "Asset classes",
@@ -6464,8 +6681,11 @@ html[data-look="sand"][data-theme="dark"] {
     env = env || {};
     var store = env.storage || { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} };
     var H = B.history, PY = B.python, CASH = B.constants.cash_sleeve, MIN = B.constants.min_months;
-    var sleeveName = {}, sleeveGroup = {}; B.sleeves.forEach(function (s) { sleeveName[s.id] = s.name.split(" (")[0]; sleeveGroup[s.id] = s.group; });
+    var sleeveName = {}, sleeveGroup = {}, sleeveGrowth = {};
+    B.sleeves.forEach(function (s) { sleeveName[s.id] = s.derived ? s.name : s.name.split(" (")[0]; sleeveGroup[s.id] = s.group; sleeveGrowth[s.id] = s.group === "Equity" || !!s.growth; });
     var pf = JSON.parse(JSON.stringify({ platforms: B.portfolio.platforms, funds: B.portfolio.funds, watch: B.portfolio.watch || [] }));
+    pf.platforms.forEach(function (p) { if (!p.platform) { p.platform = HF.providerOf(p.name); } });     // older files: the platform from the account's name
+    var PROVIDERS = [["barclays", "Barclays"], ["trading212", "Trading 212"], ["ig", "IG"], ["other", "Other"]];
     var theme = store.getItem("plx2_theme"); if (["light", "dark"].indexOf(theme) < 0) { theme = "auto"; }
     var look = store.getItem("plx2_look"); if (!LOOKS.list.some(function (l) { return l.id === look; })) { look = LOOKS.fallback; }
     var S = {
@@ -6668,11 +6888,13 @@ html[data-look="sand"][data-theme="dark"] {
     }
 
     // ---------------------------------------------------------------- OPTIMISE (optimise2.js)
-    var O = Opt({ S: S, B: B, pf: function () { return pf; }, model: model, kpi: kpi, card: card, chart: chart, seg: seg, esc: esc, acctByName: acctByName, acctChip: acctChip,
-      taxFree: taxFree, newTotal: newTotal, benchName: benchName, sleeveName: sleeveName, sleeveGroup: sleeveGroup, BCOLOR: BCOLOR, GROUPS: GROUPS, F: F, C: C, E: E, P: P, PL: PL });
+    var O = Opt({ S: S, B: B, pf: function () { return pf; }, model: model, fundInfo: function (isin) { return FX.info(isin); }, kpi: kpi, card: card, chart: chart, seg: seg, esc: esc, acctByName: acctByName, acctChip: acctChip,
+      taxFree: taxFree, newTotal: newTotal, benchName: benchName, sleeveName: sleeveName, sleeveGroup: sleeveGroup, sleeveGrowth: sleeveGrowth, BCOLOR: BCOLOR, GROUPS: GROUPS, F: F, C: C, E: E, P: P, PL: PL });
     var FX = FundX.create({ S: S, B: B, esc: esc, F: F, C: C, H: H, CASH: CASH, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, kpi: kpi, env: env });
-    var FU = Funds2.create({ S: S, B: B, esc: esc, F: F, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, card: card, kpi: kpi, touch: function () { touch(); }, explorer: FX });
-    var BR = Brief2.create({ S: S, B: B, esc: esc, F: F, C: C, env: env, proposal: function () { return O.proposal(); }, current: function () { return O.currentWeights().w; } });
+    var FU = Funds2.create({ S: S, B: B, esc: esc, F: F, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, card: card, kpi: kpi, touch: function () { touch(); }, explorer: FX,
+      trades: function () { var p = O.proposal(); return p.error ? [] : O.recordable(O.trades(p.weights)); }, tradeKey: function (r) { return O.tradeKey(r); } });
+    var BR = Brief2.create({ S: S, B: B, esc: esc, F: F, C: C, env: env, proposal: function () { return O.proposal(); }, current: function () { return O.currentWeights().w; },
+      holdingsKey: function () { return fingerprint(JSON.stringify(pf.funds.map(function (f) { return [f.isin || f.name, f.platform, f.sleeve || "", (f.transactions || []).map(function (t) { return [t.date, t.type, t.amount_gbp, t.units || 0]; })]; }))); } });
     var proposal = O.proposal, trades = O.trades, mixStats = O.mixStats, currentWeights = O.currentWeights, optPage = O.optPage, optCharts = O.optCharts, moneyRows = O.moneyRows, tradesSheet = O.tradesSheet;
 
     // ---------------------------------------------------------------- HOLDINGS
@@ -6680,7 +6902,7 @@ html[data-look="sand"][data-theme="dark"] {
       var m = model(), e = m.n - 1, val = {}; m.funds.forEach(function (f) { val[f.platform] = (val[f.platform] || 0) + f.value[e]; });
       var cols = "grid-template-columns:minmax(0,1fr) auto 78px";
       var accts = '<div class="x-rows">' + '<div class="x-row hdr" style="' + cols + '"><span>Account</span><span></span><span class="r">Value</span></div>' + pf.platforms.map(function (p) {
-        return '<button type="button" class="x-row' + (S.hold.platform === p.name ? " is-sel" : "") + '" style="' + cols + '" data-act="hold.platform" data-arg="' + esc(p.name) + '"><span>' + esc(p.name) + "</span>" + acctChip(p) + '<span class="r">' + esc(F.gbp(val[p.name] || 0)) + "</span></button>";
+        return '<button type="button" class="x-row' + (S.hold.platform === p.name ? " is-sel" : "") + '" style="' + cols + '" data-act="hold.platform" data-arg="' + esc(p.name) + '"><span class="two"><span>' + esc(p.name) + '</span><span class="sub">' + esc((PROVIDERS.filter(function (x) { return x[0] === p.platform; })[0] || ["", "Other platform"])[1]) + "</span></span>" + acctChip(p) + '<span class="r">' + esc(F.gbp(val[p.name] || 0)) + "</span></button>";
       }).join("") + '<button type="button" class="x-row' + (S.hold.watch ? " is-sel" : "") + '" style="' + cols + '" data-act="hold.watch"><span>Watch list</span><span></span><span class="r muted">' + (pf.watch || []).length + ((pf.watch || []).length === 1 ? " fund" : " funds") + "</span></button>" +
         '<button type="button" class="x-row more" data-act="plat.add"><span>Add an account</span></button></div>' + acctTotals(m);
       if (S.hold.watch) {
@@ -6789,7 +7011,7 @@ html[data-look="sand"][data-theme="dark"] {
         body = moneyRows() + '<div class="x-field"><span class="lab muted">Total</span><b class="num">' + esc(F.gbp(newTotal())) + "</b></div>";
       } else if (sh === "platform") {
         var pl = acctByName(S.hold.platform); small = true; title = "Account";
-        body = pl ? '<div class="x-field"><label for="p-name">Name</label><input id="p-name" class="x-input wide" style="width:260px" data-act="plat.name" value="' + esc(pl.name) + '"></div><div class="x-field"><span class="lab">Type</span>' + seg("plat.kind", KINDS, pl.kind || "other", "sm") + '</div><div class="x-field"><span></span><button type="button" class="x-btn danger" data-act="plat.del">Remove account</button></div>' + (S.hold.err ? '<div class="x-field"><span class="neg">' + esc(S.hold.err) + "</span></div>" : "") : "";
+        body = pl ? '<div class="x-field"><label for="p-name">Name</label><input id="p-name" class="x-input wide" style="width:260px" data-act="plat.name" value="' + esc(pl.name) + '"></div><div class="x-field"><span class="lab">Type</span>' + seg("plat.kind", KINDS, pl.kind || "other", "sm") + '</div><div class="x-field"><span class="lab">Platform</span>' + seg("plat.provider", PROVIDERS, pl.platform || HF.providerOf(pl.name), "sm") + '</div><div class="x-field"><span></span><button type="button" class="x-btn danger" data-act="plat.del">Remove account</button></div>' + (S.hold.err ? '<div class="x-field"><span class="neg">' + esc(S.hold.err) + "</span></div>" : "") : "";
       } else if (sh === "brief") {
         var bs = BR.sheet(); return frame(bs.title, bs.body, false, "", true, bs.sub);
       } else if (sh === "look") {
@@ -6800,10 +7022,12 @@ html[data-look="sand"][data-theme="dark"] {
           return '<button type="button" class="x-look' + (S.look === l.id ? " on" : "") + '" data-act="look" data-arg="' + l.id + '" style="background:' + c[0] + ";color:" + c[4] + '"><span class="x-lk-card" style="background:' + c[1] + '"><svg viewBox="0 0 60 22" preserveAspectRatio="none"><path d="M0 18 L12 14 L22 16 L34 8 L46 10 L60 3" fill="none" stroke="' + c[3] + '" stroke-width="2.2"/></svg><i style="background:' + c[2] + '"></i></span><b>' + esc(l.name) + "</b></button>";
         }).join("") + "</div>";
         return frame(title, body, true, "", true, LOOKS.list.filter(function (l) { return l.id === S.look; })[0].name);
+      } else if (sh === "rec") {
+        var rs = FU.recordSheet(); if (!rs) { return ""; } return frame(rs.title, rs.body, true, "", true, rs.sub);
       } else if (sh === "addfund") {
         var nfs = FU.sheet(); return frame(nfs.title, nfs.body, true, "", true, nfs.sub);
       } else if (sh === "fx") {
-        var fxs = FX.sheet(); return frame(fxs.title, fxs.body, false, "", true, fxs.sub);
+        var fxs = FX.sheet(); return frame(fxs.title, fxs.body, fxs.split ? "wide" : false, fxs.split ? "grid-template-rows:minmax(0,1fr)" : "", !fxs.split, fxs.sub);
       } else if (/^fxf:/.test(sh)) {
         var ff = FX.fundSheet(sh.slice(4)); if (!ff) { return ""; } return frame(ff.title, ff.body, false, "", true, ff.sub);
       } else if (/^watch:/.test(sh)) {
@@ -6835,8 +7059,10 @@ html[data-look="sand"][data-theme="dark"] {
       }
       return frame(title, body, small);
     }
+    var INSPECT = /^(fund|fxf|watch|pick):/;              // on a wide screen these open as a panel at the right edge; the page stays usable (CSS .insp)
     function frame(title, body, small, rows, scroll, sub) {                // a sheet; it animates only on the render that opens it
-      return '<div class="x-scrim' + (S.sheet !== S.shownSheet ? " fresh" : "") + '" data-act="sheet.close"><div class="x-sheet' + (small ? " sm" : "") + '" data-stop="1" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      var insp = INSPECT.test(S.sheet || "") ? " insp" : "";
+      return '<div class="x-scrim' + insp + (S.sheet !== S.shownSheet ? " fresh" : "") + '" data-act="sheet.close"><div class="x-sheet' + insp + (small === "wide" ? " wide" : small ? " sm" : "") + '" data-stop="1" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
         '<div class="x-head"><span class="x-ttl"><span class="x-title">' + esc(title) + "</span>" + (sub ? '<span class="x-st">' + esc(sub) + "</span>" : "") + '</span><span class="sp"></span>' +
         '<button type="button" class="x-close" data-act="sheet.close" aria-label="Close">' + ICONS.close + '</button></div><div class="x-sheet-body' + (scroll ? " scroll" : "") + '"' + (rows ? ' style="' + rows + '"' : "") + ">" + body + "</div></div></div>";
     }
@@ -6876,6 +7102,7 @@ html[data-look="sand"][data-theme="dark"] {
       if (sh && /^(frontier|outcome|dumbbell)$/.test(sh)) { c["sheet:" + sh] = optCharts(true)[sh]; }
       if (sh && /^watch:/.test(sh)) { var wcs = FU.watchChart(sh.slice(6)); if (wcs) { c["sheet:" + sh] = wcs; } }
       if (sh && /^fxf:/.test(sh)) { var fxc = FX.chart(sh.slice(4)); if (fxc) { c["sheet:" + sh] = fxc; } }
+      if (sh === "fx" && S.fx && S.fx.sel) { var fxs2 = FX.chart(S.fx.sel); if (fxs2) { c["sheet:fxf:" + S.fx.sel] = fxs2; } }   // the explorer's split view
       if (sh && /^fund:/.test(sh)) {
         var id = sh.slice(5), mf = model().funds.filter(function (x) { return x.id === id; })[0];
         if (mf) { c["sheet:fundchart:" + id] = priceChart(mf, fundById(id)); }
@@ -6890,7 +7117,7 @@ html[data-look="sand"][data-theme="dark"] {
     function act(name, value, d) {
       if (name === "brief.run" || name === "brief.pick") { return BR.act(name, value, d || {}); }
       if (/^fx\./.test(name)) { var xr = FX.act(name, value, d || {}); if (xr !== undefined) { return xr; } }
-      if (/^(nf\.|watch\.|hold\.watch)/.test(name)) { var fr = FU.act(name, value, d || {}); if (fr !== undefined) { return fr; } }
+      if (/^(nf\.|watch\.|hold\.watch|rec\.)/.test(name)) { var fr = FU.act(name, value, d || {}); if (fr !== undefined) { return fr; } }
       d = d || {}; var arg = d.arg, o = S.opt;
       switch (name) {
         case "page": S.page = arg; S.sheet = null; S.drawer = false; return "full";
@@ -6920,12 +7147,13 @@ html[data-look="sand"][data-theme="dark"] {
         case "opt.auto": o.auto = !!d.checked; return "full";
         case "opt.view": o.view = arg; return "full";
         case "opt.include": o.include[arg] = !!d.checked; return "full";
-        case "opt.pick": o.pick[arg] = String(value || ""); try { store.setItem("plx2_picks", JSON.stringify(o.pick)); } catch (e) { /* ignore */ } return "full";
+        case "opt.pick": o.pick[arg] = String(value || ""); if (o.consol) { delete o.consol[arg]; } try { store.setItem("plx2_picks", JSON.stringify(o.pick)); } catch (e) { /* ignore */ } return "full";
+        case "opt.consol": o.consol = o.consol || {}; o.consol[arg] = !!d.checked; return "full";
         case "opt.pref": o.pref[arg] = +value; return "full";
         case "opt.reset": o.include = {}; (Opt.DEFAULT_INCLUDE || B.universe.core11).forEach(function (id) { if (B.history.data[id]) { o.include[id] = true; } }); o.pref = {}; o.cap = 40; o.cash = 0; o.band = 2; o.method = PY.base_method || "erc"; o.holdOnly = null; o.auto = true; return "full";
         case "hold.platform": S.hold.platform = arg; S.hold.fund = null; S.hold.watch = false; return "full";
         case "hold.fund": S.hold.fund = arg; S.hold.warn = ""; return "full";
-        case "plat.add": var k = 1; while (pf.platforms.some(function (p) { return p.name === "New account " + k; })) { k++; } pf.platforms.push({ name: "New account " + k, kind: "isa" }); S.hold.platform = "New account " + k; S.sheet = "platform"; touch(); return "full";
+        case "plat.add": var k = 1; while (pf.platforms.some(function (p) { return p.name === "New account " + k; })) { k++; } pf.platforms.push({ name: "New account " + k, kind: "isa", platform: "other" }); S.hold.platform = "New account " + k; S.sheet = "platform"; touch(); return "full";
         case "plat.name":
           var pl = acctByName(S.hold.platform), nm = String(value).trim();
           S.hold.err = nm && !HF.ACCOUNT.test(nm) ? "Letters, digits, spaces and & . , ' ( ) / + _ - only, up to 40 characters." : "";
@@ -6936,6 +7164,7 @@ html[data-look="sand"][data-theme="dark"] {
           }
           return "full";
         case "plat.kind": var p2 = acctByName(S.hold.platform); if (p2) { p2.kind = arg; touch(); } return "full";
+        case "plat.provider": var p3 = acctByName(S.hold.platform); if (p3) { p3.platform = arg; touch(); } return "full";
         case "plat.del": delete o.newMoney[S.hold.platform]; pf.platforms = pf.platforms.filter(function (p) { return p.name !== S.hold.platform; }); pf.funds = pf.funds.filter(function (f) { return f.platform !== S.hold.platform; }); S.hold.platform = pf.platforms[0] ? pf.platforms[0].name : null; S.hold.fund = null; S.sheet = null; touch(); return "full";
         case "tx.date": S.hold.newDate = value; return "none";
         case "tx.type": S.hold.newType = arg || value; return arg ? "full" : "none";
@@ -7013,6 +7242,7 @@ html[data-look="sand"][data-theme="dark"] {
     try { storage = window.localStorage; storage.getItem("x"); } catch (e) { storage = null; }
     function download(name, text) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
     var env = Object.assign({ storage: storage || undefined, download: download, fetch: typeof fetch === "function" ? fetch.bind(window) : null, wide: window.innerWidth >= 1600 }, extra || {});
+    env.split = window.innerWidth >= 1000;                  // room for list-and-detail views (the fund explorer)
     var app = create(data, env);
     function applyTheme() {
       var t = app.state.theme, h = document.documentElement; h.setAttribute("data-look", app.state.look);
@@ -7022,7 +7252,7 @@ html[data-look="sand"][data-theme="dark"] {
     }
     function enter() { rootEl.classList.add("x-enter"); clearTimeout(enterTimer); enterTimer = setTimeout(function () { rootEl.classList.remove("x-enter"); }, 1500); }
     var lastHtml = "", lastWhere = "", lastW = window.innerWidth, lastH = window.innerHeight;
-    function scrollers() { return Array.prototype.slice.call(rootEl.querySelectorAll(".x-sheet-body, .x-fxwrap, .x-pane, .x-rows, .x-drawer")); }
+    function scrollers() { return Array.prototype.slice.call(rootEl.querySelectorAll(".x-sheet-body, .x-fxwrap, .x-fxleft, .x-fxright, .x-pane, .x-rows, .x-drawer")); }
     function render(force) {
       var html = app.html(), st = app.state, where = st.page + "|" + (st.sheet || "");
       if (!force && html === lastHtml) { return; }        // nothing changed: leave the page alone, so taps in flight and scroll positions survive
@@ -7090,14 +7320,22 @@ html[data-look="sand"][data-theme="dark"] {
       var el = ev.target, name = el.getAttribute && el.getAttribute("data-act"); if (!name) { return; }
       run(name, el.value, { arg: el.getAttribute("data-arg"), checked: el.type === "checkbox" ? el.checked : undefined });
     });
+    document.addEventListener("keydown", function (ev) {    // a keyboard on an iPad or laptop: Esc closes a window, Cmd/Ctrl+1-3 switch pages
+      var tag = ev.target && ev.target.tagName;
+      if (ev.key === "Escape" && app.state.sheet) { ev.preventDefault(); run("sheet.close", "", {}); return; }
+      if ((ev.metaKey || ev.ctrlKey) && /^[123]$/.test(ev.key) && tag !== "INPUT" && tag !== "TEXTAREA") {
+        ev.preventDefault(); run("page", "", { arg: ["performance", "optimise", "holdings"][+ev.key - 1] });
+      }
+    });
     var timer = null;
     window.addEventListener("resize", function () {        // a phone's address bar shows and hides while scrolling: that is not a new layout
-      clearTimeout(timer); timer = setTimeout(function () { if (window.innerWidth === lastW && Math.abs(window.innerHeight - lastH) < 160) { return; } render(true); }, 150);
+      clearTimeout(timer); timer = setTimeout(function () { if (window.innerWidth === lastW && Math.abs(window.innerHeight - lastH) < 160) { return; } env.split = window.innerWidth >= 1000; render(true); }, 150);
     });
     var shownBase = render;
     render = function (force) {                            // remember what is on screen, so a sheet, pop or drawer animates once, not on every tap
       shownBase(force); var st = app.state; st.shownSheet = st.sheet; st.shownPop = st.pop ? st.pop.key : null; st.shownDrawer = st.drawer;
-      document.body.classList.toggle("x-modal", !!st.sheet);
+      var panel = /^(fund|fxf|watch|pick):/.test(st.sheet || "") && window.innerWidth >= 1100 && window.innerHeight >= 600;      // the inspector leaves the page usable
+      document.body.classList.toggle("x-modal", !!st.sheet && !panel);
     };
     var pushed = false, expect = 0, wantPush = false, expectTimer = null, withHistory = render;   // an open window is a step in the browser history: Back closes it
     function push() { try { history.pushState({ plxSheet: 1 }, ""); pushed = true; } catch (e) { /* no history (file opened in a viewer) */ } }
