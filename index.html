@@ -89,7 +89,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .x-icon:hover, .x-icon:active { background: var(--fill); color: var(--ink); }
 .x-icon svg { width: 15px; height: 15px; }
 .x-body { flex: 1; min-height: 0; position: relative; padding: 0 8px 8px 12px; }
-.x-chart { position: absolute; inset: 0 8px 8px 12px; touch-action: none; }
+.x-chart { position: absolute; inset: 0 8px 8px 12px; touch-action: pan-y; }
 .x-chart svg { display: block; user-select: none; -webkit-user-select: none; }
 .x-sub { display: flex; gap: 6px; padding: 2px 12px 4px 16px; flex-wrap: nowrap; overflow: hidden; }
 
@@ -655,6 +655,8 @@ html[data-look="terminal"] .x-brand b { text-transform: uppercase; letter-spacin
 .x-tag .x { font-weight: 700; opacity: 0.8; }
 .x-tags { animation: x-drop 0.18s ease-out; }
 @keyframes x-drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.x-brecent { align-items: flex-start; }
+.x-brs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 
 /* looks.css - written by portfolio_lab/tools/make_looks.py from its LOOKS table; do not edit by hand. */
 
@@ -5029,6 +5031,23 @@ html[data-look="sand"][data-theme="dark"] {
     return { svg: wrap(w, h, o.label || "time series", body.join("")), geom: { X: X, Y: Y, n: n, x0: x0, x1: x1, y0: y0, y1: y1 } };
   }
 
+  function bindTip(hit, show, tip) {                     // tips that follow the pointer; a finger waits a moment, and a vertical swipe scrolls the page instead
+    var pend = null, from = null, scrolling = false;
+    hit.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType === "mouse") { show(ev); return; }
+      from = { x: ev.clientX, y: ev.clientY }; scrolling = false; clearTimeout(pend);
+      var e2 = { clientX: ev.clientX, clientY: ev.clientY, pointerType: ev.pointerType }; pend = setTimeout(function () { pend = null; if (!scrolling) { show(e2); } }, 170);
+    });
+    hit.addEventListener("pointermove", function (ev) {
+      if (ev.pointerType === "mouse" || !from) { show(ev); return; }
+      if (scrolling) { return; }
+      var dx = Math.abs(ev.clientX - from.x), dy = Math.abs(ev.clientY - from.y);
+      if (pend && dy > 8 && dy > dx) { clearTimeout(pend); pend = null; scrolling = true; tip.hidden = true; return; }
+      if (pend && dx > 6) { clearTimeout(pend); pend = null; }
+      if (!pend) { show(ev); }
+    });
+    hit.addEventListener("pointercancel", function () { clearTimeout(pend); pend = null; from = null; tip.hidden = true; });
+  }
   function tipHtml(title, rows) {
     return '<div class="tip-h">' + esc(title) + "</div>" + rows.map(function (r) {
       return '<div class="tip-r' + (r.strong ? " strong" : "") + '"><i style="background:' + r.color + '"></i><span>' + esc(r.label) + "</span><b>" + esc(r.value) + "</b></div>";
@@ -5076,11 +5095,34 @@ html[data-look="sand"][data-theme="dark"] {
     function hide() { cross.style.display = "none"; tip.hidden = true; if (near && paths[near] && near !== o.highlight) { paths[near].classList.remove("is-near"); } }
     function pos(ev) { var r = svg.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
     var hit = svg.querySelector(".c-hit");
-    hit.addEventListener("pointerdown", function (ev) { moved = false; try { hit.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } var p = pos(ev); show(p.x, p.y); });
-    hit.addEventListener("pointermove", function (ev) { moved = true; var p = pos(ev); cancelAnimationFrame(frame); frame = requestAnimationFrame(function () { show(p.x, p.y); }); });
-    hit.addEventListener("pointerup", function (ev) { if (ev.pointerType !== "mouse") { if (o.onPick && !moved) { o.onPick(near); } hide(); } else if (o.onPick && !moved) { o.onPick(near); } });
+    // A finger: the tip waits a moment (or a sideways drag) so a scroll that starts on the chart never flashes it; an upward or
+    // downward swipe is left to the page (touch-action: pan-y), which then cancels the pointer.
+    var pend = null, from = null, scrolling = false;
+    hit.addEventListener("pointerdown", function (ev) {
+      moved = false; scrolling = false; var p = pos(ev); from = p;
+      if (ev.pointerType === "mouse") { try { hit.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } show(p.x, p.y); return; }
+      clearTimeout(pend); pend = setTimeout(function () { pend = null; if (!scrolling) { show(p.x, p.y); } }, 170);
+    });
+    hit.addEventListener("pointermove", function (ev) {
+      var p = pos(ev);
+      if (ev.pointerType !== "mouse" && from) {
+        var dx = Math.abs(p.x - from.x), dy = Math.abs(p.y - from.y);
+        if (scrolling) { return; }
+        if (pend && dy > 8 && dy > dx) { clearTimeout(pend); pend = null; scrolling = true; hide(); return; }
+        if (dx > 6 || dy > 6) { moved = true; }
+        if (pend && dx > 6) { clearTimeout(pend); pend = null; }
+        if (pend) { return; }
+      } else { moved = true; }
+      cancelAnimationFrame(frame); frame = requestAnimationFrame(function () { show(p.x, p.y); });
+    });
+    hit.addEventListener("pointerup", function (ev) {
+      var p = pos(ev); clearTimeout(pend); pend = null;
+      if (ev.pointerType !== "mouse") { if (o.onPick && !moved && !scrolling) { show(p.x, p.y); o.onPick(near); } hide(); }
+      else if (o.onPick && !moved) { o.onPick(near); }
+      from = null;
+    });
     hit.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") { hide(); } });
-    hit.addEventListener("pointercancel", hide);
+    hit.addEventListener("pointercancel", function () { clearTimeout(pend); pend = null; from = null; hide(); });
     return { show: show, hide: hide };
   }
 
@@ -5121,7 +5163,7 @@ html[data-look="sand"][data-theme="dark"] {
       if (g.cb) { rows.push({ label: o.b.label, value: String(g.cb[k]), color: o.b.color }); }
       tip.innerHTML = tipHtml((o.fmt ? o.fmt(lo) : lo) + " to " + (o.fmt ? o.fmt(lo + g.bw) : lo + g.bw), rows); tip.hidden = false; placeTip(tip, el, x, x < sz.w / 2);
     }
-    hit.addEventListener("pointerdown", show); hit.addEventListener("pointermove", show);
+    bindTip(hit, show, tip);
     hit.addEventListener("pointerleave", function () { tip.hidden = true; }); hit.addEventListener("pointerup", function (ev) { if (ev.pointerType !== "mouse") { setTimeout(function () { tip.hidden = true; }, 1400); } });
     return {};
   }
@@ -5148,7 +5190,7 @@ html[data-look="sand"][data-theme="dark"] {
       var r = svg.getBoundingClientRect(), x = ev.clientX - r.left, k = Math.max(0, Math.min(o.groups.length - 1, Math.floor((x - g.x0) / g.gw))), gr = o.groups[k];
       tip.innerHTML = tipHtml(gr.title || gr.label, gr.items.map(function (it) { return { label: it.label, value: num(it.value) ? (o.fmt ? o.fmt(it.value) : it.value) : "n/a", color: it.color }; })); tip.hidden = false; placeTip(tip, el, x, x < sz.w / 2);
     }
-    hit.addEventListener("pointerdown", show); hit.addEventListener("pointermove", show); hit.addEventListener("pointerleave", function () { tip.hidden = true; });
+    bindTip(hit, show, tip); hit.addEventListener("pointerleave", function () { tip.hidden = true; });
     hit.addEventListener("pointerup", function (ev) { if (ev.pointerType !== "mouse") { setTimeout(function () { tip.hidden = true; }, 1400); } });
     return {};
   }
@@ -5212,7 +5254,7 @@ html[data-look="sand"][data-theme="dark"] {
       tip.innerHTML = tipHtml(best.label, [{ label: o.xLabel || "x", value: o.xfmt ? o.xfmt(best.x) : best.x, color: best.color }, { label: o.yLabel || "y", value: o.yfmt ? o.yfmt(best.y) : best.y, color: best.color }].concat(best.extra || []));
       tip.hidden = false; placeTip(tip, el, g.X(best.x), g.X(best.x) < sz.w / 2);
     }
-    hit.addEventListener("pointerdown", show); hit.addEventListener("pointermove", show); hit.addEventListener("pointerleave", function () { tip.hidden = true; });
+    bindTip(hit, show, tip); hit.addEventListener("pointerleave", function () { tip.hidden = true; });
     return {};
   }
 
@@ -5270,7 +5312,7 @@ html[data-look="sand"][data-theme="dark"] {
       var v = o.matrix[i][j];
       tip.innerHTML = tipHtml(o.labels[i], [{ label: o.labels[j], value: num(v) ? v.toFixed(2) : "n/a", color: v >= 0 ? "var(--c-port)" : "var(--c-sp500)", strong: true }]); tip.hidden = false; placeTip(tip, el, x, x < sz.w / 2);
     }
-    hit.addEventListener("pointerdown", show); hit.addEventListener("pointermove", show); hit.addEventListener("pointerleave", function () { tip.hidden = true; });
+    bindTip(hit, show, tip); hit.addEventListener("pointerleave", function () { tip.hidden = true; });
     hit.addEventListener("pointerup", function (ev) { if (ev.pointerType !== "mouse") { setTimeout(function () { tip.hidden = true; }, 1600); } });
     return {};
   }
@@ -5515,12 +5557,14 @@ html[data-look="sand"][data-theme="dark"] {
     }
     function pickSheet(arg) {
       var cut = arg.lastIndexOf("|"), platform = arg.slice(0, cut), sleeve = arg.slice(cut + 1), list = choicesFor(platform, sleeve), cur = chosen(platform, sleeve);
-      var rows = list.map(function (x) {
+      var MAXP = 40, hidden = Math.max(0, list.length - MAXP);
+      var rows = list.slice(0, MAXP).map(function (x) {
         var sub = x.held ? "Held \u00b7 " + F.gbp(x.value) : x.elsewhere ? "Held in " + x.elsewhere : x.watching ? "On your watch list" : (x.kind === "etf" ? "ETF" : "Fund") + (x.cost !== null && x.cost !== undefined ? " \u00b7 " + F.pct(x.cost / 100, 2) + " a year" : "") + (x.ok ? "" : " \u00b7 not on this platform");
         return '<div class="x-pick' + (x.key === cur.key ? " on" : "") + '"><button type="button" class="x-pick-main" data-act="opt.pick" data-arg="' + esc(platform + "|" + sleeve) + '" value="' + esc(x.key) + '"' + (x.ok ? "" : " disabled") + '><i></i><span class="two"><span>' + esc(x.name) + '</span><span class="sub">' + esc(sub) + "</span></span></button>" +
           (x.fundId ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(x.fundId) + '" aria-label="Performance">\u203a</button>' : "") + "</div>";
       }).join("");
-      return { title: sleeveName[sleeve] || sleeve, sub: platform, body: '<div class="x-picks1">' + rows + "</div>" };
+      return { title: sleeveName[sleeve] || sleeve, sub: platform, body: '<div class="x-picks1">' + rows + "</div>" +
+        (hidden ? '<button type="button" class="x-field x-linkrow" data-act="sheet" data-arg="fx"><span class="lab">' + hidden + ' more in the fund explorer</span><span class="muted">\u203a</span></button>' : "") };
     }
     function optPage() {
       var o = S.opt, prop = proposal(), cur = currentWeights(), a = mixStats(cur.w), b = prop.error ? null : mixStats(prop.weights), t = prop.error ? null : trades(prop.weights);
@@ -5838,6 +5882,7 @@ html[data-look="sand"][data-theme="dark"] {
       X.pf().funds.forEach(function (f) { add({ name: f.name, isin: f.isin, sleeve: f.sleeve, ticker: f.symbol || "", mine: true }); });
       (X.pf().watch || []).forEach(function (f) { add({ name: f.name, isin: f.isin, sleeve: f.sleeve, ticker: f.symbol || "", mine: true }); });
       Object.keys(B.choices || {}).forEach(function (k) { (B.choices[k] || []).forEach(function (c) { add({ name: c.name, isin: c.isin, sleeve: k, ticker: c.ticker || "", kind: c.kind, cost: c.cost_pct }); }); });
+      (B.funds_extra || []).forEach(function (c) { add({ name: c.name, isin: c.isin, sleeve: "", ticker: c.ticker || "", kind: c.kind, cost: null }); });
       return out;
     }
     function results() {
@@ -5968,10 +6013,24 @@ html[data-look="sand"][data-theme="dark"] {
   "use strict";
 
   var VIEW = { supportive: ["pos", "Supportive"], mixed: ["", "Mixed"], against: ["neg", "Against"] };
+  var REUSE_HOURS = 48, SAME_MIX = 0.05;                  // as briefing/run.py: a briefing this recent, for a mix this close, is shown instead of asking again
+
+  function distance(a, b) { var t = 0, k, seen = {}; a = a || {}; b = b || {}; for (k in a) { seen[k] = 1; } for (k in b) { seen[k] = 1; } for (k in seen) { t += Math.abs((a[k] || 0) - (b[k] || 0)); } return t / 2; }
+  function ageHours(doc, now) { var t = Date.parse(doc && doc.generated); return isNaN(t) ? Infinity : (now - t) / 3600000; }
+  function same(doc, current, asked, now) {               // a usable earlier briefing: recent, with a summary, for the same holdings and the same mix asked about
+    var w = (doc && doc.weights) || {}, ai = (doc && doc.ai) || {};
+    return ai.status === "ok" && !ai.reused_from && ageHours(doc, now) <= REUSE_HOURS && distance(w.current, current) <= SAME_MIX && distance(w.proposed || w.current, asked || current) <= SAME_MIX;
+  }
 
   function create(X) {
     var S = X.S, B = X.B, esc = X.esc, F = X.F, env = X.env;
     S.brief = S.brief || { busy: false, msg: "" };
+    function recent() {                                   // newest first; the single briefing of older data files counts as one
+      var list = (B.briefings && B.briefings.length ? B.briefings : B.briefing ? [B.briefing] : []).slice();
+      return list.sort(function (a, b) { return a.generated < b.generated ? 1 : a.generated > b.generated ? -1 : 0; });
+    }
+    function shown() { var list = recent(); return list.filter(function (d) { return d.generated === S.brief.pick; })[0] || list[0] || null; }
+    function asked() { var prop = X.proposal(), w = prop.error ? null : prop.weights, out = {}; if (!w) { return null; } Object.keys(w).forEach(function (k) { if (w[k] > 0.0005) { out[k] = Math.round(w[k] * 10000) / 10000; } }); return out; }
     function list(items) { return items && items.length ? "<ul class=\"x-list\">" + items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : ""; }
     function pct(v) { return v === null || v === undefined ? "\u2013" : '<span class="' + (v > 0 ? "pos" : v < 0 ? "neg" : "") + '">' + esc(F.signedPct(v, 0)) + "</span>"; }
     function bars(obj) {
@@ -5979,8 +6038,12 @@ html[data-look="sand"][data-theme="dark"] {
       return ks.map(function (k) { return '<div class="x-bar"><span>' + esc(k) + '</span><i style="width:' + Math.round(obj[k] * 100) + '%"></i><b>' + esc(F.pct(obj[k], 0)) + "</b></div>"; }).join("");
     }
     function sheet() {
-      var b = B.briefing, ai = b && b.ai, run = env.cloud ? '<button type="button" class="x-btn primary" data-act="brief.run"' + (S.brief.busy ? " disabled" : "") + ">" + esc(S.brief.busy ? S.brief.msg || "Starting" : b ? "Run again" : "Run briefing") + "</button>" : "";
-      var head = '<div class="x-field"><span class="muted">' + (b ? "Updated " + esc(X.C.dateLabel(String(b.generated).slice(0, 10), true)) + (ai && ai.model ? " \u00b7 " + esc(ai.model) : "") : "No briefing yet") + "</span>" + run + "</div>" +
+      var b = shown(), ai = b && b.ai, kept = recent(), run = env.cloud ? '<button type="button" class="x-btn primary" data-act="brief.run"' + (S.brief.busy ? " disabled" : "") + ">" + (S.brief.busy ? '<span data-tick="brief">' + esc(S.brief.msg || "Starting") + "</span>" : esc(b ? "Run again" : "Run briefing")) + "</button>" : "";
+      var when = function (d) { return X.C.dateLabel(String(d.generated).slice(0, 10), true) + " " + String(d.generated).slice(11, 16); };
+      var head = '<div class="x-field"><span class="muted">' + (b ? esc(when(b)) + (ai && ai.model ? " \u00b7 " + esc(ai.model) : "") : "No briefing yet") + "</span>" + run + "</div>" +
+        (kept.length > 1 ? '<div class="x-field x-brecent"><span class="lab">Recent</span><span class="x-brs">' + kept.slice(0, 6).map(function (d) {
+          return '<button type="button" class="x-tag' + (d === b ? " on" : "") + '" data-act="brief.pick" data-arg="' + esc(d.generated) + '">' + esc(when(d)) + "</button>"; }).join("") + "</span></div>" : "") +
+        (S.brief.note ? '<div class="x-field"><span class="muted">' + esc(S.brief.note) + '</span>' + (env.cloud ? '<button type="button" class="x-btn" data-act="brief.run" data-arg="force">Run a new one anyway</button>' : "") + "</div>" : "") +
         (S.brief.err ? '<div class="x-field"><span class="neg">' + esc(S.brief.err) + "</span></div>" : "");
       if (!b) { return { title: "Briefing", sub: "Strengths, risks and news for your portfolio", body: head + '<div class="x-field"><span class="muted">' + (env.cloud ? "Run a briefing to see it here" : "Open the hosted page to run a briefing") + "</span></div>" }; }
       var body = head;
@@ -5991,6 +6054,9 @@ html[data-look="sand"][data-theme="dark"] {
           ((ai.funds || []).length ? '<div class="x-sec">Your funds</div>' + ai.funds.map(function (f) { var v = VIEW[f.view] || VIEW.mixed; return '<div class="x-brow"><span class="two"><span>' + esc(f.name) + '</span><span class="sub">' + esc(f.why || "") + '</span></span><span class="x-chip ' + v[0] + '">' + v[1] + "</span></div>"; }).join("") : "");
       } else if (ai) {
         body += '<div class="x-field"><span class="x-chip warn">Summary not written</span><span class="muted">' + esc(ai.message || "") + "</span></div>";
+      }
+      if (ai && ai.reused_from) {
+        body = body.replace('<p class="x-lead">', '<div class="x-field"><span class="x-chip warn">Summary from ' + esc(X.C.dateLabel(String(ai.reused_from).slice(0, 10), true)) + '</span><span class="muted">' + esc(ai.message || "") + '</span></div><p class="x-lead">');
       }
       body += '<div class="x-sec">How it would have done</div><table class="x-table x-stress"><tr><th>Episode</th><th>Months</th><th>Now</th><th>' + (b.weights && b.weights.proposed ? "Proposed" : "") + "</th></tr>" +
         (b.stress || []).map(function (r) { return "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.start + " to " + r.end) + "</td><td>" + pct(r.current) + "</td><td>" + (b.weights && b.weights.proposed ? pct(r.proposed) : "") + "</td></tr>"; }).join("") + "</table>";
@@ -6006,21 +6072,25 @@ html[data-look="sand"][data-theme="dark"] {
       body += '<div class="x-field"><span class="muted">Not advice. News tone and the written summary come from an AI model and can be wrong.</span></div>';
       return { title: "Briefing", sub: "For the " + (b.weights && b.weights.proposed ? "proposed" : "current") + " portfolio", body: body };
     }
-    function act(name) {
+    function act(name, value, d) {
+      if (name === "brief.pick") { S.brief.pick = d && d.arg; S.brief.note = ""; return "full"; }
       if (name !== "brief.run" || !env.cloud || S.brief.busy) { return undefined; }
-      var prop = X.proposal(), w = prop.error ? null : prop.weights, out = {};
-      if (w) { Object.keys(w).forEach(function (k) { if (w[k] > 0.0005) { out[k] = Math.round(w[k] * 10000) / 10000; } }); }
-      S.brief.busy = true; S.brief.err = ""; S.brief.msg = "Starting";
-      return env.cloud.run("briefing", { weights: JSON.stringify(out) }, function (t) { S.brief.msg = t; if (env.rerender) { env.rerender(); } }).then(function (r) {
+      var out = asked() || {}, force = d && d.arg === "force", now = (X.now || Date.now)();
+      if (!force) {                                       // the same mix was briefed lately: show that one, ask Google only when told to
+        var hit = recent().filter(function (doc) { return same(doc, X.current(), asked(), now); })[0];
+        if (hit) { S.brief.pick = hit.generated; S.brief.err = ""; S.brief.note = "Same mix as the briefing of " + X.C.dateLabel(hit.generated.slice(0, 10), true) + " " + hit.generated.slice(11, 16) + ": shown instead of a new one."; return "full"; }
+      }
+      S.brief.busy = true; S.brief.err = ""; S.brief.note = ""; S.brief.msg = "Starting";
+      return env.cloud.run("briefing", { weights: JSON.stringify(out) }, function (t) { S.brief.msg = t; if (env.tick) { env.tick("brief", t); } else if (env.rerender) { env.rerender(); } }).then(function (r) {
         S.brief.busy = false;
         if (!r.ok) { S.brief.err = r.message; return "full"; }
         env.cloud.reload(); return "none";
       });
     }
-    return { sheet: sheet, act: act };
+    return { sheet: sheet, act: act, recent: recent };
   }
 
-  return { create: create };
+  return { create: create, distance: distance, same: same };
 });
 
 </script>
@@ -6042,7 +6112,7 @@ html[data-look="sand"][data-theme="dark"] {
   "use strict";
 
   var PERIODS = [["1y", "1Y", 12], ["3y", "3Y", 36], ["5y", "5Y", 60], ["10y", "10Y", 120], ["max", "Max", 0]];
-  var MARKET = "eq_global_all_cap";
+  var MARKET = "eq_global_all_cap", PAGE = 120;
   var COLS = [["name", "Fund", ""], ["spark", "Trend", ""], ["ret", "Return", "A year over the period"], ["vol", "Volatility", "Yearly swings"],
     ["mdd", "Worst fall", "Largest drop from a peak"], ["sharpe", "Sharpe", "Return above cash per unit of risk"], ["sortino", "Sortino", "Like Sharpe, counting only falls"],
     ["beta", "Beta", "Moves with global equity: 1 = the same"], ["treynor", "Treynor", "Return above cash per unit of beta"], ["alpha", "Alpha", "Return beyond what its beta explains, a year"],
@@ -6070,7 +6140,7 @@ html[data-look="sand"][data-theme="dark"] {
       for (var j = 0; j < pairs.length; j++) { cov += (fx[j] - mf) * (mx[j] - mm); vm += (mx[j] - mm) * (mx[j] - mm); vf += (fx[j] - mf) * (fx[j] - mf); }
       if (vm > 1e-12) {
         out.beta = cov / vm; out.alpha = (mf - out.beta * mm) * 12; out.corr = vf > 1e-12 ? cov / Math.sqrt(vm * vf) : null;
-        out.treynor = Math.abs(out.beta) >= 0.1 ? me * 12 / out.beta : null;
+        out.treynor = Math.abs(out.beta) >= 0.3 ? me * 12 / out.beta : null;      // below that the ratio says little
       }
     }
     return out;
@@ -6084,7 +6154,24 @@ html[data-look="sand"][data-theme="dark"] {
     var hIndex = {}; (H.months || []).forEach(function (m, i) { hIndex[m] = i; });
     function hist(id, months) { var d = H.data[id]; return months.map(function (m) { var i = hIndex[m]; return d && i !== undefined && d[i] !== null && d[i] !== undefined ? d[i] : null; }); }
 
-    function pool() {                                  // one entry per ISIN: the offered funds, then watched funds that are not among them
+    var cache = { key: null, list: null, by: null }, statCache = {}, loading = false, loadErr = "";
+    function load() {                                  // the hosted page keeps the histories in app/funds.json: fetched the first time the explorer opens
+      var env = X.env || {};
+      if (B.fund_history || loading || !env.cloud || !env.cloud.funds || !B.fund_history_count) { return; }
+      loading = true; loadErr = "";
+      env.cloud.funds().then(function (r) {
+        loading = false;
+        if (r && r.ok) { B.fund_history = r.funds || {}; cache.key = null; statCache = {}; } else { loadErr = (r && r.message) || "Could not load the price histories."; }
+        if (/^fxf:/.test(S.sheet || "") && env.rerender) { env.rerender(); } else if (env.redraw) { env.redraw(["fx-count", "fx-table"]); }
+      });
+    }
+    function pool() {                                  // cached: it only changes when the histories arrive or the holdings are edited
+      var key = [!!B.fund_history, S.version, X.pf().funds.length, (X.pf().watch || []).length].join("|");
+      if (cache.key === key) { return cache.list; }
+      cache.key = key; statCache = {}; cache.list = build(); cache.by = {}; cache.list.forEach(function (e) { cache.by[e.isin] = e; });
+      return cache.list;
+    }
+    function build() {                                 // one entry per ISIN: the offered funds, the wide funds without a sleeve, then watched funds not among them
       var seen = {}, out = [], held = {}, watching = {};
       X.pf().funds.forEach(function (f) { if (f.isin) { held[f.isin] = true; } });
       (X.pf().watch || []).forEach(function (f) { if (f.isin) { watching[f.isin] = true; } });
@@ -6092,8 +6179,13 @@ html[data-look="sand"][data-theme="dark"] {
         (B.choices[k] || []).forEach(function (c) {
           if (!c.isin || seen[c.isin]) { return; } seen[c.isin] = true;
           var h = (B.fund_history || {})[c.isin];
-          out.push({ isin: c.isin, name: c.name, sleeve: k, kind: c.kind, cost: c.cost_pct, ticker: c.ticker || "", platforms: c.platforms || [], start: h ? h.start : null, r: h ? h.r.map(function (x) { return x / 10000; }) : [], held: !!held[c.isin], watching: !!watching[c.isin] });
+          out.push({ isin: c.isin, name: c.name, sleeve: k, kind: c.kind, cost: c.cost_pct, ticker: c.ticker || "", platforms: c.platforms || [], wide: !!c.wide, start: h ? h.start : null, r: h ? h.r.map(function (x) { return x / 10000; }) : [], held: !!held[c.isin], watching: !!watching[c.isin] });
         });
+      });
+      (B.funds_extra || []).forEach(function (c) {
+        if (!c.isin || seen[c.isin]) { return; } seen[c.isin] = true;
+        var h = (B.fund_history || {})[c.isin];
+        out.push({ isin: c.isin, name: c.name, sleeve: null, sector: c.sector || "", kind: c.kind, cost: null, ticker: c.ticker || "", platforms: c.platforms || [], wide: true, start: h ? h.start : null, r: h ? h.r.map(function (x) { return x / 10000; }) : [], held: !!held[c.isin], watching: !!watching[c.isin] });
       });
       (X.pf().watch || []).forEach(function (f) {
         if (f.isin && seen[f.isin]) { return; } if (f.isin) { seen[f.isin] = true; }
@@ -6104,11 +6196,12 @@ html[data-look="sand"][data-theme="dark"] {
       return out;
     }
     function months(e) { var out = [], m = e.start; for (var i = 0; i < e.r.length; i++) { out.push(m); m = nextMonth(m); } return out; }
-    function stats(e, key) {                           // metrics over the last N months of the fund's history (all of it for Max)
+    function stats(e, key) {                           // metrics over the last N months of the fund's history (all of it for Max), remembered
+      var ck = e.isin + "|" + key; if (statCache[ck]) { return statCache[ck]; }
       var n = (PERIODS.filter(function (p) { return p[0] === key; })[0] || PERIODS[2])[2];
-      if (!e.r.length || (n && e.r.length < n)) { return metrics([], null, null); }
+      if (!e.r.length || (n && e.r.length < n)) { return (statCache[ck] = metrics([], null, null)); }
       var r = n ? e.r.slice(-n) : e.r, ms = months(e).slice(-r.length);
-      return metrics(r, hist(CASH, ms), hist(MARKET, ms));
+      return (statCache[ck] = metrics(r, hist(CASH, ms), hist(MARKET, ms)));
     }
     function matches(e) {
       var fx = S.fx, words = String(fx.q || "").toLowerCase().split(/\s+/).filter(Boolean), hay = (e.name + " " + e.isin + " " + e.ticker).toLowerCase();
@@ -6145,19 +6238,24 @@ html[data-look="sand"][data-theme="dark"] {
         var on = S.fx.sort === c[0], sortable = c[0] !== "spark";
         return "<th" + (c[0] === "name" ? ' class="l"' : "") + (c[2] ? ' title="' + esc(c[2]) + '"' : "") + ">" + (sortable ? '<button type="button" class="x-sort' + (on ? " on" : "") + '" data-act="fx.sort" data-arg="' + c[0] + '">' + esc(c[1]) + (on ? (S.fx.dir < 0 ? " \u2193" : " \u2191") : "") + "</button>" : esc(c[1])) + "</th>";
       }).join("") + "</tr>";
-      var body = list.map(function (x) {
+      var limit = S.fx.limit || PAGE, more = list.length - limit;
+      var body = list.slice(0, limit).map(function (x) {
         var e = x.e, s = x.s;
         return '<tr class="tap" data-act="sheet" data-arg="fxf:' + esc(e.isin) + '"><td class="l"><div class="x-fxname"><span class="two"><span>' + esc(e.name) + "</span>" +
-          '<span class="sub">' + esc([sleeveName[e.sleeve] || "No sleeve", e.kind === "etf" ? "ETF" : "Fund", e.ticker].filter(Boolean).join(" \u00b7 ")) + "</span></span>" + tag(e) + "</div></td>" +
+          '<span class="sub">' + esc([sleeveName[e.sleeve] || e.sector || "No sleeve", e.kind === "etf" ? "ETF" : "Fund", e.ticker].filter(Boolean).join(" \u00b7 ")) + "</span></span>" + tag(e) + "</div></td>" +
           "<td>" + spark(e, per) + "</td><td>" + pill(s.ret) + "</td><td>" + pct(s.vol) + "</td><td>" + pill(s.mdd, 0) + "</td><td>" + num(s.sharpe) + "</td><td>" + num(s.sortino) + "</td><td>" + num(s.beta) +
           "</td><td>" + (s.treynor === null ? num(null) : esc(F.signedPct(s.treynor, 1))) + "</td><td>" + (s.alpha === null ? num(null) : pill(s.alpha)) + "</td><td>" + (e.cost === null || e.cost === undefined ? num(null) : esc(F.pct(e.cost / 100, 2))) + "</td></tr>";
       }).join("");
-      return '<table class="x-table x-fxt"><thead>' + head + "</thead><tbody>" + (body || '<tr><td class="l" colspan="11"><span class="muted">No fund matches these filters</span></td></tr>') + "</tbody></table>";
+      return '<table class="x-table x-fxt"><thead>' + head + "</thead><tbody>" + (body || '<tr><td class="l" colspan="11"><span class="muted">No fund matches these filters</span></td></tr>') + "</tbody></table>" +
+        (more > 0 ? '<button type="button" class="x-row more x-fxmore" data-act="fx.more"><span>Show ' + Math.min(more, PAGE) + " more of " + more + "</span><span>\u203a</span></button>" : "");
     }
     function counts() {
+      load();
+      if (loading) { return '<span class="muted">Loading the price histories of ' + (B.fund_history_count || "") + " funds\u2026</span>"; }
+      if (loadErr) { return '<span class="neg">' + esc(loadErr) + "</span>"; }
       var all = pool(), shown = all.filter(matches).length, withH = all.filter(function (e) { return e.r.length >= 12; }).length;
       var any = S.fx.q || S.fx.kind !== "all" || S.fx.plat !== "any" || Object.keys(S.fx.tags).some(function (k) { return S.fx.tags[k]; });
-      return '<span class="muted">' + shown + " of " + all.length + " funds" + (withH < all.length ? " \u00b7 " + (all.length - withH) + " still waiting for prices" : "") + "</span>" +
+      return '<span class="muted">' + shown + " of " + all.length + " funds" + (withH < all.length ? " \u00b7 " + (all.length - withH) + " without a price history" : "") + "</span>" +
         (any ? '<button type="button" class="x-link" data-act="fx.clear">Clear filters</button>' : "");
     }
     function controls() {
@@ -6182,13 +6280,13 @@ html[data-look="sand"][data-theme="dark"] {
           '<div data-part="fx-controls">' + controls() + "</div>" + '<div class="x-field x-fxcount" data-part="fx-count">' + counts() + "</div>" +
           '<div class="x-fxwrap" data-part="fx-table">' + table() + "</div>" };
     }
-    function find(isin) { return pool().filter(function (e) { return e.isin === isin; })[0] || null; }
+    function find(isin) { pool(); return cache.by[isin] || null; }
     function fundSheet(isin) {
       var e = find(isin); if (!e) { return null; }
       var all = PERIODS.map(function (p) { return [p, stats(e, p[0])]; }), by = {}; all.forEach(function (x) { by[x[0][0]] = x[1]; });
       var kp = function (k, label, v, sub) { return X.kpi(k, label, v, sub); };
       var since = e.start ? "Prices since " + X.C.dateLabel(e.start + "-01", true) : "Prices arrive with the next Update prices";
-      var actions = (e.held ? '<span class="x-chip acct">Held</span>' : "") + (e.watching ? '<span class="x-chip">On your watch list</span>' : '<button type="button" class="x-btn" data-act="fx.add" data-arg="' + esc(isin) + '" value="watch">Add to watch list</button>') +
+      var actions = (e.wide && !e.held ? '<span class="x-chip" title="Not checked fund by fund: confirm in your platform\u2019s app">' + (e.kind === "fund" ? "Usually on Barclays" : "Listed in London") + "</span>" : "") + (e.held ? '<span class="x-chip acct">Held</span>' : "") + (e.watching ? '<span class="x-chip">On your watch list</span>' : '<button type="button" class="x-btn" data-act="fx.add" data-arg="' + esc(isin) + '" value="watch">Add to watch list</button>') +
         '<button type="button" class="x-btn primary" data-act="fx.add" data-arg="' + esc(isin) + '" value="account">Add to an account</button>';
       var rowsHtml = [["ret", "Return a year", pill], ["vol", "Volatility", pct], ["mdd", "Worst fall", function (v) { return pill(v, 0); }], ["sharpe", "Sharpe", num], ["sortino", "Sortino", num], ["beta", "Beta", num], ["corr", "Correlation", num],
         ["treynor", "Treynor", function (v) { return v === null ? num(null) : esc(F.signedPct(v, 1)); }], ["alpha", "Alpha a year", pill]].map(function (m) {
@@ -6216,11 +6314,12 @@ html[data-look="sand"][data-theme="dark"] {
     function act(name, value, d) {
       var fx = S.fx, parts = "part:fx-controls,fx-count,fx-table";
       switch (name) {
-        case "fx.q": fx.q = value; return "part:fx-count,fx-table";
-        case "fx.period": fx.period = d.arg; return parts;
-        case "fx.kind": fx.kind = d.arg; return parts;
-        case "fx.plat": fx.plat = d.arg; return parts;
-        case "fx.tag": fx.tags[d.arg] = !fx.tags[d.arg]; return parts;
+        case "fx.q": fx.q = value; fx.limit = PAGE; return "part:fx-count,fx-table";
+        case "fx.more": fx.limit = (fx.limit || PAGE) + PAGE; return "part:fx-table";
+        case "fx.period": fx.period = d.arg; fx.limit = PAGE; return parts;
+        case "fx.kind": fx.kind = d.arg; fx.limit = PAGE; return parts;
+        case "fx.plat": fx.plat = d.arg; fx.limit = PAGE; return parts;
+        case "fx.tag": fx.tags[d.arg] = !fx.tags[d.arg]; fx.limit = PAGE; return parts;
         case "fx.open": fx.open = !fx.open; return parts;
         case "fx.sort": if (fx.sort === d.arg) { fx.dir = -fx.dir; } else { fx.sort = d.arg; fx.dir = d.arg === "name" || d.arg === "cost" || d.arg === "vol" ? 1 : -1; } return "part:fx-table";
         case "fx.clear": S.fx = { q: "", period: fx.period, kind: "all", plat: "any", tags: {}, sort: fx.sort, dir: fx.dir, open: false }; return parts;
@@ -6428,7 +6527,7 @@ html[data-look="sand"][data-theme="dark"] {
         return '<button type="button" class="x-nav-i" data-act="page" data-arg="' + p[0] + '" aria-pressed="' + (S.page === p[0]) + '" title="' + p[1] + '">' + ICONS[p[0]] + "<span>" + p[1] + "</span></button>";
       }).join("");
       var up = env.cloud ? '<button type="button" class="x-nav-i act' + (S.up.busy ? " busy" : "") + '" data-act="cloud.update"' + (S.up.busy ? " disabled" : "") + ' title="Update prices">' + ICONS.update +
-        "<span>" + esc(S.up.busy ? S.up.msg || "Starting" : "Update prices") + "</span></button>" : "";
+        "<span" + (S.up.busy ? ' data-tick="up"' : "") + ">" + esc(S.up.busy ? S.up.msg || "Starting" : "Update prices") + "</span></button>" : "";
       return '<aside class="x-side"><div class="x-brand"><b>Portfolio</b><span>Lab</span><em>P</em></div><nav class="x-nav">' + nav + "</nav>" +
         '<div class="x-side-sp"></div><div class="x-side-status">' + label + '<span class="x-chip">Prices ' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>" + (S.dirty ? '<span class="x-chip bad">Unsaved</span>' : "") + "</div>" + up +
         '<button type="button" class="x-nav-i act' + (S.dirty ? " hot" : "") + '" data-act="sheet" data-arg="save" title="Save">' + ICONS.save + "<span>Save</span>" + (S.dirty ? "<i></i>" : "") + "</button>" +
@@ -6444,7 +6543,7 @@ html[data-look="sand"][data-theme="dark"] {
     function mbar() {                                    // phones only (CSS): the page name and the unsaved mark
       var name = PAGES.filter(function (p) { return p[0] === S.page; })[0][1];
       return '<header class="x-mbar"><span class="x-mtitle">' + name + "</span>" + (env.cloud && !S.up.busy ? '<button type="button" class="x-icon" data-act="cloud.update" aria-label="Update prices">' + ICONS.update + "</button>" : "") +
-        (S.up.busy ? '<span class="x-chip warn">' + esc(S.up.msg || "Starting") + "</span>" : S.dirty ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' :
+        (S.up.busy ? '<span class="x-chip warn" data-tick="up">' + esc(S.up.msg || "Starting") + "</span>" : S.dirty ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' :
           '<span class="x-chip">' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>") + "</header>";
     }
 
@@ -6571,9 +6670,9 @@ html[data-look="sand"][data-theme="dark"] {
     // ---------------------------------------------------------------- OPTIMISE (optimise2.js)
     var O = Opt({ S: S, B: B, pf: function () { return pf; }, model: model, kpi: kpi, card: card, chart: chart, seg: seg, esc: esc, acctByName: acctByName, acctChip: acctChip,
       taxFree: taxFree, newTotal: newTotal, benchName: benchName, sleeveName: sleeveName, sleeveGroup: sleeveGroup, BCOLOR: BCOLOR, GROUPS: GROUPS, F: F, C: C, E: E, P: P, PL: PL });
-    var FX = FundX.create({ S: S, B: B, esc: esc, F: F, C: C, H: H, CASH: CASH, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, kpi: kpi });
+    var FX = FundX.create({ S: S, B: B, esc: esc, F: F, C: C, H: H, CASH: CASH, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, kpi: kpi, env: env });
     var FU = Funds2.create({ S: S, B: B, esc: esc, F: F, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, card: card, kpi: kpi, touch: function () { touch(); }, explorer: FX });
-    var BR = Brief2.create({ S: S, B: B, esc: esc, F: F, C: C, env: env, proposal: function () { return O.proposal(); } });
+    var BR = Brief2.create({ S: S, B: B, esc: esc, F: F, C: C, env: env, proposal: function () { return O.proposal(); }, current: function () { return O.currentWeights().w; } });
     var proposal = O.proposal, trades = O.trades, mixStats = O.mixStats, currentWeights = O.currentWeights, optPage = O.optPage, optCharts = O.optCharts, moneyRows = O.moneyRows, tradesSheet = O.tradesSheet;
 
     // ---------------------------------------------------------------- HOLDINGS
@@ -6789,7 +6888,7 @@ html[data-look="sand"][data-theme="dark"] {
     function touch() { S.version++; S.dirty = true; cache = {}; try { store.setItem("plx2_draft", JSON.stringify({ base: draftBase, pf: pf })); } catch (e) { /* ignore */ } }
     function numIn(v) { var t = String(v).replace(/[,\s\u00a3]/g, ""); return /^\d+(\.\d+)?$/.test(t) ? +t : null; }
     function act(name, value, d) {
-      if (name === "brief.run") { return BR.act(name); }
+      if (name === "brief.run" || name === "brief.pick") { return BR.act(name, value, d || {}); }
       if (/^fx\./.test(name)) { var xr = FX.act(name, value, d || {}); if (xr !== undefined) { return xr; } }
       if (/^(nf\.|watch\.|hold\.watch)/.test(name)) { var fr = FU.act(name, value, d || {}); if (fr !== undefined) { return fr; } }
       d = d || {}; var arg = d.arg, o = S.opt;
@@ -6876,7 +6975,7 @@ html[data-look="sand"][data-theme="dark"] {
           var fail = function (message) { S.up.busy = false; S.gh.msg = message; S.gh.ok = false; S.sheet = "save"; return "full"; };
           var go = function () {
             S.up.busy = true; S.up.msg = "Starting";
-            return env.cloud.update(function (t) { S.up.msg = t; if (env.rerender) { env.rerender(); } }).then(function (r) { if (!r.ok) { return fail(r.message); } S.up.busy = false; env.cloud.reload(); return "none"; });
+            return env.cloud.update(function (t) { S.up.msg = t; if (env.tick) { env.tick("up", t); } else if (env.rerender) { env.rerender(); } }).then(function (r) { if (!r.ok) { return fail(r.message); } S.up.busy = false; env.cloud.reload(); return "none"; });
           };
           if (!S.dirty) { return go(); }
           var bad = holdingsProblem(); if (bad) { return fail(bad); }
@@ -6890,7 +6989,26 @@ html[data-look="sand"][data-theme="dark"] {
   }
 
   // ---------------------------------------------------------------- browser wiring
-  function start(given, extra) {
+  function start(given, extra) { return (typeof PLXBoot2 !== "undefined" ? PLXBoot2 : require("./boot2.js")).start(create, given, extra); }   // the browser part: boot2.js
+
+  return { create: create, start: start };
+});
+
+</script>
+<script>
+/* boot2.js - the explorer in a browser: draws app2.js's page into #app and keeps it smooth. Drawing is skipped when nothing changed,
+   scroll positions survive a redraw, a window slides away before it closes (and a tap during that finishes the close first), an open
+   window is a step in the browser history (Back closes it; our own late Back never closes the next one), a phone's address bar moving
+   is not a new layout, background progress only rewrites its own text ([data-tick]) and data that arrives later only its own regions.
+   PLXBoot2.start(create, given?, extra?) -> undefined (window.plxApp, window.plxRender for checks)
+*/
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) { module.exports = factory(require("./charts2.js")); } else { root.PLXBoot2 = factory(root.PLXC2); }
+})(typeof self !== "undefined" ? self : this, function (C) {
+  "use strict";
+  var esc = C.esc;
+  function start(create, given, extra) {
     var data = given || JSON.parse(document.getElementById("plx-bundle").textContent), rootEl = document.getElementById("app"), storage = null, enterTimer = null;
     try { storage = window.localStorage; storage.getItem("x"); } catch (e) { storage = null; }
     function download(name, text) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
@@ -6903,9 +7021,14 @@ html[data-look="sand"][data-theme="dark"] {
       if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); } meta.content = bg;
     }
     function enter() { rootEl.classList.add("x-enter"); clearTimeout(enterTimer); enterTimer = setTimeout(function () { rootEl.classList.remove("x-enter"); }, 1500); }
-    function render() {
+    var lastHtml = "", lastWhere = "", lastW = window.innerWidth, lastH = window.innerHeight;
+    function scrollers() { return Array.prototype.slice.call(rootEl.querySelectorAll(".x-sheet-body, .x-fxwrap, .x-pane, .x-rows, .x-drawer")); }
+    function render(force) {
+      var html = app.html(), st = app.state, where = st.page + "|" + (st.sheet || "");
+      if (!force && html === lastHtml) { return; }        // nothing changed: leave the page alone, so taps in flight and scroll positions survive
       var ae = document.activeElement, keep = ae && ae.id && rootEl.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) ? { id: ae.id, s: ae.selectionStart, e: ae.selectionEnd } : null;
-      rootEl.innerHTML = app.html();
+      var same = where === lastWhere, sy = window.scrollY, kept = same ? scrollers().map(function (el) { return [el.className, el.scrollTop, el.scrollLeft]; }) : [];
+      rootEl.innerHTML = html; lastHtml = html; lastW = window.innerWidth; lastH = window.innerHeight;
       var ROW = { funds: [42, 24], contrib: [24, 0], trades: [44, 0], dumbbell: [24, 18] }, changed = false;
       var phone = window.matchMedia && window.matchMedia("(max-width: 699px), (max-height: 520px)").matches;      // one scrolling column: fixed counts
       if (phone) { var PH = { funds: 10, contrib: 9, trades: 14, dumbbell: 12 }; Object.keys(PH).forEach(function (k) { if (app.state.fit[k] !== PH[k]) { app.state.fit[k] = PH[k]; changed = true; } }); }
@@ -6914,25 +7037,35 @@ html[data-look="sand"][data-theme="dark"] {
         var k = cols > 1 ? cols * Math.max(2, Math.floor((el.clientHeight - 4) / rh[0])) : Math.max(3, Math.floor((el.clientHeight - rh[1] - 4) / rh[0]));
         if (app.state.fit[key] !== k) { app.state.fit[key] = k; changed = true; }
       });
-      if (changed) { rootEl.innerHTML = app.html(); }
+      if (changed) { lastHtml = app.html(); rootEl.innerHTML = lastHtml; }
       var specs = app.charts();
       Array.prototype.forEach.call(rootEl.querySelectorAll("[data-chart]"), function (el) {
         var spec = specs[el.getAttribute("data-chart")]; if (!spec) { el.innerHTML = '<div class="x-empty">' + esc(el.getAttribute("data-empty") || "Nothing to show with these settings") + "</div>"; return; }
         var opts = spec[1]; if (opts.onPick === "hl") { opts.onPick = function (id) { if ((id || null) !== app.state.hl) { app.act("hl", "", { arg: id }); render(); } }; }
         C[spec[0]](el, opts);
       });
+      if (same) {                                         // the same page and window: put every scrolling box back where it was
+        var now = scrollers(); kept.forEach(function (k, n) { var el = now[n]; if (el && el.className === k[0]) { el.scrollTop = k[1]; el.scrollLeft = k[2]; } });
+        if (Math.abs(window.scrollY - sy) > 1) { window.scrollTo(0, sy); }
+      } else if (lastWhere.split("|")[0] !== st.page) { window.scrollTo(0, 0); }
+      lastWhere = where;
       if (keep) { var back = document.getElementById(keep.id); if (back) { back.focus(); try { back.setSelectionRange(keep.s, keep.e); } catch (e) { /* not a text field */ } } }
     }
     var ENTER = { page: 1, range: 1, mode: 1 };
-    var closing = false;
+    var closing = null;                                   // the timer of a window that is sliding away
     function run(name, value, d) {
-      if (name === "sheet.close" && !closing) {            // let the window slide away first
+      if (name === "sheet.close") {                       // let the window slide away first
+        if (closing) { return; }
         var scrim = rootEl.querySelector(".x-scrim:not(.x-popscrim)");
-        if (scrim) { closing = true; scrim.classList.add("closing"); setTimeout(function () { closing = false; run("sheet.close", value, d); }, 200); return; }
-      }
+        if (scrim) { scrim.classList.add("closing"); closing = setTimeout(function () { closing = null; perform("sheet.close", value, d); }, 200); return; }
+      } else if (closing) { clearTimeout(closing); closing = null; app.act("sheet.close", "", {}); }   // a tap during the slide: finish closing, then do it
+      perform(name, value, d);
+    }
+    function perform(name, value, d) {
       var mode = app.act(name, value, d);
       if (typeof mode === "string" && mode.indexOf("part:") === 0) {   // only these regions change (a search list while typing): no full redraw
         mode.slice(5).split(",").forEach(function (key) { var el = rootEl.querySelector('[data-part="' + key + '"]'), h = app.part(key); if (el && typeof h === "string") { el.innerHTML = h; } });
+        lastHtml = "";                                    // the page on screen no longer matches the last full drawing
         return;
       }
       if (mode && typeof mode.then === "function") { render(); mode.then(function (m) { if (m === "full") { render(); } }); return; }
@@ -6944,6 +7077,7 @@ html[data-look="sand"][data-theme="dark"] {
       if (!el) { return; }
       if (el.tagName === "INPUT" || el.tagName === "SELECT") { return; }
       if (el.classList.contains("x-scrim") && ev.target !== el) { return; }
+      if (closing && el.closest(".x-scrim.closing") && !el.classList.contains("x-scrim")) { return; }   // a second tap inside a window that is closing
       var r = el.getBoundingClientRect();
       run(el.getAttribute("data-act"), el.value, { arg: el.getAttribute("data-arg"), x: Math.min(r.left, window.innerWidth - 300), y: r.bottom + 6 });
     });
@@ -6957,27 +7091,37 @@ html[data-look="sand"][data-theme="dark"] {
       run(name, el.value, { arg: el.getAttribute("data-arg"), checked: el.type === "checkbox" ? el.checked : undefined });
     });
     var timer = null;
-    window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(render, 120); });
+    window.addEventListener("resize", function () {        // a phone's address bar shows and hides while scrolling: that is not a new layout
+      clearTimeout(timer); timer = setTimeout(function () { if (window.innerWidth === lastW && Math.abs(window.innerHeight - lastH) < 160) { return; } render(true); }, 150);
+    });
     var shownBase = render;
-    render = function () {                                 // remember what is on screen, so a sheet, pop or drawer animates once, not on every tap
-      shownBase(); var st = app.state; st.shownSheet = st.sheet; st.shownPop = st.pop ? st.pop.key : null; st.shownDrawer = st.drawer;
+    render = function (force) {                            // remember what is on screen, so a sheet, pop or drawer animates once, not on every tap
+      shownBase(force); var st = app.state; st.shownSheet = st.sheet; st.shownPop = st.pop ? st.pop.key : null; st.shownDrawer = st.drawer;
       document.body.classList.toggle("x-modal", !!st.sheet);
     };
-    var pushed = false, withHistory = render;              // an open window is a step in the browser history: Back (or the swipe-back gesture) closes it
-    render = function () {
-      withHistory(); var open = !!app.state.sheet;
-      try {
-        if (open && !pushed) { history.pushState({ plxSheet: 1 }, ""); pushed = true; }
-        else if (!open && pushed) { pushed = false; history.back(); }
-      } catch (e) { /* no history (file opened in a viewer) */ }
+    var pushed = false, expect = 0, wantPush = false, expectTimer = null, withHistory = render;   // an open window is a step in the browser history: Back closes it
+    function push() { try { history.pushState({ plxSheet: 1 }, ""); pushed = true; } catch (e) { /* no history (file opened in a viewer) */ } }
+    function settle() { expect = 0; clearTimeout(expectTimer); if (wantPush && app.state.sheet && !pushed) { push(); } wantPush = false; }
+    render = function (force) {
+      withHistory(force); var open = !!app.state.sheet;
+      if (open && !pushed) { if (expect) { wantPush = true; } else { push(); } }                   // a Back of ours is still on its way: push when it lands
+      else if (!open && pushed) { pushed = false; expect++; clearTimeout(expectTimer); expectTimer = setTimeout(settle, 700); try { history.back(); } catch (e) { settle(); } }
     };
-    window.addEventListener("popstate", function () { if (pushed) { pushed = false; if (app.state.sheet) { run("sheet.close", "", {}); } } });
+    window.addEventListener("popstate", function () {
+      if (expect > 0) { expect--; if (!expect) { settle(); } return; }                              // the Back we asked for, arriving late: not the user's
+      if (pushed) { pushed = false; if (app.state.sheet) { run("sheet.close", "", {}); } }
+    });
+    env.redraw = function (keys) {                       // replace only these regions (data that arrived in the background)
+      keys.forEach(function (key) { var el = rootEl.querySelector('[data-part="' + key + '"]'), h = app.part(key); if (el && typeof h === "string") { el.innerHTML = h; } });
+      lastHtml = "";
+    };
+    env.tick = function (kind, text) { Array.prototype.forEach.call(rootEl.querySelectorAll('[data-tick="' + kind + '"]'), function (el) { el.textContent = text; }); };
     env.rerender = render;
     applyTheme(); enter(); render();
     window.plxApp = app; window.plxRender = render;
   }
 
-  return { create: create, start: start };
+  return { start: start };
 });
 
 </script>
@@ -7028,6 +7172,15 @@ html[data-look="sand"][data-theme="dark"] {
         try { return { ok: true, status: 200, bundle: JSON.parse(t) }; } catch (e) { return { ok: false, status: 200, message: "The data file on GitHub is damaged; the next run rewrites it." }; }
       });
     }).catch(function () { return { ok: false, status: 0, message: OFFLINE }; });
+  }
+
+  function loadFunds(o) {                              // app/funds.json: the fund explorer's price histories, fetched when it first opens
+    var f = fetcher(o);
+    if (!f || !o.user || !o.token) { return Promise.resolve({ ok: false, message: "Enter your GitHub user name and token." }); }
+    return f(base(o) + "/contents/app/funds.json?ref=main", { headers: headers(o, true), cache: "no-store" }).then(function (r) {
+      if (r.status !== 200) { return { ok: false, message: r.status === 404 ? "No price histories yet: they arrive with the next Update prices." : describe(r.status, "Contents read") }; }
+      return r.text().then(function (t) { try { return { ok: true, funds: JSON.parse(t).funds || {} }; } catch (e) { return { ok: false, message: "The price history file is damaged; the next run rewrites it." }; } });
+    }).catch(function () { return { ok: false, message: OFFLINE }; });
   }
 
   function dispatch(o) {                               // -> {ok, runId?}: GitHub names the run it started when asked (return_run_details)
@@ -7124,6 +7277,7 @@ html[data-look="sand"][data-theme="dark"] {
         win.PLXApp2.start(r.bundle, { gh: { user: c.user, token: c.token, remember: c.remember }, cloud: {
           update: function (tick) { return update(o, tick); },
           run: function (job, inputs, tick) { return update(Object.assign({}, o, { job: job, inputs: inputs }), tick); },
+          funds: function () { return loadFunds(o); },
           reload: function () { win.location.reload(); } } });
       });
     }
@@ -7142,7 +7296,7 @@ html[data-look="sand"][data-theme="dark"] {
     } else { form(""); }
   }
 
-  return { loadBundle: loadBundle, dispatch: dispatch, waitRun: waitRun, update: update, boot: boot, signInHtml: signInHtml, readCreds: readCreds, WORKFLOW: WORKFLOW };
+  return { loadFunds: loadFunds, loadBundle: loadBundle, dispatch: dispatch, waitRun: waitRun, update: update, boot: boot, signInHtml: signInHtml, readCreds: readCreds, WORKFLOW: WORKFLOW };
 });
 
 </script>
