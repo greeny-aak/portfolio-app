@@ -5716,7 +5716,12 @@ html[data-look="sand"][data-theme="dark"] {
         changes().forEach(function (key) {
           var pk = parts(key); if (pk[0] !== a.name) { return; }
           var k = pk[1], amt = (S.opt.amt || {})[key], floor = kept(a.name, k).reduce(function (x, f) { return x + f.value; }, 0);
-          if (floor > 0 && amt === undefined && consolidating(a.name, k)) { floor = sleeveNow(a.name, k); }     // kept funds and the rest moved, not sold: the sleeve keeps its money
+          var mv = (S.opt.consol || {})[key];
+          if (amt === undefined && consolidating(a.name, k)) {                     // what is moved into the chosen fund stays in the sleeve
+            if (typeof mv === "number") { var ch1 = chosen(a.name, k), km = (S.opt.keep || {})[key] || {};
+              floor += Math.min(mv, heldIn(a.name, k).filter(function (h) { return h.id !== ch1.fundId && !km[h.id]; }).reduce(function (x, h) { return x + h.value; }, 0)); }
+            else if (floor > 0) { floor = sleeveNow(a.name, k); }
+          }
           if (amt !== undefined && amt !== null && isFinite(+amt)) { fixed[k] = +amt; own = true; }
           if (floor > 0) { floors[k] = floor; if ((k in fixed ? fixed[k] : (now[k] || 0) + (a.net[k] || 0)) < floor - 0.005) { fixed[k] = floor; own = true; } }
         });
@@ -5752,8 +5757,17 @@ html[data-look="sand"][data-theme="dark"] {
       var n = String(name).toLowerCase(); return /barclays/.test(n) ? "barclays" : /trading ?212|t212/.test(n) ? "trading212" : /\big\b/.test(n) ? "ig" : null;
     }
     var PLAT = null;
+    var CONF = null;
+    function confirmedOn(isin, key) {                    // known for sure: held in an account on that platform, or on the platform's public lists
+      if (!key || !isin) { return false; }
+      if (!CONF) { CONF = {}; Object.keys(B.confirmed || {}).forEach(function (p) { CONF[p] = {}; (B.confirmed[p] || []).forEach(function (i) { CONF[p][i] = true; }); }); }
+      if ((CONF[key] || {})[isin]) { return true; }
+      var pf = X.pf();
+      return pf.funds.some(function (f) { return f.isin === isin && platformKey(f.platform) === key; });
+    }
     function onPlatform(isin, key) {                     // is this ISIN offered on that platform? (unknown funds: yes)
       if (!key || !isin) { return true; }
+      if (confirmedOn(isin, key)) { return true; }
       if (!PLAT) { PLAT = {}; Object.keys(B.choices || {}).forEach(function (k) { (B.choices[k] || []).forEach(function (c) { if (c.isin && c.platforms && c.platforms.length) { PLAT[c.isin] = c.platforms; } }); });
         (B.funds_extra || []).forEach(function (c) { if (c.isin && c.platforms && c.platforms.length) { PLAT[c.isin] = c.platforms; } }); }
       return !PLAT[isin] || PLAT[isin].indexOf(key) >= 0;
@@ -5776,10 +5790,11 @@ html[data-look="sand"][data-theme="dark"] {
       ((B.choices || {})[sleeve] || []).forEach(function (c) {
         if (seen[c.isin]) { return; }
         seen[c.isin] = true;
-        out.push({ key: "i:" + c.isin, label: c.ticker || c.name, name: c.name, isin: c.isin, kind: c.kind, cost: c.cost_pct, ok: !key || !c.platforms.length || c.platforms.indexOf(key) >= 0 });
+        out.push({ key: "i:" + c.isin, label: c.ticker || c.name, name: c.name, isin: c.isin, kind: c.kind, cost: c.cost_pct, ok: !key || !c.platforms.length || c.platforms.indexOf(key) >= 0 || confirmedOn(c.isin, key) });
       });
       var want = S.opt.pick[platform + "|" + sleeve], wi = /^i:/.test(want || "") ? want.slice(2) : "", meta = wi && !seen[wi] && X.fundMeta ? X.fundMeta(wi) : null;
       if (meta) { out.push({ key: want, label: meta.ticker || meta.name, name: meta.name, isin: wi, kind: meta.kind, cost: meta.cost, picked: true, ok: onPlatform(wi, key) }); }   // chosen in the fund explorer
+      out.forEach(function (x) { if (want && x.key === want && !x.held) { x.picked = true; } });             // the chosen fund is listed near the top, wherever it came from
       var rank = function (x) { return x.held ? 0 : x.picked ? 1 : !x.ok ? 5 : x.elsewhere ? 2 : x.watching ? 3 : 4; };
       return out.map(function (x, i) { x.i = i; return x; }).sort(function (a, b) { return rank(a) - rank(b) || a.i - b.i; });
     }
@@ -5790,7 +5805,7 @@ html[data-look="sand"][data-theme="dark"] {
     }
     function consolidating(platform, sleeve) {         // move what the account holds in the sleeve into the chosen fund: on once a fund it does not hold is picked
       var key = platform + "|" + sleeve, v = (S.opt.consol || {})[key];
-      if (v !== undefined) { return !!v; }
+      if (v !== undefined) { return typeof v === "number" ? v > 0 : !!v; }
       return !!S.opt.pick[key] && !chosen(platform, sleeve).held;
     }
     function splitSleeve(platform, sleeve, amount) {
@@ -5993,7 +6008,7 @@ html[data-look="sand"][data-theme="dark"] {
     }
 
     return { tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
-      sleeveNow: sleeveNow, platformKey: platformKey, onPlatform: onPlatform, dealingFee: dealingFee, isEtf: isEtf, consolidating: consolidating, parts: parts, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet };
+      sleeveNow: sleeveNow, platformKey: platformKey, onPlatform: onPlatform, confirmedOn: confirmedOn, dealingFee: dealingFee, isEtf: isEtf, consolidating: consolidating, parts: parts, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet };
   }
   PLXOpt2.LEVELS = LEVELS;
   PLXOpt2.DEFAULT_INCLUDE = ["eq_us_large", "eq_uk_large", "eq_europe_ex_uk", "eq_japan", "eq_asia_pacific_ex_japan", "eq_emerging_markets",   // sleeves that do not overlap
@@ -6694,7 +6709,7 @@ html[data-look="sand"][data-theme="dark"] {
       var since = e.start ? "Prices since " + X.C.dateLabel(e.start + "-01", true) : "Prices arrive with the next Update prices";
       var fr = S.fx && S.fx.for, use = fr ? (X.usable(isin) ? '<button type="button" class="x-btn primary" data-act="fx.use" data-arg="' + esc(isin) + '">Use for ' + esc(sleeveName[fr.sleeve] || fr.sleeve) + "</button>" :
         '<span class="x-chip">Not on ' + esc(fr.platform) + "</span>") : "";
-      var actions = use + '<button type="button" class="x-btn' + (cmpHas(isin) ? " on" : "") + '" data-act="fx.cmp" data-arg="' + esc(isin) + '" aria-pressed="' + cmpHas(isin) + '">' + (cmpHas(isin) ? "Comparing \u2713" : "Compare") + "</button>" + (e.wide && !e.held ? '<span class="x-chip" title="Not checked fund by fund: confirm in your platform\u2019s app">' + (e.kind === "fund" ? "Usually on Barclays" : "Listed in London") + "</span>" : "") + (e.held ? '<span class="x-chip acct">Held</span>' : "") + (e.watching ? '<span class="x-chip">On your watch list</span>' : '<button type="button" class="x-btn" data-act="fx.add" data-arg="' + esc(isin) + '" value="watch">Add to watch list</button>') +
+      var actions = use + '<button type="button" class="x-btn' + (cmpHas(isin) ? " on" : "") + '" data-act="fx.cmp" data-arg="' + esc(isin) + '" aria-pressed="' + cmpHas(isin) + '">' + (cmpHas(isin) ? "Comparing \u2713" : "Compare") + "</button>" + (X.confirmed && X.confirmed(isin) && !e.held ? '<span class="x-chip pos">' + esc("Confirmed on " + X.confirmed(isin)) + "</span>" : e.wide && !e.held ? '<span class="x-chip" title="Not checked fund by fund: confirm in your platform\u2019s app">' + (e.kind === "fund" ? "Usually on Barclays" : "Listed in London") + "</span>" : "") + (e.held ? '<span class="x-chip acct">Held</span>' : "") + (e.watching ? '<span class="x-chip">On your watch list</span>' : '<button type="button" class="x-btn" data-act="fx.add" data-arg="' + esc(isin) + '" value="watch">Add to watch list</button>') +
         (fr ? "" : '<button type="button" class="x-btn primary" data-act="fx.add" data-arg="' + esc(isin) + '" value="account">Add to an account</button>');
       var rowsHtml = [["ret", "Return a year", pill], ["vol", "Volatility", pct], ["mdd", "Worst fall", function (v) { return pill(v, 0); }], ["sharpe", "Sharpe", num], ["sortino", "Sortino", num], ["beta", "Beta", num], ["corr", "Correlation", num],
         ["treynor", "Treynor", function (v) { return v === null ? num(null) : esc(F.signedPct(v, 1)); }], ["alpha", "Alpha a year", pill]].map(function (m) {
@@ -6837,7 +6852,9 @@ html[data-look="sand"][data-theme="dark"] {
    the user's changes. Three things can change, each saved on this device (keyed "account|sleeve"):
      S.opt.amt[key]    what the sleeve ends with: the proposal (no entry), as now, or an own amount in pounds
      S.opt.keep[key]   {fundId: true} held funds never sold (the money comes from the account's other sleeves instead)
-     S.opt.pick[key]   the fund that buys go into ("f:<id>" held, "i:<ISIN>" not held); S.opt.consol[key] moves the rest of the sleeve into it
+     S.opt.pick[key]   the fund that buys go into ("f:<id>" held, "i:<ISIN>" not held)
+     S.opt.consol[key] the rest of the sleeve (funds not kept, not chosen) moved into it: true all, false none, a number that many pounds;
+                       with kept funds or a number the moved money stays in the sleeve and the account's other buys pay for it
    optimise2.js balances these inside the account (plan.js adjust), so money still never moves between accounts. adj.resetAll forgets them all.
    PLXAdjust.create(X) -> {sheet(arg) -> {title, sub, body}, prefs() -> body, act(name, value, d) -> mode | undefined, explore(key), use(isin),
      touch() (the plan changed: draft it), planText() (config/plan.json), planBase() (the file on GitHub as built), saved(text)}
@@ -6850,6 +6867,7 @@ html[data-look="sand"][data-theme="dark"] {
   "use strict";
 
   var PLAN = ["level", "custom", "method", "cap", "cash", "band", "newMoney", "holdOnly", "auto", "include", "pref", "pick", "amt", "keep", "consol", "done"];
+  var PNAME = { barclays: "Barclays", trading212: "Trading 212", ig: "IG" };
   var TILTS = [["0.25", "Avoid"], ["0.5", "Less"], ["1", "Neutral"], ["1.5", "More"], ["2", "Much more"]];
 
   function create(X) {
@@ -6905,8 +6923,10 @@ html[data-look="sand"][data-theme="dark"] {
       }).join("") : "";
       var cur = O.chosen(platform, sleeve), others = held.filter(function (h) { return h.id !== cur.fundId && !keep[h.id]; });
       if (others.length && (held.length > 1 || !cur.held)) {
-        mine += '<div class="x-field"><label for="o-consol">Move the rest (' + money(others.reduce(function (s2, h) { return s2 + h.value; }, 0)) + ") into the chosen fund</label>" +
-          '<input id="o-consol" type="checkbox" class="x-switch" data-act="opt.consol" data-arg="' + esc(key) + '"' + (O.consolidating(platform, sleeve) ? " checked" : "") + "></div>";
+        var rest = others.reduce(function (s2, h) { return s2 + h.value; }, 0), mv = S.opt.consol[key], mm = typeof mv === "number" ? "part" : O.consolidating(platform, sleeve) ? "all" : "none";
+        mine += '<div class="x-sec">Into ' + esc(cur.label || "the chosen fund") + "</div>" +            // the rest of the sleeve: none, all or part of it moved into the chosen fund
+          '<div class="x-field">' + X.seg("adj.move", [["none", "None"], ["all", "All " + F.gbpCompact(rest)], ["part", "Part"]], mm, "sm") + "</div>" +
+          (mm === "part" ? '<div class="x-field"><label for="adj-mv">Amount to move</label><input id="adj-mv" class="x-input" inputmode="decimal" data-act="adj.moveAmt" data-arg="' + esc(key) + '" value="' + esc(F.num(mv, 0)) + '"></div>' : "");
       }
       var list = O.choicesFor(platform, sleeve), MAXP = 30, hidden = Math.max(0, list.length - MAXP), info = X.fundInfo, fee = O.dealingFee(platform);
       var picks = list.slice(0, MAXP).map(function (x) {
@@ -6916,7 +6936,7 @@ html[data-look="sand"][data-theme="dark"] {
         if (fi && fi.ret5 !== null && fi.ret5 !== undefined) { bits.push("5y " + F.signedPct(fi.ret5, 1)); }
         if (fi && fi.vol5 !== null && fi.vol5 !== undefined) { bits.push("risk " + F.pct(fi.vol5, 0)); }
         if (fee && O.isEtf(x.name, x.isin, x.kind)) { bits.push(F.gbp(fee) + " a trade"); }
-        if (!x.ok) { bits.push("not on this platform"); }
+        if (!x.ok) { bits.push("not on this platform"); } else if (!x.held && x.isin && O.confirmedOn(x.isin, O.platformKey(platform))) { bits.push("confirmed on " + PNAME[O.platformKey(platform)]); }
         return '<div class="x-pick' + (x.key === cur.key ? " on" : "") + '"><button type="button" class="x-pick-main" data-act="opt.pick" data-arg="' + esc(key) + '" value="' + esc(x.key) + '"' + (x.ok ? "" : " disabled") + '><i></i><span class="two"><span>' + esc(x.name) + '</span><span class="sub">' + esc(bits.join(" \u00b7 ")) + "</span></span></button>" +
           (x.fundId ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(x.fundId) + '" aria-label="Performance">\u203a</button>' : x.isin ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fxf:' + esc(x.isin) + '" aria-label="Details">\u203a</button>' : "") + "</div>";
       }).join("");
@@ -6972,6 +6992,13 @@ html[data-look="sand"][data-theme="dark"] {
         case "adj.use": return use(arg);
         case "opt.pick": o.pick[arg] = String(value || ""); delete o.consol[arg]; save(); return "full";
         case "opt.consol": o.consol[arg] = !!d.checked; save(); return "full";
+        case "adj.move":
+          var mk = S.sheet && /^pick:/.test(S.sheet) ? S.sheet.slice(5) : ""; if (!mk) { return "none"; }
+          if (arg === "none") { o.consol[mk] = false; } else if (arg === "all") { o.consol[mk] = true; }
+          else if (typeof o.consol[mk] !== "number") { var pp = O.parts(mk), ch = O.chosen(pp[0], pp[1]), kk = o.keep[mk] || {};
+            o.consol[mk] = Math.round(O.heldIn(pp[0], pp[1]).filter(function (h) { return h.id !== ch.fundId && !kk[h.id]; }).reduce(function (t2, h) { return t2 + h.value; }, 0) / 2); }
+          save(); return "full";
+        case "adj.moveAmt": var mvv = numIn(value); if (mvv === null) { return "full"; } o.consol[arg] = mvv; save(); return "full";
       }
       return undefined;
     }
@@ -7357,6 +7384,7 @@ html[data-look="sand"][data-theme="dark"] {
     var O = Opt({ S: S, B: B, pf: function () { return pf; }, model: model, fundInfo: function (isin) { return FX.info(isin); }, fundMeta: function (isin) { return FX.meta(isin); }, outsideLine: function () { return OU.line(); }, kpi: kpi, card: card, chart: chart, seg: seg, esc: esc, acctByName: acctByName, acctChip: acctChip,
       taxFree: taxFree, newTotal: newTotal, benchName: benchName, sleeveName: sleeveName, sleeveGroup: sleeveGroup, sleeveGrowth: sleeveGrowth, BCOLOR: BCOLOR, GROUPS: GROUPS, F: F, C: C, E: E, P: P, PL: PL });
     var FX = FundX.create({ S: S, B: B, esc: esc, F: F, C: C, H: H, CASH: CASH, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, kpi: kpi, env: env, store: store, use: function (isin) { return AJ.use(isin); },
+      confirmed: function (isin) { return ["barclays", "trading212", "ig"].filter(function (k) { return O.confirmedOn(isin, k); }).map(function (k) { return { barclays: "Barclays", trading212: "Trading 212", ig: "IG" }[k]; }).join(", "); },
       usable: function (isin) { var f = S.fx && S.fx.for; return f ? O.onPlatform(isin, O.platformKey(f.platform)) : false; } });
     var OU = OUT.create({ S: S, B: B, esc: esc, F: F, C: C, pf: function () { return pf; }, model: model, taxFree: taxFree, sleeveName: sleeveName });
     var AJ = AD.create({ S: S, B: B, O: O, esc: esc, F: F, seg: seg, sleeveName: sleeveName, sleeveGroup: sleeveGroup, GROUPS: GROUPS, fundInfo: function (isin) { return FX.info(isin); }, store: store });
