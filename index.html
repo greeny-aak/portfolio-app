@@ -544,7 +544,7 @@ html[data-look]:not([data-look="paper"]) .x-sheet { background: var(--card-solid
 html[data-look]:not([data-look="paper"]) .x-sheet .x-head { border-bottom: 1px solid var(--card-line); }
 html[data-look]:not([data-look="paper"]) .x-sheet .x-head .x-title { font: 650 20px/1.2 var(--font-head); }
 html[data-look]:not([data-look="paper"]) .x-row.is-sel { background: var(--accent-soft); border-radius: var(--r-sm); }
-html[data-look]:not([data-look="paper"]) .x-acctcol { border: 1px solid var(--card-line); border-radius: var(--radius); background: var(--card); }
+html[data-look]:not([data-look="paper"]) .x-acctcol { border: 1px solid var(--card-line); border-radius: var(--radius); background: var(--card); padding: 12px 14px; }   /* boxed: its contents keep clear of the border */
 html[data-look]:not([data-look="paper"]) .x-sum div { border-radius: var(--r-sm); background: var(--fill2); border-left: 0; }
 html[data-look="mono"] .x-card, html[data-look="terminal"] .x-card, html[data-look="mono"] .x-kpis, html[data-look="terminal"] .x-kpis { border-color: var(--rule); }
 html[data-look="terminal"] .x-brand b { text-transform: uppercase; letter-spacing: 0.06em; }
@@ -746,6 +746,9 @@ html, body, button, a, input, select, label, .x-row, .x-kpi, .x-tag, [data-act] 
 .x-row.fnd.rec .two > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
 .x-row.fnd.rec .sub { font-size: 11.5px; color: var(--ink3); }
 .x-row.fnd.rec > span:first-child { padding-left: 0; font-size: inherit; }
+.x-sec .x-link { margin-left: auto; font: 600 13px var(--font-ui); text-transform: none; letter-spacing: 0; }
+.x-row.fnd.rec .sub b { font-weight: 600; color: var(--ink2); }
+.x-row.fnd.rec .sub { white-space: normal; }
 
 /* looks.css - written by portfolio_lab/tools/make_looks.py from its LOOKS table; do not edit by hand. */
 
@@ -5829,7 +5832,9 @@ html[data-look="sand"][data-theme="dark"] {
     function fundLine(r, rec) {                           // rec: the trades window, where each trade can be recorded as placed
       var done = rec && (S.opt.done || {})[tradeKey(r)];
       if (rec) {                                         // the trades window: the signed, coloured amount says buy or sell; the name gets the room
-        return '<div class="x-row fnd rec"><span class="two"><span>' + esc(r.name || r.fund) + '</span><span class="sub">' + (r.amount > 0 ? "Buy" : "Sell") + (r.isNew ? " \u00b7 new fund" : "") + "</span></span>" +
+        var had = r.fundId ? (heldIn(r.platform, r.sleeve).filter(function (h) { return h.id === r.fundId; })[0] || {}).value || 0 : 0, all = r.amount < 0 && had > 0 && -r.amount >= had - 0.5;
+        var what = r.amount > 0 ? (had > 0 ? "Top up" : "Buy") : all ? "Sell all" : "Sell part";   // a holding grown or cut, not only the trade
+        return '<div class="x-row fnd rec"><span class="two"><span>' + esc(r.name || r.fund) + '</span><span class="sub">' + what + " \u00b7 " + (had > 0 ? "<b>" + esc(F.gbpCompact(had) + " \u2192 " + F.gbpCompact(Math.max(had + r.amount, 0))) + "</b>" : "new fund") + "</span></span>" +
           '<span class="r ' + (r.amount > 0 ? "pos" : "neg") + '">' + esc((r.amount > 0 ? "+" : "\u2212") + F.gbp(Math.abs(r.amount))) + "</span>" +
           (done ? '<span class="x-chip pos">Recorded</span>' : '<button type="button" class="x-btn sm" data-act="rec.open" data-arg="' + esc(tradeKey(r)) + '">Record</button>') + "</div>";
       }
@@ -6755,8 +6760,8 @@ html[data-look="sand"][data-theme="dark"] {
       var held = O.heldIn(platform, sleeve), keep = S.opt.keep[key] || {}, rows = (a && a.rows || []).filter(function (r) { return r.sleeve === sleeve; });
       var mine = held.length ? '<div class="x-sec">Your funds here</div>' + held.map(function (h) {
         var r = rows.filter(function (x) { return x.fundId === h.id; }).reduce(function (s, x) { return s + x.amount; }, 0);
-        var plan = Math.abs(r) < 1 ? "No trade" : (r > 0 ? "Buy " : "Sell ") + F.gbp(Math.abs(r));
-        return '<div class="x-field x-fundkeep"><span class="two"><span>' + esc(h.name) + '</span><span class="sub">' + esc(F.gbp(h.value) + " \u00b7 " + plan) + '</span></span>' +
+        var plan = Math.abs(r) < 1 ? F.gbp(h.value) + " \u00b7 no trade" : F.gbp(h.value) + " \u2192 " + F.gbp(Math.max(h.value + r, 0)) + " \u00b7 " + (r > 0 ? "top up " : -r >= h.value - 0.5 ? "sell all " : "sell part ") + F.gbp(Math.abs(r));
+        return '<div class="x-field x-fundkeep"><span class="two"><span>' + esc(h.name) + '</span><span class="sub">' + esc(plan) + '</span></span>' +
           '<label class="x-keep"><span>Keep</span><input type="checkbox" class="x-switch" data-act="adj.keep" data-arg="' + esc(key) + '" value="' + esc(h.id) + '"' + (keep[h.id] ? " checked" : "") + "></label></div>";
       }).join("") : "";
       var cur = O.chosen(platform, sleeve), others = held.filter(function (h) { return h.id !== cur.fundId && !keep[h.id]; });
@@ -6777,7 +6782,7 @@ html[data-look="sand"][data-theme="dark"] {
           (x.fundId ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(x.fundId) + '" aria-label="Performance">\u203a</button>' : x.isin ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fxf:' + esc(x.isin) + '" aria-label="Details">\u203a</button>' : "") + "</div>";
       }).join("");
       var buying = rows.some(function (x) { return x.amount > 0.5; }) || after > now + 0.5;
-      var buys = '<div class="x-sec">' + (buying ? "Buys go into" : "Fund for this sleeve") + '</div><div class="x-picks1">' + picks + "</div>" +
+      var buys = '<div class="x-sec">' + (buying ? "Buys go into" : "Fund for this sleeve") + '<button type="button" class="x-link" data-act="adj.explore" data-arg="' + esc(key) + '">Fund explorer \u203a</button></div><div class="x-picks1">' + picks + "</div>" +
         '<button type="button" class="x-field x-linkrow" data-act="adj.explore" data-arg="' + esc(key) + '"><span class="lab">' + (hidden ? hidden + " more in the fund explorer" : "Find another fund in the explorer") + '</span><span class="muted">\u203a</span></button>';
       var reset = O.edited(key) ? '<div class="x-field"><span></span><button type="button" class="x-btn" data-act="adj.reset" data-arg="' + esc(key) + '">Back to the proposal</button></div>' : "";
       return { title: title, sub: platform, body: sum + ends + mine + buys + reset };
