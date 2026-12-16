@@ -638,10 +638,6 @@ html[data-look="terminal"] .x-brand b { text-transform: uppercase; letter-spacin
 .x-fxchart { height: 300px; flex: none; padding-top: 10px; }
 @media (max-width: 699px) {
   .x-tagrow .lab { width: 100%; }
-  .x-fxwrap { margin: 0 -16px; padding: 0 16px; }
-  .x-fxt { min-width: 820px; }
-  .x-fxt th.l, .x-fxt td.l { position: sticky; left: 0; background: var(--sheet); z-index: 2; width: 168px; min-width: 168px; max-width: 168px; box-shadow: 1px 0 0 var(--sep); }
-  .x-fxt th.l { z-index: 3; }
   .x-fxt th:nth-child(2), .x-fxt td:nth-child(2) { display: none; }
   .x-fxt td.l .x-chip { display: none; }
   .x-fxtop { flex-wrap: wrap; }
@@ -701,10 +697,6 @@ html, body, button, a, input, select, label, .x-row, .x-kpi, .x-tag, [data-act] 
 .x-fxsplit { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; min-height: 0; height: 100%; }
 .x-fxleft, .x-fxright { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; }
 .x-fxright { border-left: 1px solid var(--sep); padding-left: 18px; }
-.x-fxsplit .x-fxwrap { overflow: visible; margin: 0; padding: 0; }
-.x-fxsplit .x-fxt { min-width: 0; }
-.x-fxsplit .x-fxt th:nth-child(n+7), .x-fxsplit .x-fxt td:nth-child(n+7) { display: none; }
-.x-fxsplit .x-fxt th.l, .x-fxsplit .x-fxt td.l { min-width: 0; max-width: 260px; }
 .x-fxsplit .x-fxt tr.sel td { background: var(--accent-soft); }
 .x-fxsplit .x-fxtop > .x-link { display: none; }
 .x-fxsplit .x-kpis { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -749,6 +741,63 @@ html, body, button, a, input, select, label, .x-row, .x-kpi, .x-tag, [data-act] 
 .x-sec .x-link { margin-left: auto; font: 600 13px var(--font-ui); text-transform: none; letter-spacing: 0; }
 .x-row.fnd.rec .sub b { font-weight: 600; color: var(--ink2); }
 .x-row.fnd.rec .sub { white-space: normal; }
+/* the fund explorer table: it scrolls sideways at any width, numbers are never cut, the fund column stays pinned flush to the edge */
+.x-fxwrap { overflow-x: auto; margin: 0 -20px; padding: 0; }
+.x-fxt { table-layout: auto; width: max-content; min-width: 100%; }
+.x-fxt th, .x-fxt td { overflow: visible; text-overflow: clip; padding: 0 10px; }
+.x-fxt th:last-child, .x-fxt td:last-child { padding-right: 20px; }
+.x-fxt th.l, .x-fxt td.l { position: sticky; left: 0; z-index: 2; background: var(--sheet); width: 300px; min-width: 300px; max-width: 300px; padding-left: 20px; box-shadow: 1px 0 0 var(--sep); }
+.x-fxt th.l { z-index: 3; }
+.x-fxt td.l .two > span { white-space: nowrap; }
+.x-fxt tr.sel td.l, .x-fxt tr.tap:hover td.l { background: color-mix(in srgb, var(--accent) 7%, var(--sheet)); }
+.x-fxsplit .x-fxwrap { margin: 0; }
+.x-fxsplit .x-fxt th.l, .x-fxsplit .x-fxt td.l { width: 220px; min-width: 220px; max-width: 220px; padding-left: 4px; }
+@media (max-width: 699px) {
+  .x-fxwrap { margin: 0 -16px; }
+  .x-fxt th.l, .x-fxt td.l { width: 168px; min-width: 168px; max-width: 168px; padding-left: 16px; }
+  .x-fxt th:last-child, .x-fxt td:last-child { padding-right: 16px; }
+}
+/* compare funds */
+.x-chip.cmp { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+.x-btn.on { border-color: var(--accent); color: var(--accent-ink); }
+.x-cmpwrap { overflow-x: auto; margin: 0 -20px; }
+.x-cmpt { table-layout: fixed; }
+.x-cmpt th.l, .x-cmpt td.l { width: 128px; padding-left: 20px; }
+.x-cmpt th.x-cmph { height: auto; padding: 8px 6px 8px 10px; vertical-align: bottom; text-transform: none; letter-spacing: 0; font: 600 13px var(--font-ui); color: var(--ink); white-space: normal; }
+.x-cmpn { display: grid; grid-template-columns: 10px minmax(0, 1fr) 26px; align-items: start; gap: 6px; text-align: left; }
+.x-cmpn i { flex: none; width: 10px; height: 10px; border-radius: 3px; margin-top: 4px; }
+.x-cmpn .x-link { font: inherit; text-align: left; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; min-width: 0; padding: 0; }
+.x-cmpx { width: 26px; height: 26px; margin-top: -3px; }
+.x-cmpt td.x-cmps { white-space: normal; line-height: 1.3; font-size: 12.5px; color: var(--ink2); }
+.x-cmpt td, .x-cmpt th { overflow: visible; text-overflow: clip; }
+@media (max-width: 699px) { .x-cmpwrap { margin: 0 -16px; } .x-cmpt th.l, .x-cmpt td.l { width: 104px; padding-left: 16px; } }
+.c-legend.x-cmpleg { position: static; flex-wrap: wrap; row-gap: 6px; pointer-events: auto; padding: 0 2px; }
+/* money outside the ISA: a range bar per route and holding period */
+.x-verdict { flex-wrap: wrap; justify-content: flex-start; }
+.x-rgs { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 6px; }
+.x-rgh { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.x-rgh .muted { font-weight: 400; font-size: 12px; }
+.x-rg { display: grid; grid-template-columns: 40px minmax(0, 1fr) 92px; align-items: center; gap: 10px; height: 26px; }
+.x-rg .n { font-size: 12.5px; color: var(--ink2); }
+.x-rg .v { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+.x-rg .t { position: relative; height: 14px; }
+.x-rg .t i { position: absolute; top: 0; height: 14px; }
+.x-rg .t .b { border-radius: 4px; opacity: 0.35; }
+.x-rg.etf .t .b { background: var(--c-port); } .x-rg.gilt .t .b { background: var(--c-ftse100); }
+.x-rg .t .m { width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
+.x-rg .t .z { width: 0; border-left: 1px dashed var(--ink3); top: -3px; height: 20px; }
+.x-rgkey { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink3); }
+.x-rgkey span { display: inline-flex; align-items: center; gap: 6px; }
+.x-rgkey i { display: inline-block; }
+.x-rgkey .b { width: 18px; height: 8px; border-radius: 3px; background: var(--c-port); opacity: 0.35; }
+.x-rgkey .m { width: 3px; height: 12px; border-radius: 2px; background: var(--ink); }
+.x-rgkey .z { width: 0; height: 12px; border-left: 1px dashed var(--ink3); }
+.x-outt td .sub { display: block; font-size: 11px; color: var(--ink3); }
+.x-outt td { height: 40px; }
+.x-field.x-fact { display: grid; grid-template-columns: minmax(96px, 30%) minmax(0, 1fr); align-items: baseline; gap: 12px; }
+.x-field.x-fact > .lab { white-space: normal; overflow: visible; color: var(--ink2); }
+.x-field.x-fact > span:last-child, .x-field.x-fact > b { text-align: right; min-width: 0; line-height: 1.35; }
+.x-outt th.l, .x-outt td.l { width: 30%; white-space: normal; overflow: visible; line-height: 1.25; }
 
 /* looks.css - written by portfolio_lab/tools/make_looks.py from its LOOKS table; do not edit by hand. */
 
@@ -5635,7 +5684,9 @@ html[data-look="sand"][data-theme="dark"] {
       t.rows = [];
       t.accounts.forEach(function (a) {
         a.rows = [];
-        Object.keys(a.net).forEach(function (k) { splitSleeve(a.name, k, a.net[k]).forEach(function (r) { a.rows.push(r); }); });
+        var ks = Object.keys(a.net);
+        changes().forEach(function (key) { var pk = parts(key); if (pk[0] === a.name && ks.indexOf(pk[1]) < 0 && pk[1] !== CASH && consolidating(pk[0], pk[1])) { ks.push(pk[1]); } });   // a switch with no net change
+        ks.forEach(function (k) { splitSleeve(a.name, k, a.net[k] || 0).forEach(function (r) { a.rows.push(r); }); });
         t.rows = t.rows.concat(a.rows);
       });
       t.bought = 0; t.sold = 0;                          // fund by fund (a switch inside a sleeve is a sale and a purchase)
@@ -5665,6 +5716,7 @@ html[data-look="sand"][data-theme="dark"] {
         changes().forEach(function (key) {
           var pk = parts(key); if (pk[0] !== a.name) { return; }
           var k = pk[1], amt = (S.opt.amt || {})[key], floor = kept(a.name, k).reduce(function (x, f) { return x + f.value; }, 0);
+          if (floor > 0 && amt === undefined && consolidating(a.name, k)) { floor = sleeveNow(a.name, k); }     // kept funds and the rest moved, not sold: the sleeve keeps its money
           if (amt !== undefined && amt !== null && isFinite(+amt)) { fixed[k] = +amt; own = true; }
           if (floor > 0) { floors[k] = floor; if ((k in fixed ? fixed[k] : (now[k] || 0) + (a.net[k] || 0)) < floor - 0.005) { fixed[k] = floor; own = true; } }
         });
@@ -5785,7 +5837,7 @@ html[data-look="sand"][data-theme="dark"] {
         '<div class="x-field"><span class="lab">Cash</span>' + stepper("opt.cash", o.cash + "%") + "</div>" +
         '<div class="x-field"><span class="lab">Leave alone within</span>' + stepper("opt.band", +o.band ? o.band + " pts" : "Off") + "</div>" +
         splitHtml(cur.w, prop.error ? null : prop.weights) +
-        '<button type="button" class="x-field x-linkrow" data-act="sheet" data-arg="prefs"><span class="lab">Sleeves and preferences</span><span class="muted">' + nInc + (nTilt ? " \u00b7 " + nTilt + " tilted" : "") + " \u203a</span></button>" +
+        '<button type="button" class="x-field x-linkrow" data-act="sheet" data-arg="prefs"><span class="lab">Sleeves and preferences</span><span class="muted">' + nInc + (nTilt ? " \u00b7 " + nTilt + " tilted" : "") + " \u203a</span></button>" + (X.outsideLine ? X.outsideLine() : "") +
         "</div>");
       var mid = '<div class="col">' + card("Risk and return", "", chart("frontier"), { expand: "frontier" }) +
         card("Outcomes", seg("opt.view", [["history", "History"], ["fan", "10 years"], ["year", "Next year"]], o.view, "sm"), chart("outcome"), { expand: "outcome" }) + "</div>";
@@ -6019,7 +6071,7 @@ html[data-look="sand"][data-theme="dark"] {
     }).then(function (r) {
       if (r.conflict) { return { ok: false, status: 0, conflict: true, message: "The file on GitHub differs from the one this page was built from. Nothing was written." }; }
       var ok = r.status === 200 || r.status === 201;
-      return { ok: ok, status: r.status, message: ok ? "Saved to GitHub. The next launcher run uses it." : describe(r.status) };
+      return { ok: ok, status: r.status, message: ok ? "Saved to GitHub." : describe(r.status) };
     }).catch(function (e) {
       return { ok: false, status: (e && e.status) || 0, message: e && e.status ? e.message : "Could not reach GitHub (offline, or the browser blocked it)." };
     });
@@ -6443,6 +6495,7 @@ html[data-look="sand"][data-theme="dark"] {
   function create(X) {
     var S = X.S, B = X.B, esc = X.esc, F = X.F, H = X.H, CASH = X.CASH, sleeveName = X.sleeveName;
     S.fx = S.fx || { q: "", period: "5y", kind: "all", plat: "any", tags: {}, sort: "ret", dir: -1 };
+    try { var c0 = X.store ? JSON.parse(X.store.getItem("plx2_fxcols") || "null") : null; if (c0 && typeof c0 === "object" && !Array.isArray(c0)) { S.fx.cols = c0; } } catch (e0) { /* ignore */ }   // the columns chosen last time
     var hIndex = {}; (H.months || []).forEach(function (m, i) { hIndex[m] = i; });
     function hist(id, months) { var d = H.data[id]; return months.map(function (m) { var i = hIndex[m]; return d && i !== undefined && d[i] !== null && d[i] !== undefined ? d[i] : null; }); }
 
@@ -6523,23 +6576,71 @@ html[data-look="sand"][data-theme="dark"] {
       var d = g.map(function (v, i) { return (i ? "L" : "M") + (i * sx).toFixed(1) + " " + (Hh - 1.5 - (v - lo) * sy).toFixed(1); }).join("");
       return '<svg class="x-spark" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none"><path d="' + d + '" class="' + (g[g.length - 1] >= 1 ? "up" : "dn") + '"/></svg>';
     }
-    function tag(e) { return e.held ? '<span class="x-chip acct">Held</span>' : e.watching ? '<span class="x-chip">Watching</span>' : ""; }
+    function tag(e) { return (e.held ? '<span class="x-chip acct">Held</span>' : e.watching ? '<span class="x-chip">Watching</span>' : "") + (cmpHas(e.isin) ? '<span class="x-chip cmp">Compare</span>' : ""); }
+    // ---- compare: up to CMP_MAX funds on one chart and side by side (S.fx.cmp, a list of ISINs)
+    var CMP_MAX = 4, CMP_COLORS = ["var(--c-port)", "var(--c-sp500)", "var(--c-global)", "var(--c-6040)"];
+    function cmpHas(isin) { return (S.fx.cmp || []).indexOf(isin) >= 0; }
+    function cmpList() { return (S.fx.cmp || []).map(find).filter(Boolean); }
+    function cmpWindow(list) {                         // the months all of them have, cut to the chosen period
+      var withH = list.filter(function (e) { return e.r.length >= 2; }); if (withH.length < 1) { return null; }
+      var first = withH.map(function (e) { return e.start; }).sort().pop(), last = withH.map(function (e) { return months(e).slice(-1)[0]; }).sort()[0];
+      var n = (PERIODS.filter(function (p) { return p[0] === (S.fx.cmpPeriod || "5y"); })[0] || PERIODS[2])[2], all = [], m = first;
+      while (m <= last) { all.push(m); m = nextMonth(m); }
+      if (n && all.length > n) { all = all.slice(-n); }
+      return all.length >= 2 ? { months: all, funds: withH } : null;
+    }
+    function compareChart() {
+      var w = cmpWindow(cmpList()); if (!w) { return null; }
+      var series = w.funds.map(function (e) {
+        var ms = months(e), at = {}; ms.forEach(function (mm, i) { at[mm] = e.r[i]; });
+        var v = 100, vals = [100]; w.months.forEach(function (mm) { v *= 1 + (at[mm] || 0); vals.push(v); });
+        var c = CMP_COLORS[(S.fx.cmp || []).indexOf(e.isin) % CMP_COLORS.length];
+        return { id: e.isin, label: e.name, values: vals, kind: "portfolio", color: c, width: 2 };
+      });
+      return ["timeSeries", { labels: [prevMonth(w.months[0])].concat(w.months).map(function (mm) { return mm + "-01"; }), series: series, fmt: function (v) { return F.num(v, 0); }, log: true,
+        legend: [] }];                                 // the legend is a row above the chart (compareSheet): it wraps on a narrow screen
+    }
+    function compareSheet() {
+      var list = cmpList(), per = S.fx.cmpPeriod || "5y";
+      if (!list.length) { return { title: "Compare funds", sub: "", body: '<div class="x-field"><span class="muted">Open a fund and tap Compare to add it here</span></div>' }; }
+      var w = cmpWindow(list), head = '<tr><th class="l"></th>' + list.map(function (e) {
+        var c = CMP_COLORS[(S.fx.cmp || []).indexOf(e.isin) % CMP_COLORS.length];
+        return '<th class="x-cmph"><div class="x-cmpn"><i style="background:' + c + '"></i><button type="button" class="x-link" data-act="sheet" data-arg="fxf:' + esc(e.isin) + '">' + esc(e.name) + "</button>" +
+          '<button type="button" class="x-icon x-cmpx" data-act="fx.cmp" data-arg="' + esc(e.isin) + '" aria-label="Remove">\u00d7</button></div></th>';
+      }).join("") + "</tr>";
+      var lines = [["ret", "Return a year", function (v) { return pill(v); }], ["vol", "Volatility", pct], ["mdd", "Worst fall", function (v) { return pill(v, 0); }], ["sharpe", "Sharpe", num], ["sortino", "Sortino", num],
+        ["beta", "Beta", num], ["alpha", "Alpha a year", function (v) { return pill(v); }]];
+      var body = lines.map(function (m) { return '<tr><td class="l">' + esc(m[1]) + "</td>" + list.map(function (e) { return "<td>" + m[2](stats(e, per)[m[0]]) + "</td>"; }).join("") + "</tr>"; }).join("") +
+        '<tr><td class="l">Cost a year</td>' + list.map(function (e) { return "<td>" + (e.cost === null || e.cost === undefined ? num(null) : esc(F.pct(e.cost / 100, 2))) + "</td>"; }).join("") + "</tr>" +
+        '<tr><td class="l">Sleeve</td>' + list.map(function (e) { return '<td class="x-cmps">' + esc(sleeveName[e.sleeve] || e.sector || "No sleeve") + "</td>"; }).join("") + "</tr>" +
+        '<tr><td class="l">Prices since</td>' + list.map(function (e) { return "<td>" + (e.start ? esc(X.C.dateLabel(e.start + "-01", true)) : num(null)) + "</td>"; }).join("") + "</tr>";
+      return { title: "Compare funds", sub: list.length + " of " + CMP_MAX + (w ? " \u00b7 from " + X.C.dateLabel(w.months[0] + "-01", true) : ""),
+        body: '<div class="x-field">' + X.seg("fx.cmpPeriod", PERIODS.map(function (p) { return [p[0], p[1]]; }), per, "sm") + '<button type="button" class="x-link" data-act="sheet" data-arg="fx">Add more \u203a</button></div>' +
+          '<div class="c-legend x-cmpleg">' + list.map(function (e) { var c = CMP_COLORS[(S.fx.cmp || []).indexOf(e.isin) % CMP_COLORS.length], t = e.name.length > 30 ? e.name.slice(0, 29) + "\u2026" : e.name;
+            return '<span><i style="border-color:' + c + ';border-top-width:3px"></i>' + esc(t) + "</span>"; }).join("") + "</div>" +
+          '<div class="x-card x-fxchart"><div class="x-body"><div class="x-chart" data-chart="sheet:fxc" data-empty="No price history to compare yet"></div></div></div>' +
+          '<div class="x-cmpwrap"><table class="x-table x-cmpt" style="min-width:' + (128 + 150 * list.length) + 'px"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>" };
+    }
     function table() {
       var list = rows(), per = (PERIODS.filter(function (p) { return p[0] === S.fx.period; })[0] || PERIODS[2])[2];
-      var head = "<tr>" + COLS.map(function (c) {
+      var cols = COLS.filter(function (c) { return c[0] === "name" || c[0] === "spark" || shown()[c[0]]; });
+      var head = "<tr>" + cols.map(function (c) {
         var on = S.fx.sort === c[0], sortable = c[0] !== "spark";
         return "<th" + (c[0] === "name" ? ' class="l"' : "") + (c[2] ? ' title="' + esc(c[2]) + '"' : "") + ">" + (sortable ? '<button type="button" class="x-sort' + (on ? " on" : "") + '" data-act="fx.sort" data-arg="' + c[0] + '">' + esc(c[1]) + (on ? (S.fx.dir < 0 ? " \u2193" : " \u2191") : "") + "</button>" : esc(c[1])) + "</th>";
       }).join("") + "</tr>";
       var limit = S.fx.limit || PAGE, more = list.length - limit;
       var body = list.slice(0, limit).map(function (x) {
-        var e = x.e, s = x.s;
+        var e = x.e, s = x.s, cell = {
+          spark: function () { return spark(e, per); }, ret: function () { return pill(s.ret); }, vol: function () { return pct(s.vol); }, mdd: function () { return pill(s.mdd, 0); },
+          sharpe: function () { return num(s.sharpe); }, sortino: function () { return num(s.sortino); }, beta: function () { return num(s.beta); },
+          treynor: function () { return s.treynor === null ? num(null) : esc(F.signedPct(s.treynor, 1)); }, alpha: function () { return s.alpha === null ? num(null) : pill(s.alpha); },
+          cost: function () { return e.cost === null || e.cost === undefined ? num(null) : esc(F.pct(e.cost / 100, 2)); } };
         var split = X.env && X.env.split;                // a wide screen: the fund opens beside the list, not over it
         return '<tr class="tap' + (split && S.fx.sel === e.isin ? " sel" : "") + '" data-act="' + (split ? "fx.sel" : "sheet") + '" data-arg="' + (split ? "" : "fxf:") + esc(e.isin) + '"><td class="l"><div class="x-fxname"><span class="two"><span>' + esc(e.name) + "</span>" +
           '<span class="sub">' + esc([sleeveName[e.sleeve] || e.sector || "No sleeve", e.kind === "etf" ? "ETF" : "Fund", e.ticker].filter(Boolean).join(" \u00b7 ")) + "</span></span>" + tag(e) + "</div></td>" +
-          "<td>" + spark(e, per) + "</td><td>" + pill(s.ret) + "</td><td>" + pct(s.vol) + "</td><td>" + pill(s.mdd, 0) + "</td><td>" + num(s.sharpe) + "</td><td>" + num(s.sortino) + "</td><td>" + num(s.beta) +
-          "</td><td>" + (s.treynor === null ? num(null) : esc(F.signedPct(s.treynor, 1))) + "</td><td>" + (s.alpha === null ? num(null) : pill(s.alpha)) + "</td><td>" + (e.cost === null || e.cost === undefined ? num(null) : esc(F.pct(e.cost / 100, 2))) + "</td></tr>";
+          cols.slice(1).map(function (c) { return "<td>" + cell[c[0]]() + "</td>"; }).join("") + "</tr>";
       }).join("");
-      return '<table class="x-table x-fxt"><thead>' + head + "</thead><tbody>" + (body || '<tr><td class="l" colspan="11"><span class="muted">No fund matches these filters</span></td></tr>') + "</tbody></table>" +
+      return '<table class="x-table x-fxt"><thead>' + head + "</thead><tbody>" + (body || '<tr><td class="l" colspan="' + cols.length + '"><span class="muted">No fund matches these filters</span></td></tr>') + "</tbody></table>" +
         (more > 0 ? '<button type="button" class="x-row more x-fxmore" data-act="fx.more"><span>Show ' + Math.min(more, PAGE) + " more of " + more + "</span><span>\u203a</span></button>" : "");
     }
     function counts() {
@@ -6549,7 +6650,8 @@ html[data-look="sand"][data-theme="dark"] {
       var all = pool(), shown = all.filter(matches).length, withH = all.filter(function (e) { return e.r.length >= 12; }).length;
       var any = S.fx.q || S.fx.kind !== "all" || S.fx.plat !== "any" || Object.keys(S.fx.tags).some(function (k) { return S.fx.tags[k]; });
       return '<span class="muted">' + shown + " of " + all.length + " funds" + (withH < all.length ? " \u00b7 " + (all.length - withH) + " without a price history" : "") + "</span>" +
-        (any ? '<button type="button" class="x-link" data-act="fx.clear">Clear filters</button>' : "");
+        (any ? '<button type="button" class="x-link" data-act="fx.clear">Clear filters</button>' : "") +
+        ((S.fx.cmp || []).length ? '<button type="button" class="x-btn primary sm" data-act="sheet" data-arg="fxc">Compare ' + S.fx.cmp.length + "</button>" : "");
     }
     function controls() {
       var all = pool(), n = {}; all.forEach(function (e) { if (e.sleeve) { n[e.sleeve] = (n[e.sleeve] || 0) + 1; } });
@@ -6563,9 +6665,14 @@ html[data-look="sand"][data-theme="dark"] {
         X.seg("fx.kind", [["all", "All"], ["etf", "ETFs"], ["fund", "Funds"]], S.fx.kind, "sm") +
         X.seg("fx.plat", [["any", "Any platform"], ["barclays", "Barclays"], ["trading212", "Trading 212"], ["ig", "IG"]], S.fx.plat, "sm") +
         '<button type="button" class="x-tag' + (S.fx.open ? " open" : "") + (picked.length ? " on" : "") + '" data-act="fx.open" aria-expanded="' + !!S.fx.open + '">Sleeves' + (picked.length ? "<b>" + picked.length + "</b>" : "") + ' <span class="chev">\u203a</span></button>' +
+        '<button type="button" class="x-tag' + (S.fx.colsOpen ? " open" : "") + '" data-act="fx.colsOpen" aria-expanded="' + !!S.fx.colsOpen + '">Columns <span class="chev">\u203a</span></button>' +
         (!S.fx.open ? picked.map(function (k) { return '<button type="button" class="x-tag on" data-act="fx.tag" data-arg="' + esc(k) + '">' + esc(sleeveName[k] || k) + ' <span class="x">\u00d7</span></button>'; }).join("") : "") +
-        "</div>" + (S.fx.open ? '<div class="x-tags">' + groups + "</div>" : "");
+        "</div>" + (S.fx.open ? '<div class="x-tags">' + groups + "</div>" : "") +
+        (S.fx.colsOpen ? '<div class="x-tags"><div class="x-tagrow"><span class="lab">Columns</span>' + COLS.slice(2).map(function (c) { var on = !!shown()[c[0]];
+          return '<button type="button" class="x-tag' + (on ? " on" : "") + '" data-act="fx.col" data-arg="' + c[0] + '" aria-pressed="' + on + '">' + esc(c[1]) + "</button>"; }).join("") + "</div></div>" : "");
     }
+    var DEFAULT_COLS = { ret: 1, vol: 1, mdd: 1, sharpe: 1, cost: 1 };
+    function shown() { return S.fx.cols || DEFAULT_COLS; }
     function part(key) { return key === "fx-table" ? table() : key === "fx-count" ? counts() : key === "fx-controls" ? controls() : null; }
     function sheet() {
       var split = !!(X.env && X.env.split), list = '<div class="x-field x-fxsearch"><input id="fx-q" class="x-input wide x-search" type="search" placeholder="Search name, ISIN or ticker" autocomplete="off" autocapitalize="none" data-act="fx.q" data-live="1" value="' + esc(S.fx.q || "") + '"></div>' +
@@ -6587,7 +6694,7 @@ html[data-look="sand"][data-theme="dark"] {
       var since = e.start ? "Prices since " + X.C.dateLabel(e.start + "-01", true) : "Prices arrive with the next Update prices";
       var fr = S.fx && S.fx.for, use = fr ? (X.usable(isin) ? '<button type="button" class="x-btn primary" data-act="fx.use" data-arg="' + esc(isin) + '">Use for ' + esc(sleeveName[fr.sleeve] || fr.sleeve) + "</button>" :
         '<span class="x-chip">Not on ' + esc(fr.platform) + "</span>") : "";
-      var actions = use + (e.wide && !e.held ? '<span class="x-chip" title="Not checked fund by fund: confirm in your platform\u2019s app">' + (e.kind === "fund" ? "Usually on Barclays" : "Listed in London") + "</span>" : "") + (e.held ? '<span class="x-chip acct">Held</span>' : "") + (e.watching ? '<span class="x-chip">On your watch list</span>' : '<button type="button" class="x-btn" data-act="fx.add" data-arg="' + esc(isin) + '" value="watch">Add to watch list</button>') +
+      var actions = use + '<button type="button" class="x-btn' + (cmpHas(isin) ? " on" : "") + '" data-act="fx.cmp" data-arg="' + esc(isin) + '" aria-pressed="' + cmpHas(isin) + '">' + (cmpHas(isin) ? "Comparing \u2713" : "Compare") + "</button>" + (e.wide && !e.held ? '<span class="x-chip" title="Not checked fund by fund: confirm in your platform\u2019s app">' + (e.kind === "fund" ? "Usually on Barclays" : "Listed in London") + "</span>" : "") + (e.held ? '<span class="x-chip acct">Held</span>' : "") + (e.watching ? '<span class="x-chip">On your watch list</span>' : '<button type="button" class="x-btn" data-act="fx.add" data-arg="' + esc(isin) + '" value="watch">Add to watch list</button>') +
         (fr ? "" : '<button type="button" class="x-btn primary" data-act="fx.add" data-arg="' + esc(isin) + '" value="account">Add to an account</button>');
       var rowsHtml = [["ret", "Return a year", pill], ["vol", "Volatility", pct], ["mdd", "Worst fall", function (v) { return pill(v, 0); }], ["sharpe", "Sharpe", num], ["sortino", "Sortino", num], ["beta", "Beta", num], ["corr", "Correlation", num],
         ["treynor", "Treynor", function (v) { return v === null ? num(null) : esc(F.signedPct(v, 1)); }], ["alpha", "Alpha a year", pill]].map(function (m) {
@@ -6624,8 +6731,14 @@ html[data-look="sand"][data-theme="dark"] {
         case "fx.plat": fx.plat = d.arg; fx.limit = PAGE; return parts;
         case "fx.tag": fx.tags[d.arg] = !fx.tags[d.arg]; fx.limit = PAGE; return parts;
         case "fx.open": fx.open = !fx.open; return parts;
+        case "fx.cmp": var cl = (fx.cmp || []).slice(), at = cl.indexOf(d.arg);
+          if (at >= 0) { cl.splice(at, 1); } else { if (!find(d.arg)) { return "none"; } cl.push(d.arg); if (cl.length > CMP_MAX) { cl.shift(); } }
+          fx.cmp = cl; return "full";
+        case "fx.cmpPeriod": fx.cmpPeriod = d.arg; return "full";
+        case "fx.colsOpen": fx.colsOpen = !fx.colsOpen; return parts;
+        case "fx.col": var cs = Object.assign({}, shown()); if (cs[d.arg]) { delete cs[d.arg]; } else { cs[d.arg] = 1; } fx.cols = cs; try { X.store && X.store.setItem("plx2_fxcols", JSON.stringify(cs)); } catch (e2) { /* ignore */ } return parts;
         case "fx.sort": if (fx.sort === d.arg) { fx.dir = -fx.dir; } else { fx.sort = d.arg; fx.dir = d.arg === "name" || d.arg === "cost" || d.arg === "vol" ? 1 : -1; } return "part:fx-table";
-        case "fx.clear": S.fx = { q: "", period: fx.period, kind: "all", plat: "any", tags: {}, sort: fx.sort, dir: fx.dir, open: false, sel: fx.sel }; return parts;
+        case "fx.clear": S.fx = { q: "", period: fx.period, kind: "all", plat: "any", tags: {}, sort: fx.sort, dir: fx.dir, open: false, sel: fx.sel, cols: fx.cols, for: fx.for, cmp: fx.cmp, cmpPeriod: fx.cmpPeriod }; return parts;
         case "fx.add":
           var e = find(d.arg); if (!e) { return "none"; }
           S.nf = { dest: value === "account" ? "account" : "watch", name: e.name, isin: /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(e.isin) ? e.isin : "", sleeve: e.sleeve || "" };
@@ -6637,7 +6750,7 @@ html[data-look="sand"][data-theme="dark"] {
       load(); var e = find(isin); if (!e) { return null; }
       var s5 = stats(e, "5y"); return { cost: e.cost, ret5: s5.ret, vol5: s5.vol, months: e.r.length };
     }
-    return { meta: meta, info: info, count: function () { return pool().length; }, sheet: sheet, fundSheet: fundSheet, chart: chart, part: part, act: act, stats: stats, pool: pool };
+    return { compareSheet: compareSheet, compareChart: compareChart, meta: meta, info: info, count: function () { return pool().length; }, sheet: sheet, fundSheet: fundSheet, chart: chart, part: part, act: act, stats: stats, pool: pool };
   }
 
   return { create: create, metrics: metrics, PERIODS: PERIODS };
@@ -6645,7 +6758,7 @@ html[data-look="sand"][data-theme="dark"] {
 
 </script>
 <script>
-/* holdfile.js - config/holdings.json on the page: the rules of config/holdings.py (so the page never saves a file the launcher refuses)
+/* holdfile.js - config/holdings.json on the page: the rules of config/holdings.py (so the page never saves a file the GitHub job refuses)
    and the text it saves.
    PLXHoldFile.problem(pf, B, dateLabel, today?) -> "" when fine, else the first problem in one sentence
    PLXHoldFile.text(pf) -> the file text (ASCII, one fund per entry);  isinOk(isin), ACCOUNT, SYMBOL
@@ -6664,7 +6777,7 @@ html[data-look="sand"][data-theme="dark"] {
     for (var i = d.length - 1; i >= 0; i--) { var n = +d[i]; if (dbl) { n *= 2; if (n > 9) { n -= 9; } } sum += n; dbl = !dbl; }
     return sum % 10 === 0;
   }
-  function problem(pf, B, dateLabel, today) {  // the rules of config/holdings.py, so the page never saves a file the launcher refuses ("" = fine)
+  function problem(pf, B, dateLabel, today) {  // the rules of config/holdings.py, so the page never saves a file the GitHub job refuses ("" = fine)
     var names = {}, ids = {}; today = today || new Date().toISOString().slice(0, 10);
     B.sleeves.forEach(function (x) { ids[x.id] = true; });
     if (pf.funds.length > 60) { return "At most 60 funds."; }
@@ -6704,7 +6817,7 @@ html[data-look="sand"][data-theme="dark"] {
     }
     return "";
   }
-  function text(pf) {  // config/holdings.json as the launcher reads it (ASCII, one fund per entry)
+  function text(pf) {  // config/holdings.json as the GitHub job reads it (ASCII, one fund per entry)
     var doc = { platforms: pf.platforms.map(function (p) { return { name: p.name, kind: p.kind || "other", platform: p.platform || providerOf(p.name) }; }), funds: pf.funds.map(function (f) {
       var o = { name: f.name, short: f.short || undefined, isin: f.isin || "", platform: f.platform, sleeve: f.sleeve || null, symbol: f.symbol || undefined, transactions: f.transactions };
       Object.keys(o).forEach(function (k) { if (o[k] === undefined) { delete o[k]; } }); return o; }) };
@@ -6726,7 +6839,8 @@ html[data-look="sand"][data-theme="dark"] {
      S.opt.keep[key]   {fundId: true} held funds never sold (the money comes from the account's other sleeves instead)
      S.opt.pick[key]   the fund that buys go into ("f:<id>" held, "i:<ISIN>" not held); S.opt.consol[key] moves the rest of the sleeve into it
    optimise2.js balances these inside the account (plan.js adjust), so money still never moves between accounts. adj.resetAll forgets them all.
-   PLXAdjust.create(X) -> {sheet(arg) -> {title, sub, body}, prefs() -> body, act(name, value, d) -> mode | undefined, explore(key)}
+   PLXAdjust.create(X) -> {sheet(arg) -> {title, sub, body}, prefs() -> body, act(name, value, d) -> mode | undefined, explore(key), use(isin),
+     touch() (the plan changed: draft it), planText() (config/plan.json), planBase() (the file on GitHub as built), saved(text)}
    X = {S, B, O (optimise2's api), esc, F, seg, sleeveName, sleeveGroup, GROUPS, fundInfo(isin), store}
 */
 (function (root, factory) {
@@ -6735,13 +6849,38 @@ html[data-look="sand"][data-theme="dark"] {
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
+  var PLAN = ["level", "custom", "method", "cap", "cash", "band", "newMoney", "holdOnly", "auto", "include", "pref", "pick", "amt", "keep", "consol", "done"];
   var TILTS = [["0.25", "Avoid"], ["0.5", "Less"], ["1", "Neutral"], ["1.5", "More"], ["2", "Much more"]];
 
   function create(X) {
     var S = X.S, B = X.B, O = X.O, esc = X.esc, F = X.F, sleeveName = X.sleeveName, CASH = B.constants.cash_sleeve;
-    ["amt", "keep", "consol"].forEach(function (k) { S.opt[k] = S.opt[k] || {}; });
-    try { var saved = JSON.parse(X.store.getItem("plx2_adj") || "null"); if (saved) { ["amt", "keep", "consol"].forEach(function (k) { if (saved[k] && typeof saved[k] === "object") { S.opt[k] = saved[k]; } }); } } catch (e) { /* ignore */ }
-    function save() { try { X.store.setItem("plx2_adj", JSON.stringify({ amt: S.opt.amt, keep: S.opt.keep, consol: S.opt.consol })); X.store.setItem("plx2_picks", JSON.stringify(S.opt.pick)); } catch (e) { /* ignore */ } }
+    // ---- the plan: every setting of the Optimise page and every edit, saved as config/plan.json in portfolio-data (with the holdings)
+    //      and as a draft on this device until then. B.plan_raw is the file the page was built with (null: none yet).
+    var planBase = B.plan_raw ? JSON.stringify(B.plan_raw) : null;
+    function fp(t) { var h = 2166136261; t = String(t || ""); for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return t.length + ":" + h; }
+    function sane(k, v) {
+      if (/^(custom|cap|cash|band)$/.test(k)) { return typeof v === "number" && isFinite(v); }
+      if (k === "level" || k === "method") { return typeof v === "string" && /^[a-z0-9_]{1,20}$/.test(v); }
+      if (k === "holdOnly") { return v === null || typeof v === "boolean"; }
+      if (k === "auto") { return typeof v === "boolean"; }
+      return v !== null && typeof v === "object" && !Array.isArray(v);
+    }
+    function apply(p) { if (p && typeof p === "object") { PLAN.forEach(function (k) { if (k in p && sane(k, p[k])) { S.opt[k] = JSON.parse(JSON.stringify(p[k])); } }); } }
+    function planOf() { var o = {}; PLAN.forEach(function (k) { if (S.opt[k] !== undefined) { o[k] = S.opt[k]; } }); return o; }
+    function planText() { return JSON.stringify({ version: 1, plan: planOf() }, null, 1) + "\n"; }
+    function save() { S.planDirty = true; try { X.store.setItem("plx2_plan", JSON.stringify({ base: fp(planBase), plan: planOf() })); } catch (e) { /* ignore */ } }
+    function saved(text) { planBase = JSON.stringify(JSON.parse(text)); S.planDirty = false; try { X.store.removeItem("plx2_plan"); } catch (e) { /* ignore */ } }
+    if (B.plan_raw && B.plan_raw.plan) { apply(B.plan_raw.plan); }
+    try {
+      var draft = JSON.parse(X.store.getItem("plx2_plan") || "null");
+      if (draft && draft.base === fp(planBase)) { apply(draft.plan); S.planDirty = true; }          // changes on this device not saved yet
+      else if (!B.plan_raw) {                                                                        // before plans were saved: what this device kept
+        var old = JSON.parse(X.store.getItem("plx2_adj") || "null"), picks = JSON.parse(X.store.getItem("plx2_picks") || "null");
+        if (old) { ["amt", "keep", "consol"].forEach(function (k) { if (sane(k, old[k])) { S.opt[k] = old[k]; } }); }
+        if (sane("pick", picks)) { S.opt.pick = picks; }
+      }
+    } catch (e) { /* ignore */ }
+    ["amt", "keep", "consol", "pick", "done"].forEach(function (k) { S.opt[k] = S.opt[k] || {}; });
     function forget(key) { delete S.opt.amt[key]; delete S.opt.keep[key]; delete S.opt.pick[key]; delete S.opt.consol[key]; }
     function money(v) { return esc(F.gbp(Math.max(0, v))); }
     function numIn(v) { var t = String(v).replace(/[,\s\u00a3]/g, ""); return /^\d+(\.\d+)?$/.test(t) ? +t : null; }
@@ -6836,10 +6975,118 @@ html[data-look="sand"][data-theme="dark"] {
       }
       return undefined;
     }
-    return { sheet: sheet, prefs: prefs, act: act, explore: explore, use: use };
+    return { sheet: sheet, prefs: prefs, act: act, explore: explore, use: use, touch: save, planText: planText, planBase: function () { return planBase; }, saved: saved };
   }
 
   return { create: create, TILTS: TILTS };
+});
+
+</script>
+<script>
+/* outside.js - Money outside the ISA: what the taxable accounts hold plus the new money planned for them, and how a UK-reporting ETF and a
+   direct low-coupon gilt would have compared after UK tax over 12 to 24 months (bundle.outside, worked out on GitHub by explorer/outside.py
+   for a ladder of amounts; read here at the user's own amount). History, not a forecast. Not tax advice.
+
+   PLXOutside.create(X) -> {amount() -> {total, held, add, accounts}, at(total) -> ladder row, line() -> the Plan card row, sheet() -> {title, sub, body}}
+   X = {S, B, esc, F, pf(), model(), taxFree(account), sleeveName}
+*/
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) { module.exports = factory(); } else { root.PLXOutside = factory(); }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var REASON = {
+    etf_median_below_gilt: "The ETF's typical result after tax was below the gilt's",
+    etf_downside_too_deep: "In a bad 1-in-10 case the ETF fell too far short of the gilt",
+    etf_better: "The ETF did better in the typical case, without too deep a bad case",
+    no_gilt_yields: "Not compared: no gilt yield yet",
+    stale_gilt_yields: "Not compared: the gilt yield is out of date",
+    payoffs_unavailable: "Not compared: too little history"
+  };
+
+  function create(X) {
+    var S = X.S, B = X.B, esc = X.esc, F = X.F, O = B.outside || null;
+    function amount() {
+      var m = X.model(), e = m.n - 1, accounts = [];
+      X.pf().platforms.forEach(function (p) {
+        if (X.taxFree(p)) { return; }
+        var held = m.funds.filter(function (f) { return f.platform === p.name && f.value[e] > 0; }).reduce(function (t, f) { return t + f.value[e]; }, 0);
+        var add = +((S.opt.newMoney || {})[p.name]) || 0;
+        if (held > 0 || add > 0) { accounts.push({ name: p.name, held: held, add: add }); }
+      });
+      var held = accounts.reduce(function (t, a) { return t + a.held; }, 0), add = accounts.reduce(function (t, a) { return t + a.add; }, 0);
+      return { total: held + add, held: held, add: add, accounts: accounts };
+    }
+    function at(total) {                                // the ladder read at this amount: per-pound figures in between are interpolated
+      var L = O.ladder, i = 0;
+      if (total <= L[0].amount) { return L[0]; }
+      if (total >= L[L.length - 1].amount) { return L[L.length - 1]; }
+      while (L[i + 1].amount < total) { i++; }
+      var a = L[i], b = L[i + 1], w = (total - a.amount) / (b.amount - a.amount), near = w < 0.5 ? a : b;
+      var mix = function (x, y) { return x === null || y === null || x === undefined || y === undefined ? null : x + (y - x) * w; };
+      var ex = {};
+      Object.keys(near.exits).forEach(function (m) {
+        var p = a.exits[m], q = b.exits[m]; if (!p || !q) { ex[m] = near.exits[m]; return; }
+        ex[m] = { etf: { p10: mix(p.etf.p10, q.etf.p10), p50: mix(p.etf.p50, q.etf.p50), p90: mix(p.etf.p90, q.etf.p90), loss_share: mix(p.etf.loss_share, q.etf.loss_share) },
+          gilt: { p10: mix(p.gilt.p10, q.gilt.p10), p50: mix(p.gilt.p50, q.gilt.p50), p90: mix(p.gilt.p90, q.gilt.p90) }, etf_beats_gilt: mix(p.etf_beats_gilt, q.etf_beats_gilt),
+          n_windows: near.exits[m].n_windows, n_independent: near.exits[m].n_independent };
+      });
+      return { amount: total, route: near.route, reason: near.reason, close: a.route !== b.route, breakeven: mix(a.breakeven, b.breakeven), exits: ex };
+    }
+    function verdict(row) { return row.route === "gilt" ? "Direct gilts come out ahead" : Object.keys(row.exits).length ? "The ETF comes out ahead" : "Routes not compared"; }
+    function line() {
+      if (!O) { return ""; }
+      var a = amount(); if (!(a.total > 0)) { return ""; }
+      var row = at(a.total);
+      return '<button type="button" class="x-field x-linkrow" data-act="sheet" data-arg="outside"><span class="lab">Money outside the ISA</span><span class="muted">' +
+        esc(F.gbpCompact(a.total) + " \u00b7 " + (row.route === "gilt" ? "gilts" : Object.keys(row.exits).length ? "ETF" : "not compared")) + " \u203a</span></button>";
+    }
+    function gain(ratio, total) { return ratio === null || ratio === undefined ? "\u2013" : (ratio >= 1 ? "+" : "\u2212") + F.gbp(Math.abs((ratio - 1) * total)); }
+    function pctOf(ratio) { return ratio === null || ratio === undefined ? "" : F.signedPct(ratio - 1, 1); }
+    function bars(row, total) {                         // per holding period: the ETF's and the gilt's range (1 in 10 to 9 in 10) and middle, on one scale
+      var ms = O.exits.map(String).filter(function (m) { return row.exits[m]; }); if (!ms.length) { return ""; }
+      var lo = Infinity, hi = -Infinity;
+      ms.forEach(function (m) { var e = row.exits[m]; [e.etf.p10, e.gilt.p10].forEach(function (v) { lo = Math.min(lo, v); }); [e.etf.p90, e.gilt.p90].forEach(function (v) { hi = Math.max(hi, v); }); });
+      lo = Math.min(lo, 1); hi = Math.max(hi, 1);
+      var x = function (v) { return ((v - lo) / (hi - lo || 1) * 100).toFixed(2); };
+      var one = function (label, s, cls) {
+        return '<div class="x-rg ' + cls + '"><span class="n">' + label + '</span><span class="t"><i class="z" style="left:' + x(1) + '%"></i><i class="b" style="left:' + x(s.p10) + "%;width:" + (x(s.p90) - x(s.p10)).toFixed(2) + '%"></i>' +
+          '<i class="m" style="left:' + x(s.p50) + '%"></i></span><span class="v">' + esc(gain(s.p50, total)) + "</span></div>";
+      };
+      return '<div class="x-rgs">' + ms.map(function (m) { var e = row.exits[m];
+        return '<div class="x-rgset"><div class="x-rgh">' + esc(m + " months") + '<span class="muted">' + esc("ETF ahead in " + F.pct(e.etf_beats_gilt, 0) + " of past starts") + "</span></div>" + one("ETF", e.etf, "etf") + one("Gilt", e.gilt, "gilt") + "</div>";
+      }).join("") + '<div class="x-rgkey"><span><i class="b"></i>1 in 10 to 9 in 10</span><span><i class="m"></i>typical</span><span><i class="z"></i>money put in</span></div></div>';
+    }
+    function sheet() {
+      if (!O) { return { title: "Money outside the ISA", sub: "", body: '<div class="x-field"><span class="muted">Arrives with the next Update prices</span></div>' }; }
+      var a = amount(), row = at(a.total || O.ladder[0].amount), r = O.rates, total = a.total || 0, compared = Object.keys(row.exits).length > 0;
+      var head = '<div class="x-sum"><div><span>Outside the ISA</span><b>' + esc(F.gbp(total)) + '</b></div><div><span>Held now</span><b>' + esc(F.gbp(a.held)) + '</b></div><div><span>New money</span><b>' + esc(F.gbp(a.add)) + "</b></div></div>" +
+        (a.accounts.length ? '<div class="x-field"><span class="muted">' + esc(a.accounts.map(function (x) { return x.name; }).join(" \u00b7 ")) + "</span></div>" : '<div class="x-field"><span class="muted">No taxable account holds money yet: the figures are for ' + esc(F.gbp(O.ladder[0].amount)) + "</span></div>");
+      var v = '<div class="x-field x-verdict"><span class="x-chip ' + (compared ? (row.route === "gilt" ? "pos" : "acct") : "warn") + '">' + esc(verdict(row)) + '</span><span class="muted">' + esc(REASON[row.reason] || "") + (row.close ? " \u00b7 close to the line at this amount" : "") + "</span></div>";
+      var be = compared && row.breakeven !== null && row.breakeven !== undefined ? '<div class="x-field x-fact"><span class="lab">ETF return needed to match the gilt</span><b>' + esc(F.pct(row.breakeven, 1) + " a year") + "</b></div>" : "";
+      var m24 = String(Math.max.apply(null, O.exits)), e24 = row.exits[m24];
+      var table = compared ? '<table class="x-table x-outt"><thead><tr><th class="l">After tax</th>' + O.exits.map(function (m) { return "<th>" + esc(m + " months") + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        [["ETF typical", "etf", "p50"], ["ETF bad case", "etf", "p10"], ["ETF good case", "etf", "p90"], ["Gilt typical", "gilt", "p50"]].map(function (q) {
+          return '<tr><td class="l">' + esc(q[0]) + "</td>" + O.exits.map(function (m) { var e = row.exits[String(m)]; var vv = e ? e[q[1]][q[2]] : null;
+            return '<td><span class="' + (vv >= 1 ? "pos" : "neg") + '">' + esc(gain(vv, total)) + '</span><span class="sub">' + esc(pctOf(vv)) + "</span></td>"; }).join("") + "</tr>";
+        }).join("") +
+        '<tr><td class="l">ETF lost money</td>' + O.exits.map(function (m) { var e = row.exits[String(m)]; return "<td>" + (e ? esc(F.pct(e.etf.loss_share, 0)) + '<span class="sub">of past starts</span>' : "\u2013") + "</td>"; }).join("") + "</tr></tbody></table>" : "";
+      var y = O.yield ? F.pct(O.yield.value, 2) + " (" + X.C.dateLabel(O.yield.month + "-01", true) + ")" : "none";
+      var facts = '<div class="x-sec">What it assumes</div>' +
+        '<div class="x-field x-fact"><span class="lab">Tax year</span><span>' + esc(O.tax_year + (O.confidence === "secondary" ? " \u00b7 some rates announced, not final" : "")) + "</span></div>" +
+        '<div class="x-field x-fact"><span class="lab">ETF gains and income</span><span>' + esc("CGT " + F.pct(r.cgt, 0) + " above " + F.gbp(r.aea) + " \u00b7 dividends " + F.pct(r.dividend, 2) + " above " + F.gbp(r.dividend_allowance)) + "</span></div>" +
+        '<div class="x-field x-fact"><span class="lab">Gilt</span><span>' + esc(F.pct(O.coupon, 2) + " coupon, taxed at " + F.pct(r.savings, 0) + " \u00b7 gain free of CGT") + "</span></div>" +
+        '<div class="x-field x-fact"><span class="lab">Gilt yield</span><span>' + esc((O.proxy === "bank_rate" ? "Bank Rate as a stand-in, " : "") + y) + "</span></div>" +
+        '<div class="x-field x-fact"><span class="lab">ETF</span><span>' + esc((X.sleeveName[O.etf_sleeve] || O.etf_sleeve) + ", UK reporting status, held without trading") + "</span></div>" +
+        '<div class="x-field x-fact"><span class="lab">History</span><span>' + esc(X.C.dateLabel(O.first + "-01", true) + " to " + X.C.dateLabel(O.last + "-01", true) + (e24 ? " \u00b7 " + e24.n_windows + " starts, about " + e24.n_independent + " separate " + m24 + "-month spells" : "")) + "</span></div>" +
+        '<div class="x-field"><span class="muted">History, not a forecast. Not tax advice.</span></div>';
+      return { title: "Money outside the ISA", sub: "ETF or direct gilts, after tax", body: head + v + bars(row, total) + table + be + facts };
+    }
+    return { amount: amount, at: at, line: line, sheet: sheet };
+  }
+
+  return { create: create, REASON: REASON };
 });
 
 </script>
@@ -6857,9 +7104,9 @@ html[data-look="sand"][data-theme="dark"] {
   "use strict";
   if (typeof module === "object" && module.exports) {
     module.exports = factory(require("./format.js"), require("./charts2.js"), require("./engine.js"), require("./perf.js"), require("./plan.js"), require("./optimise2.js"), require("./github2.js"),
-      require("./looks.js"), require("./funds2.js"), require("./brief2.js"), require("./fundx.js"), require("./holdfile.js"), require("./adjust.js"));
-  } else { root.PLXApp2 = factory(root.PLXFormat, root.PLXC2, root.PLX, root.PLXPerf, root.PLXPlan, root.PLXOpt2, root.PLXGit, root.PLXLooks, root.PLXFunds2, root.PLXBrief2, root.PLXFundX, root.PLXHoldFile, root.PLXAdjust); }
-})(typeof self !== "undefined" ? self : this, function (F, C, E, P, PL, Opt, G, LOOKS, Funds2, Brief2, FundX, HF, AD) {
+      require("./looks.js"), require("./funds2.js"), require("./brief2.js"), require("./fundx.js"), require("./holdfile.js"), require("./adjust.js"), require("./outside.js"));
+  } else { root.PLXApp2 = factory(root.PLXFormat, root.PLXC2, root.PLX, root.PLXPerf, root.PLXPlan, root.PLXOpt2, root.PLXGit, root.PLXLooks, root.PLXFunds2, root.PLXBrief2, root.PLXFundX, root.PLXHoldFile, root.PLXAdjust, root.PLXOutside); }
+})(typeof self !== "undefined" ? self : this, function (F, C, E, P, PL, Opt, G, LOOKS, Funds2, Brief2, FundX, HF, AD, OUT) {
   "use strict";
 
   var esc = C.esc;
@@ -6922,7 +7169,7 @@ html[data-look="sand"][data-theme="dark"] {
     S.up = { busy: false, msg: "" };
     S.nav = store.getItem("plx2_nav"); if (S.nav !== "open" && S.nav !== "closed") { S.nav = env.wide ? "open" : "closed"; }
     S.drawer = false; S.shownSheet = null; S.shownPop = null; S.shownDrawer = false;
-    try { S.opt.pick = JSON.parse(store.getItem("plx2_picks") || "{}") || {}; } catch (e) { S.opt.pick = {}; }
+    S.opt.pick = {};
     var draftBase = fingerprint(JSON.stringify({ p: B.portfolio.platforms, f: B.portfolio.funds, w: (B.portfolio.watch || []).map(function (x) { return [x.name, x.isin, x.sleeve]; }) }));
     try { var saved = JSON.parse(store.getItem("plx2_draft") || "null"); if (saved && saved.base === draftBase && saved.pf) { pf = saved.pf; S.dirty = true; } } catch (e) { /* ignore */ }
 
@@ -6968,8 +7215,8 @@ html[data-look="sand"][data-theme="dark"] {
       var up = env.cloud ? '<button type="button" class="x-nav-i act' + (S.up.busy ? " busy" : "") + '" data-act="cloud.update"' + (S.up.busy ? " disabled" : "") + ' title="Update prices">' + ICONS.update +
         "<span" + (S.up.busy ? ' data-tick="up"' : "") + ">" + esc(S.up.busy ? S.up.msg || "Starting" : "Update prices") + "</span></button>" : "";
       return '<aside class="x-side"><div class="x-brand"><b>Portfolio</b><span>Lab</span><em>P</em></div><nav class="x-nav">' + nav + "</nav>" +
-        '<div class="x-side-sp"></div><div class="x-side-status">' + label + '<span class="x-chip">Prices ' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>" + (S.dirty ? '<span class="x-chip bad">Unsaved</span>' : "") + "</div>" + up +
-        '<button type="button" class="x-nav-i act' + (S.dirty ? " hot" : "") + '" data-act="sheet" data-arg="save" title="Save">' + ICONS.save + "<span>Save</span>" + (S.dirty ? "<i></i>" : "") + "</button>" +
+        '<div class="x-side-sp"></div><div class="x-side-status">' + label + '<span class="x-chip">Prices ' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>" + ((S.dirty || S.planDirty) ? '<span class="x-chip bad">Unsaved</span>' : "") + "</div>" + up +
+        '<button type="button" class="x-nav-i act' + ((S.dirty || S.planDirty) ? " hot" : "") + '" data-act="sheet" data-arg="save" title="Save">' + ICONS.save + "<span>Save</span>" + ((S.dirty || S.planDirty) ? "<i></i>" : "") + "</button>" +
         '<button type="button" class="x-nav-i act" data-act="sheet" data-arg="brief" title="Briefing">' + ICONS.brief + "<span>Briefing</span></button>" +
         '<button type="button" class="x-nav-i act" data-act="sheet" data-arg="look" title="Look">' + ICON_THEME + "<span>Look</span></button>" +
         '<button type="button" class="x-nav-i act fold" data-act="nav.toggle" aria-label="' + (S.nav === "open" ? "Collapse" : "Expand") + ' the side bar">' + (S.nav === "open" ? ICONS.fold : ICONS.unfold) + "<span>Collapse</span></button></aside>";
@@ -6977,12 +7224,12 @@ html[data-look="sand"][data-theme="dark"] {
     function tabs() {                                    // phones only (CSS): the bottom tab bar
       return '<nav class="x-tabs">' + PAGES.map(function (p) {
         return '<button type="button" data-act="page" data-arg="' + p[0] + '" aria-pressed="' + (S.page === p[0]) + '">' + ICONS[p[0]] + "<span>" + p[1] + "</span></button>";
-      }).join("") + '<button type="button" data-act="nav.menu" aria-pressed="' + !!S.drawer + '">' + ICONS.menu + "<span>More</span>" + (S.dirty ? "<i></i>" : "") + "</button></nav>";
+      }).join("") + '<button type="button" data-act="nav.menu" aria-pressed="' + !!S.drawer + '">' + ICONS.menu + "<span>More</span>" + ((S.dirty || S.planDirty) ? "<i></i>" : "") + "</button></nav>";
     }
     function mbar() {                                    // phones only (CSS): the page name and the unsaved mark
       var name = PAGES.filter(function (p) { return p[0] === S.page; })[0][1];
       return '<header class="x-mbar"><span class="x-mtitle">' + name + "</span>" + (env.cloud && !S.up.busy ? '<button type="button" class="x-icon" data-act="cloud.update" aria-label="Update prices">' + ICONS.update + "</button>" : "") +
-        (S.up.busy ? '<span class="x-chip warn" data-tick="up">' + esc(S.up.msg || "Starting") + "</span>" : S.dirty ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' :
+        (S.up.busy ? '<span class="x-chip warn" data-tick="up">' + esc(S.up.msg || "Starting") + "</span>" : (S.dirty || S.planDirty) ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' :
           '<span class="x-chip">' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>") + "</header>";
     }
 
@@ -7107,10 +7354,11 @@ html[data-look="sand"][data-theme="dark"] {
     }
 
     // ---------------------------------------------------------------- OPTIMISE (optimise2.js)
-    var O = Opt({ S: S, B: B, pf: function () { return pf; }, model: model, fundInfo: function (isin) { return FX.info(isin); }, fundMeta: function (isin) { return FX.meta(isin); }, kpi: kpi, card: card, chart: chart, seg: seg, esc: esc, acctByName: acctByName, acctChip: acctChip,
+    var O = Opt({ S: S, B: B, pf: function () { return pf; }, model: model, fundInfo: function (isin) { return FX.info(isin); }, fundMeta: function (isin) { return FX.meta(isin); }, outsideLine: function () { return OU.line(); }, kpi: kpi, card: card, chart: chart, seg: seg, esc: esc, acctByName: acctByName, acctChip: acctChip,
       taxFree: taxFree, newTotal: newTotal, benchName: benchName, sleeveName: sleeveName, sleeveGroup: sleeveGroup, sleeveGrowth: sleeveGrowth, BCOLOR: BCOLOR, GROUPS: GROUPS, F: F, C: C, E: E, P: P, PL: PL });
-    var FX = FundX.create({ S: S, B: B, esc: esc, F: F, C: C, H: H, CASH: CASH, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, kpi: kpi, env: env, use: function (isin) { return AJ.use(isin); },
+    var FX = FundX.create({ S: S, B: B, esc: esc, F: F, C: C, H: H, CASH: CASH, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, kpi: kpi, env: env, store: store, use: function (isin) { return AJ.use(isin); },
       usable: function (isin) { var f = S.fx && S.fx.for; return f ? O.onPlatform(isin, O.platformKey(f.platform)) : false; } });
+    var OU = OUT.create({ S: S, B: B, esc: esc, F: F, C: C, pf: function () { return pf; }, model: model, taxFree: taxFree, sleeveName: sleeveName });
     var AJ = AD.create({ S: S, B: B, O: O, esc: esc, F: F, seg: seg, sleeveName: sleeveName, sleeveGroup: sleeveGroup, GROUPS: GROUPS, fundInfo: function (isin) { return FX.info(isin); }, store: store });
     var FU = Funds2.create({ S: S, B: B, esc: esc, F: F, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, card: card, kpi: kpi, touch: function () { touch(); }, explorer: FX,
       trades: function () { var p = O.proposal(); return p.error ? [] : O.recordable(O.trades(p.weights)); }, tradeKey: function (r) { return O.tradeKey(r); } });
@@ -7240,6 +7488,10 @@ html[data-look="sand"][data-theme="dark"] {
         var nfs = FU.sheet(); return frame(nfs.title, nfs.body, true, "", true, nfs.sub);
       } else if (sh === "fx") {
         var fxs = FX.sheet(); return frame(fxs.title, fxs.body, fxs.split ? "wide" : false, fxs.split ? "grid-template-rows:minmax(0,1fr)" : "", !fxs.split, fxs.sub);
+      } else if (sh === "outside") {
+        var os2 = OU.sheet(); return frame(os2.title, os2.body, false, "", true, os2.sub);
+      } else if (sh === "fxc") {
+        var cs = FX.compareSheet(); return frame(cs.title, cs.body, false, "", true, cs.sub);
       } else if (/^fxf:/.test(sh)) {
         var ff = FX.fundSheet(sh.slice(4)); if (!ff) { return ""; } return frame(ff.title, ff.body, false, "", true, ff.sub);
       } else if (/^watch:/.test(sh)) {
@@ -7248,6 +7500,7 @@ html[data-look="sand"][data-theme="dark"] {
         small = true; title = "Save";
         var g = S.gh;
         body = '<div class="x-field"><span class="lab">holdings.json</span><button type="button" class="x-btn" data-act="save.download">Download</button></div>' +
+          '<div class="x-field"><span class="lab">plan.json</span><span class="' + (S.planDirty ? "neg" : "muted") + '">' + (S.planDirty ? "Changed on this device" : AJ.planBase() ? "Saved" : "Not saved yet") + "</span></div>" +
           '<div class="x-sec">GitHub \u00b7 portfolio-data</div>' +
           (g.token ? "" : '<div class="x-field"><span class="hint">github.com \u203a Settings \u203a Developer settings \u203a Fine-grained tokens: repository portfolio-data, Contents read and write</span></div>') +
           '<div class="x-field"><label for="g-user">User name</label><input id="g-user" class="x-input wide" style="width:240px" autocapitalize="none" autocorrect="off" data-act="gh.user" value="' + esc(g.user) + '"></div>' +
@@ -7314,6 +7567,7 @@ html[data-look="sand"][data-theme="dark"] {
       if (sh && /^(frontier|outcome|dumbbell)$/.test(sh)) { c["sheet:" + sh] = optCharts(true)[sh]; }
       if (sh && /^watch:/.test(sh)) { var wcs = FU.watchChart(sh.slice(6)); if (wcs) { c["sheet:" + sh] = wcs; } }
       if (sh && /^fxf:/.test(sh)) { var fxc = FX.chart(sh.slice(4)); if (fxc) { c["sheet:" + sh] = fxc; } }
+      if (sh === "fxc") { var cc = FX.compareChart(); if (cc) { c["sheet:fxc"] = cc; } }
       if (sh === "fx" && S.fx && S.fx.sel) { var fxs2 = FX.chart(S.fx.sel); if (fxs2) { c["sheet:fxf:" + S.fx.sel] = fxs2; } }   // the explorer's split view
       if (sh && /^fund:/.test(sh)) {
         var id = sh.slice(5), mf = model().funds.filter(function (x) { return x.id === id; })[0];
@@ -7329,6 +7583,7 @@ html[data-look="sand"][data-theme="dark"] {
     S.back = [];
     function act(name, value, d) {                     // windows opened from inside a window stack up: Close returns to the one before
       var before = S.sheet, r = act1(name, value, d);
+      if (/^(opt\.(?!view)|adj\.|rec\.save|fx\.use)/.test(name)) { AJ.touch(); }          // a plan setting or edit: kept on this device until saved
       var after = function () {
         var now = S.sheet; if (name === "sheet.close") { return; }
         if (!now) { S.back = []; return; }
@@ -7423,7 +7678,13 @@ html[data-look="sand"][data-theme="dark"] {
           return G.push({ user: S.gh.user, repo: "portfolio-data", token: S.gh.token, path: "config/holdings.json", text: text, expect: baseText, force: name === "gh.force", message: "holdings from the explorer", fetchImpl: env.fetch }).then(function (r) {
             S.gh.busy = false; S.gh.conflict = !!r.conflict; S.gh.msg = r.message; S.gh.ok = r.ok;
             if (r.ok) { baseText = text; S.dirty = false; try { store.removeItem("plx2_draft"); } catch (e) { /* ignore */ } }
-            return "full";
+            if (!r.ok || !S.planDirty) { return "full"; }
+            var ptext = AJ.planText(); S.gh.busy = true; S.gh.msg = "Saving the plan...";          // then the plan, the same way
+            return G.push({ user: S.gh.user, repo: "portfolio-data", token: S.gh.token, path: "config/plan.json", text: ptext, expect: AJ.planBase(), force: name === "gh.force", message: "plan from the explorer", fetchImpl: env.fetch }).then(function (p2) {
+              S.gh.busy = false; S.gh.conflict = !!p2.conflict; S.gh.ok = p2.ok; S.gh.msg = p2.ok ? "Holdings and plan saved." : p2.message;
+              if (p2.ok) { AJ.saved(ptext); }
+              return "full";
+            });
           });
         case "cloud.update":
           if (!env.cloud || S.up.busy) { return "none"; }
