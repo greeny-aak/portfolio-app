@@ -598,6 +598,11 @@ html[data-look="terminal"] .x-brand b { text-transform: uppercase; letter-spacin
 .x-sheet-body .x-field .x-input.wide { flex: 1 1 auto; min-width: 0; }
 .x-list { margin: 4px 0 10px; padding-left: 18px; } .x-list li { margin: 4px 0; line-height: 1.4; }
 .x-lead { font-size: 15px; line-height: 1.5; margin: 6px 0 12px; }
+.x-pts { list-style: none; margin: 4px 0 10px; padding: 0; } .x-pts li { position: relative; padding-left: 16px; margin: 5px 0; line-height: 1.4; }
+.x-pts li::before { content: ""; position: absolute; left: 2px; top: 0.5em; width: 7px; height: 7px; border-radius: 50%; background: var(--neg); }
+.x-pts li.good::before { background: var(--pos); }
+.x-sec .x-chip { margin-left: 2px; text-transform: none; letter-spacing: 0; font: 600 11px var(--font-ui); }
+.x-bw { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .x-cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
 .x-brow { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--sep); }
 .x-brow .two { flex: 1; min-width: 0; display: flex; flex-direction: column; } .x-brow .sub { font-size: 12px; color: var(--ink3); white-space: normal; }
@@ -6550,7 +6555,8 @@ html[data-look="sand"][data-theme="dark"] {
 
    bundle.briefing = {generated, weights: {current, proposed}, stress: [{name, start, end, current, proposed}], exposure: {region, asset, sector},
                       headlines: [{title, source, date, link, topic, tone}], ai: {status: ok|skipped|failed, message, model, summary, strengths,
-                      risks, outlook, funds: [{name, view: supportive|mixed|against, why}]}}
+                      risks, outlook, funds: [{name, view: supportive|mixed|against, why}], v, now: {verdict, points}, proposal: {verdict,
+                      worth_it, points}, moves: [{sleeve, now, proposed, view, why}], adjustments: [{sleeve, action, why}]}}
    PLXBrief2.create(X) -> {sheet(), act(name, value, d) -> mode | undefined}
 */
 (function (root, factory) {
@@ -6560,6 +6566,10 @@ html[data-look="sand"][data-theme="dark"] {
   "use strict";
 
   var VIEW = { supportive: ["pos", "Supportive"], mixed: ["", "Mixed"], against: ["neg", "Against"] };
+  var NOW = { good: ["pos", "Good"], mixed: ["", "Mixed"], poor: ["neg", "Weak"] }, CHANGE = { better: ["pos", "Better"], similar: ["", "Similar"], worse: ["neg", "Worse"] };
+  var WORTH = { yes: ["pos", "Worth the trades"], partly: ["warn", "Partly worth it"], no: ["neg", "Not worth the trades"] };
+  var MOVE = { agree: ["pos", "Agree"], unsure: ["", "Unsure"], disagree: ["neg", "Disagree"] }, ACTION = { more: "More", less: "Less", keep: "Keep", add: "Add", drop: "Drop" };
+  var VERSION = 2;                                        // as briefing/run.py PROMPT_VERSION: an older summary is never offered in place of a new one
   var REUSE_HOURS = 48, SAME_MIX = 0.05;                  // as briefing/run.py: a briefing this recent, for a mix this close, is shown instead of asking again
 
   function distance(a, b) { var t = 0, k, seen = {}; a = a || {}; b = b || {}; for (k in a) { seen[k] = 1; } for (k in b) { seen[k] = 1; } for (k in seen) { t += Math.abs((a[k] || 0) - (b[k] || 0)); } return t / 2; }
@@ -6567,7 +6577,7 @@ html[data-look="sand"][data-theme="dark"] {
   function same(doc, current, asked, now, hkey) {         // a usable earlier briefing: recent, with a summary, for the same holdings and the same mix asked about
     var w = (doc && doc.weights) || {}, ai = (doc && doc.ai) || {};
     var holdings = hkey && doc.holdings_key ? doc.holdings_key === hkey : distance(w.current, current) <= SAME_MIX;   // the fingerprint when both have one
-    return ai.status === "ok" && !(ai.reused_from && ai.reason !== "same_mix") && ageHours(doc, now) <= REUSE_HOURS && holdings && distance(w.proposed || w.current, asked || current) <= SAME_MIX;
+    return ai.status === "ok" && ai.v === VERSION && !(ai.reused_from && ai.reason !== "same_mix") && ageHours(doc, now) <= REUSE_HOURS && holdings && distance(w.proposed || w.current, asked || current) <= SAME_MIX;
   }
 
   function create(X) {
@@ -6579,6 +6589,11 @@ html[data-look="sand"][data-theme="dark"] {
     }
     function shown() { var list = recent(); return list.filter(function (d) { return d.generated === S.brief.pick; })[0] || list[0] || null; }
     function asked() { var prop = X.proposal(), w = prop.error ? null : prop.weights, out = {}; if (!w) { return null; } Object.keys(w).forEach(function (k) { if (w[k] > 0.0005) { out[k] = Math.round(w[k] * 10000) / 10000; } }); return out; }
+    function chip(m, key) { var v = m[key]; return v ? '<span class="x-chip ' + v[0] + '">' + esc(v[1]) + "</span>" : ""; }
+    function judged(title, j, map) {                      // a verdict and its good and bad points
+      return "<div><div class=\"x-sec\">" + esc(title) + chip(map, j.verdict) + (j.worth_it ? chip(WORTH, j.worth_it) : "") + '</div><ul class="x-pts">' +
+        (j.points || []).map(function (p) { return '<li class="' + (p.good ? "good" : "bad") + '">' + esc(p.text) + "</li>"; }).join("") + "</ul></div>";
+    }
     function list(items) { return items && items.length ? "<ul class=\"x-list\">" + items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : ""; }
     function pct(v) { return v === null || v === undefined ? "\u2013" : '<span class="' + (v > 0 ? "pos" : v < 0 ? "neg" : "") + '">' + esc(F.signedPct(v, 0)) + "</span>"; }
     function bars(obj) {
@@ -6597,7 +6612,13 @@ html[data-look="sand"][data-theme="dark"] {
       var body = head;
       if (ai && ai.status === "ok") {
         body += '<p class="x-lead">' + esc(ai.summary || "") + "</p>" +
-          '<div class="x-cols2"><div><div class="x-sec">Strengths</div>' + list(ai.strengths) + '</div><div><div class="x-sec">Key risks</div>' + list(ai.risks) + "</div></div>" +
+          (ai.now ? '<div class="x-cols2">' + judged("Now", ai.now, NOW) + (ai.proposal ? judged("Proposed", ai.proposal, CHANGE) : "") + "</div>"
+            : '<div class="x-cols2"><div><div class="x-sec">Strengths</div>' + list(ai.strengths) + '</div><div><div class="x-sec">Key risks</div>' + list(ai.risks) + "</div></div>") +
+          ((ai.moves || []).length ? '<div class="x-sec">The moves</div>' + ai.moves.map(function (m) {
+            return '<div class="x-brow"><span class="two"><span>' + esc(m.sleeve) + '</span><span class="sub">' + esc(m.why || "") + '</span></span><span class="muted x-bw">' +
+              esc(F.pct(m.now || 0, 0) + " \u2192 " + F.pct(m.proposed || 0, 0)) + "</span>" + chip(MOVE, m.view) + "</div>"; }).join("") : "") +
+          ((ai.adjustments || []).length ? '<div class="x-sec">Worth considering</div>' + ai.adjustments.map(function (a) {
+            return '<div class="x-brow"><span class="two"><span>' + esc(a.sleeve) + '</span><span class="sub">' + esc(a.why || "") + '</span></span><span class="x-chip">' + esc(ACTION[a.action] || "") + "</span></div>"; }).join("") : "") +
           (ai.outlook ? '<div class="x-sec">What could happen</div><p>' + esc(ai.outlook) + "</p>" : "") +
           ((ai.funds || []).length ? '<div class="x-sec">Your funds</div>' + ai.funds.map(function (f) { var v = VIEW[f.view] || VIEW.mixed; return '<div class="x-brow"><span class="two"><span>' + esc(f.name) + '</span><span class="sub">' + esc(f.why || "") + '</span></span><span class="x-chip ' + v[0] + '">' + v[1] + "</span></div>"; }).join("") : "");
       } else if (ai) {
