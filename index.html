@@ -202,6 +202,20 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .c-crossline { stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 3 3; }
 .c-dot { stroke: var(--card-solid); stroke-width: 2; }
 .c-hit { fill: transparent; }
+.c-fl-band { fill: var(--c-fund); transition: opacity 0.15s; }
+.c-fl-band.move { fill: var(--c-port); fill-opacity: 0.42; }
+.c-fl-band.new { fill: var(--c-pos); fill-opacity: 0.45; }
+.c-fl-bar { fill: var(--ink2); }
+.c-fl-bar.new { fill: var(--c-pos); }
+.c-fl-name { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.c-fl-node { cursor: pointer; transition: opacity 0.15s; }
+.c-fl-sel .c-fl-band { opacity: 0.15; } .c-fl-sel .c-fl-band.on { opacity: 1; }
+.c-fl-sel .c-fl-node { opacity: 0.4; } .c-fl-sel .c-fl-node.on { opacity: 1; }
+.x-flowbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 12px 6px 16px; }
+.x-flowbar .x-select { height: 25px; font-size: 12px; min-width: 0; flex: 0 1 132px; }
+.x-card .x-flowbar { flex-wrap: nowrap; }
+.x-card .x-flowbar .x-seg.sm button { padding: 0 6px; }
+.x-sheet-body > .x-flowbar { padding: 2px 4px 8px; }
 .c-outline { fill: none; stroke-width: 1.6; }
 .c-mark { stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 3 3; }
 .c-cloud { stroke: var(--c-fund); stroke-width: 3.2; stroke-linecap: round; }
@@ -5082,6 +5096,7 @@ html[data-look="sand"][data-theme="dark"] {
    hbars(el, {rows: [{label, value, color?, sub?}], fmt})                               diverging horizontal bars, labels on the left
    scatter(el, {cloud: [{x, y}], curve: [{x, y}], points: [{id, label, x, y, color, big}], xfmt, yfmt, xLabel, yLabel})
    dumbbell(el, {rows: [{label, a, b}], aLabel, bLabel, fmt})                           current (hollow) to proposed (filled)
+   flow(el, {nodes: [{label, a, b, subA, subB, kind, rows}], links: [{from, to, value, kind, title, rows}]})   now -> after, a two-column Sankey
 */
 (function (root, factory) {
   "use strict";
@@ -5451,6 +5466,68 @@ html[data-look="sand"][data-theme="dark"] {
   }
   function dumbbell(el, o) { var sz = size(el); el.innerHTML = svgDumbbell(o, sz.w, sz.h).svg; return {}; }
 
+  // ------------------------------------------------------------------ flow: a two-column Sankey, now (left) -> after (right)
+  // nodes: one row per group, the same order on both sides, so money that stays runs straight across; a: value now, b: value after.
+  // links: {from, to (node indexes), value, kind: 'stay' | 'move' | 'new', title, rows}. Labels sit outside the two columns.
+  function svgFlow(o, w, h) {
+    var nodes = o.nodes || [], links = o.links || [], n = nodes.length;
+    if (!n) { return { svg: wrap(w, h, "no data", '<text x="' + w / 2 + '" y="' + h / 2 + '" text-anchor="middle" class="c-muted">No trades</text>'), geom: null }; }
+    var GAP = 4, H = h - 4, barW = 8, labW = Math.min(Math.max(w * 0.31, 92), 250), xa = labW + 6, xb = w - labW - 6 - barW;
+    var ROW = n * 30 + (n - 1) * GAP <= H ? 30 : Math.max(12, Math.min(17, (H - (n - 1) * GAP) / n)), two = ROW >= 30;
+    var big = nodes.reduce(function (t, d) { return t + Math.max(d.a || 0, d.b || 0); }, 0) || 1;
+    function need(k) { return nodes.reduce(function (t, d) { return t + Math.max(ROW, Math.max(d.a || 0, d.b || 0) * k); }, 0) + GAP * (n - 1); }
+    var lo = 0, hi = H / big;
+    for (var it = 0; it < 32; it++) { var mid = (lo + hi) / 2; if (need(mid) <= H) { lo = mid; } else { hi = mid; } }
+    var k = lo, y = 2, body = [];
+    nodes.forEach(function (d) {
+      var slot = Math.max(ROW, Math.max(d.a || 0, d.b || 0) * k);
+      d.mid = y + slot / 2; d.slot = slot; d.ha = (d.a || 0) * k; d.hb = (d.b || 0) * k; d.ya = d.mid - d.ha / 2; d.yb = d.mid - d.hb / 2; d.oa = d.ya; d.ob = d.yb;
+      y += slot + GAP;
+    });
+    var order = links.map(function (l, i) { return i; });
+    order.slice().sort(function (i, j) { return nodes[links[i].to].mid - nodes[links[j].to].mid || (links[i].kind === "stay" ? -1 : 1); }).forEach(function (i) { var l = links[i], d = nodes[l.from]; l.y0 = d.oa; d.oa += l.value * k; });
+    order.slice().sort(function (i, j) { return nodes[links[i].from].mid - nodes[links[j].from].mid || (links[i].kind === "stay" ? -1 : 1); }).forEach(function (i) { var l = links[i], d = nodes[l.to]; l.y1 = d.ob; d.ob += l.value * k; });
+    order.sort(function (i, j) { return (links[i].kind === "stay" ? 0 : 1) - (links[j].kind === "stay" ? 0 : 1); }).forEach(function (i) {
+      var l = links[i], t = Math.max(l.value * k, 0.8), x0 = xa + barW, x1 = xb, cx = (x0 + x1) / 2;
+      body.push('<path class="c-fl-band ' + l.kind + '" data-l="' + i + '" data-f="' + l.from + '" data-t="' + l.to + '" d="M' + f1(x0) + "," + f1(l.y0) + " C" + f1(cx) + "," + f1(l.y0) + " " + f1(cx) + "," + f1(l.y1) + " " + f1(x1) + "," + f1(l.y1) +
+        " L" + f1(x1) + "," + f1(l.y1 + t) + " C" + f1(cx) + "," + f1(l.y1 + t) + " " + f1(cx) + "," + f1(l.y0 + t) + " " + f1(x0) + "," + f1(l.y0 + t) + ' Z"/>');
+    });
+    nodes.forEach(function (d, i) {
+      [["a", xa, d.ha, d.ya, "end", xa - 6, d.subA], ["b", xb, d.hb, d.yb, "start", xb + barW + 6, d.subB]].forEach(function (s) {
+        if (!(d[s[0]] > 0)) { return; }
+        var room = (labW - 10) * CH / 7.2, name = d.label, sub = s[6] || "", ty = two ? d.mid - 2 : d.mid + 4;
+        var subRoom = two ? labW - 10 : labW - 10 - 50;                  // too long: keep the amount, drop the change; one line keeps room for the name
+        if (sub.length * CH > subRoom) { sub = sub.split(" \u00b7 ")[0]; }
+        if (sub.length * CH > subRoom) { sub = ""; }
+        var text = two ? '<text x="' + f1(s[5]) + '" y="' + f1(ty) + '" text-anchor="' + s[4] + '" class="c-fl-name">' + esc(fit(name, room)) + '</text><text x="' + f1(s[5]) + '" y="' + f1(d.mid + 11) + '" text-anchor="' + s[4] + '" class="c-tick">' + esc(sub) + "</text>"
+          : '<text x="' + f1(s[5]) + '" y="' + f1(ty) + '" text-anchor="' + s[4] + '" class="c-fl-name">' + esc(fit(name, Math.max(room - (sub.length * CH + 8) * CH / 7.2, 30))) + ' <tspan class="c-tick">' + esc(sub) + "</tspan></text>";
+        body.push('<g class="c-fl-node" data-n="' + i + '"><rect class="c-hit" x="' + f1(s[0] === "a" ? 0 : xb - 4) + '" y="' + f1(d.mid - d.slot / 2) + '" width="' + f1(labW + 10 + barW) + '" height="' + f1(d.slot) + '"/>' +
+          '<rect class="c-fl-bar' + (d.kind === "new" ? " new" : "") + '" x="' + f1(s[1]) + '" y="' + f1(s[3]) + '" width="' + barW + '" height="' + f1(Math.max(s[2], 1.5)) + '" rx="2"/>' + text + "</g>");
+      });
+    });
+    return { svg: wrap(w, h, o.label || "money now and after", body.join("")), geom: { k: k } };
+  }
+  function flow(el, o) {
+    var sz = size(el), out = svgFlow(o, sz.w, sz.h);
+    el.innerHTML = out.svg + '<div class="tip" hidden></div>';
+    if (!out.geom) { return {}; }
+    var svg = el.querySelector("svg"), tip = el.querySelector(".tip"), sel = null;
+    function under(ev) { var t = document.elementFromPoint(ev.clientX, ev.clientY); return t && t.closest ? t.closest("[data-l],[data-n]") : null; }
+    function show(ev) {
+      var t = under(ev); if (!t || !svg.contains(t)) { tip.hidden = true; return; }
+      var it = t.hasAttribute("data-l") ? o.links[+t.getAttribute("data-l")] : o.nodes[+t.getAttribute("data-n")], x = ev.clientX - svg.getBoundingClientRect().left;
+      tip.innerHTML = tipHtml(it.title || it.label, it.rows || []); tip.hidden = false; placeTip(tip, el, x, x < sz.w / 2);
+    }
+    function mark() {                                    // a tapped row lights its own money, everything else steps back
+      svg.classList.toggle("c-fl-sel", sel !== null);
+      Array.prototype.forEach.call(svg.querySelectorAll(".c-fl-band"), function (p) { p.classList.toggle("on", sel !== null && (+p.getAttribute("data-f") === sel || +p.getAttribute("data-t") === sel)); });
+      Array.prototype.forEach.call(svg.querySelectorAll(".c-fl-node"), function (g) { g.classList.toggle("on", +g.getAttribute("data-n") === sel); });
+    }
+    bindTip(svg, show, tip); svg.addEventListener("pointerleave", function () { tip.hidden = true; });
+    svg.addEventListener("click", function (ev) { var g = ev.target.closest ? ev.target.closest("[data-n]") : null, i = g ? +g.getAttribute("data-n") : null; sel = i === sel ? null : i; mark(); });
+    return {};
+  }
+
   // ------------------------------------------------------------------ heatmap (lower triangle of a symmetric matrix, e.g. correlations)
   function svgHeatmap(o, w, h) {
     var labels = o.labels || [], k = labels.length, mx = o.matrix || [];
@@ -5500,8 +5577,8 @@ html[data-look="sand"][data-theme="dark"] {
   function withLegend(fn) { return function (el, o) { var r = fn(el, o); if (o && o.legend) { el.insertAdjacentHTML("beforeend", legendHtml(o.legend)); } return r; }; }
   timeSeries = withLegend(timeSeries); histogram = withLegend(histogram); columns = withLegend(columns); scatter = withLegend(scatter); dumbbell = withLegend(dumbbell);
 
-  return { legendHtml: legendHtml, timeSeries: timeSeries, histogram: histogram, columns: columns, hbars: hbars, scatter: scatter, dumbbell: dumbbell, heatmap: heatmap,
-    svgTimeSeries: svgTimeSeries, svgHistogram: svgHistogram, svgColumns: svgColumns, svgHbars: svgHbars, svgScatter: svgScatter, svgDumbbell: svgDumbbell, svgHeatmap: svgHeatmap,
+  return { legendHtml: legendHtml, timeSeries: timeSeries, histogram: histogram, columns: columns, hbars: hbars, scatter: scatter, dumbbell: dumbbell, heatmap: heatmap, flow: flow,
+    svgTimeSeries: svgTimeSeries, svgHistogram: svgHistogram, svgColumns: svgColumns, svgHbars: svgHbars, svgScatter: svgScatter, svgDumbbell: svgDumbbell, svgHeatmap: svgHeatmap, svgFlow: svgFlow,
     esc: esc, nice: nice, dateLabel: dateLabel };
 });
 
@@ -5510,7 +5587,7 @@ html[data-look="sand"][data-theme="dark"] {
 /* optimise2.js - the Optimise page of the explorer v2: the proposal (method, risk level, cap, cash, tilts, the sleeve selection of plan.js),
    its statistics, the trades kept inside each account (plan.js) and the page's markup and charts.
 
-   PLXOpt2(X) -> {proposal, trades, mixStats, currentWeights, optPage, optCharts, moneyRows, tradesSheet}; PLXOpt2.LEVELS.
+   PLXOpt2(X) -> {proposal, trades, mixStats, currentWeights, optPage, optCharts, moneyRows, tradesSheet, flowPieces, flowSpec, flowBar}; PLXOpt2.LEVELS.
    X is what app2.js shares: {S, B, pf(), model(), helpers: kpi, card, chart, seg, esc, acctByName, acctChip, taxFree, newTotal, benchName,
    sleeveName, sleeveGroup, BCOLOR, GROUPS} and the libraries {F, C, E, P, PL}. Split out of app2.js to keep each file under the bundle size.
 */
@@ -5828,6 +5905,116 @@ html[data-look="sand"][data-theme="dark"] {
       if (left > 0.005) { rows.push(row(-left, ch.label, ch.fundId, false, chEtf)); }
       return rows;
     }
+    // ---- the money flow: every holding now -> after the trades, seen through one lens. Inside an account the money is pooled, so
+    //      which sale pays for which buy is drawn by one rule: sales go to buys in the same sleeve first, then to the rest in proportion.
+    var LENSES = [["fund", "Holdings"], ["sleeve", "Sleeves"], ["class", "Asset class"], ["region", "Region"]];
+    var REGION = {}; (B.sleeves || []).forEach(function (s) { REGION[s.id] = s.region; });
+    var REGION_NAME = { Developed: "Developed markets", Emerging: "Emerging markets", "Asia Pacific ex Japan": "Asia Pacific" };
+    function flowState() { return S.flow || (S.flow = { mix: "flow", lens: "sleeve", acct: "" }); }
+    function sum(list) { return list.reduce(function (t, s) { return t + s.v; }, 0); }
+    function flowPieces(t) {                             // [{item: {label, sleeve, isin, now, after, acct, isNew}}], [{from, to, value, kind}] per account
+      var m = model(), e = m.n - 1, fs = flowState(), items = [], links = [];
+      t.accounts.forEach(function (a) {
+        if (fs.acct && a.name !== fs.acct) { return; }
+        var by = {}, list = [];
+        function item(id, label, sleeve, isin) { var x = by[id]; if (!x) { x = by[id] = { label: label, sleeve: sleeve, isin: isin || "", now: 0, after: 0, acct: a.name }; list.push(x); } return x; }
+        m.funds.forEach(function (f) { if (f.platform === a.name && f.value[e] > 0) { var x = item(f.id, f.short, f.sleeve || null, f.isin); x.now += f.value[e]; x.after += f.value[e]; } });
+        var cashFund = heldIn(a.name, CASH)[0], cash = function () { return cashFund ? by[cashFund.id] : item("cash", "Cash", CASH); };
+        var tiny = floorOf(t);                             // trades too small to place are left out, as in the trades list
+        a.rows.forEach(function (r) { if (Math.abs(r.amount) < tiny) { return; } (r.sleeve === CASH ? cash() : r.fundId && by[r.fundId] ? by[r.fundId] : item("new|" + (r.isin || r.fund), r.name || r.fund, r.sleeve, r.isin)).after += r.amount; });
+        if (a.cashLeft > 0.5) { cash().after += a.cashLeft; }
+        list.forEach(function (x) { x.after = Math.max(x.after, 0); });
+        if (a.add > 0.5) { list.push({ label: "New money", sleeve: null, now: a.add, after: 0, acct: a.name, isNew: true }); }
+        var src = list.map(function (x) { return { x: x, v: Math.max(x.now - x.after, 0) }; }).filter(function (s) { return s.v > 0.5; });
+        var dst = list.map(function (x) { return { x: x, v: Math.max(x.after - x.now, 0) }; }).filter(function (d) { return d.v > 0.5; });
+        function share(ss, dd) {
+          var sv = sum(ss), dv = sum(dd), mv = Math.min(sv, dv);
+          if (mv <= 0.5) { return; }
+          ss.forEach(function (s) { dd.forEach(function (d) { var v = mv * (s.v / sv) * (d.v / dv); if (v > 0.01) { links.push({ from: s.x, to: d.x, value: v, kind: s.x.isNew ? "new" : "move" }); } }); });
+          ss.forEach(function (s) { s.v -= mv * s.v / sv; }); dd.forEach(function (d) { d.v -= mv * d.v / dv; });
+        }
+        var sleeves = {}; src.forEach(function (s) { if (!s.x.isNew && s.x.sleeve) { sleeves[s.x.sleeve] = 1; } });
+        Object.keys(sleeves).forEach(function (k) { share(src.filter(function (s) { return s.x.sleeve === k && !s.x.isNew; }), dst.filter(function (d) { return d.x.sleeve === k; })); });
+        share(src.filter(function (s) { return s.v > 0.5; }), dst.filter(function (d) { return d.v > 0.5; }));
+        list.forEach(function (x) { var st = Math.min(x.now, x.after); if (st > 0.5) { links.push({ from: x, to: x, value: st, kind: "stay" }); } });
+        items = items.concat(list);
+      });
+      return { items: items, links: links };
+    }
+    function lensOf(x, lens) {                           // the group a holding falls in: {key, label}
+      if (x.isNew) { return { key: "new", label: "New money" }; }
+      var k = x.sleeve;
+      if (lens === "fund") { return { key: "f:" + (x.isin || x.label), label: x.label }; }
+      if (k === CASH) { return { key: "cash", label: "Cash" }; }
+      if (!k) { return { key: "other", label: "Other" }; }
+      if (lens === "sleeve") { return { key: "s:" + k, label: sleeveName[k] || k }; }
+      if (lens === "class") { var g = sleeveGroup[k] || "Other"; return { key: "c:" + g, label: g }; }
+      var r = REGION[k]; r = r ? REGION_NAME[r] || r : "Global";
+      return { key: "r:" + r, label: r };
+    }
+    function flowSpec(t, big) {
+      if (!t) { return null; }
+      var fs = flowState(), lens = fs.lens, pc = flowPieces(t), G = {}, keys = [], classRank = {}, sleeveSize = {};
+      GROUPS.forEach(function (g, i) { classRank[g[0]] = i; });
+      pc.items.forEach(function (x) {
+        var g = lensOf(x, lens), n = G[g.key];
+        if (!n) { n = G[g.key] = { key: g.key, label: g.label, a: 0, b: 0, sleeve: x.sleeve, isNew: !!x.isNew, acct: {}, moving: false }; keys.push(g.key); }
+        n.a += x.now; n.b += x.after; n.acct[x.acct] = (n.acct[x.acct] || 0) + x.now;
+        if (x.sleeve) { sleeveSize[x.sleeve] = (sleeveSize[x.sleeve] || 0) + Math.max(x.now, x.after); }
+      });
+      pc.links.forEach(function (l) { if (l.kind !== "stay") { G[lensOf(l.from, lens).key].moving = true; G[lensOf(l.to, lens).key].moving = true; } });
+      function rank(n) { return n.isNew ? 99 : n.key === "cash" ? 90 : n.key === "other" ? 95 : lens === "region" ? 0 : classRank[n.sleeve === CASH ? "Cash" : sleeveGroup[n.sleeve]] || 0; }
+      keys.sort(function (p, q) {
+        var a = G[p], b = G[q], d = rank(a) - rank(b);
+        if (d) { return d; }
+        if (lens === "fund" && a.sleeve !== b.sleeve) { return (sleeveSize[b.sleeve] || 0) - (sleeveSize[a.sleeve] || 0) || String(a.sleeve).localeCompare(String(b.sleeve)); }
+        return Math.max(b.a, b.b) - Math.max(a.a, a.b);
+      });
+      var cap = big ? 16 : Math.max(5, Math.round((S.fit.dumbbell || 11) * 0.72)), fold = {};
+      if (keys.length > cap) {                           // the smallest rows fold into one, the unchanged ones first
+        keys.filter(function (k) { return !G[k].isNew; }).sort(function (p, q) { return (G[p].moving - G[q].moving) || Math.max(G[p].a, G[p].b) - Math.max(G[q].a, G[q].b); })
+          .slice(0, keys.length - cap + 1).forEach(function (k) { fold[k] = true; });
+      }
+      var idx = {}, nodes = [];
+      function nodeFor(k) {
+        var key = fold[k] ? "fold" : k;
+        if (idx[key] === undefined) { idx[key] = nodes.length; nodes.push({ key: key, label: fold[k] ? "Other" : G[k].label, a: 0, b: 0, out: 0, into: 0, inside: 0, kind: G[k].isNew ? "new" : "", acct: {} }); }
+        return idx[key];
+      }
+      keys.filter(function (k) { return !fold[k] && !G[k].isNew; }).forEach(nodeFor);
+      keys.filter(function (k) { return fold[k]; }).forEach(nodeFor);
+      keys.filter(function (k) { return G[k].isNew; }).forEach(nodeFor);
+      pc.items.forEach(function (x) { var d = nodes[nodeFor(lensOf(x, lens).key)]; d.a += x.now; d.b += x.after; if (x.isNew) { d.acct[x.acct] = (d.acct[x.acct] || 0) + x.now; } });
+      var L = {}, links = [];
+      pc.links.forEach(function (l) {
+        var f = nodeFor(lensOf(l.from, lens).key), to = nodeFor(lensOf(l.to, lens).key), kind = l.kind;
+        if (kind === "move" && f === to) { nodes[f].inside += l.value; kind = "stay"; }   // a switch inside the group: it stays in the group
+        else if (kind !== "stay") { nodes[f].out += l.value; nodes[to].into += l.value; }
+        var id = f + ">" + to + ">" + kind, x = L[id];
+        if (!x) { x = L[id] = { from: f, to: to, value: 0, kind: kind, acct: {} }; links.push(x); }
+        x.value += l.value; x.acct[l.from.acct] = (x.acct[l.from.acct] || 0) + l.value;
+      });
+      var t0 = nodes.reduce(function (s, d) { return s + (d.kind === "new" ? 0 : d.a); }, 0), t1 = nodes.reduce(function (s, d) { return s + d.b; }, 0), share = lens === "class" || lens === "region";
+      var COL = { stay: "var(--c-fund)", move: "var(--c-port)", new: "var(--c-pos)" }, g = F.gbpCompact;
+      nodes.forEach(function (d) {
+        if (d.kind === "new") { d.subA = g(d.a); d.rows = Object.keys(d.acct).map(function (n) { return { label: n, value: F.gbp(d.acct[n]), color: COL.new }; }); return; }
+        d.subA = g(d.a) + (share ? " \u00b7 " + F.pct(d.a / (t0 || 1), 0) : d.out > 0.5 ? " \u00b7 \u2212" + g(d.out) : "");
+        d.subB = g(d.b) + (share ? " \u00b7 " + F.pct(d.b / (t1 || 1), 0) : d.into > 0.5 ? " \u00b7 +" + g(d.into) : "");
+        d.rows = [{ label: "Now", value: F.gbp(d.a) + (share ? " \u00b7 " + F.pct(d.a / (t0 || 1), 0) : ""), color: "var(--c-cur)" }, { label: "After", value: F.gbp(d.b) + (share ? " \u00b7 " + F.pct(d.b / (t1 || 1), 0) : ""), color: "var(--c-port)" }]
+          .concat(d.inside > 0.5 ? [{ label: "Switched inside", value: F.gbp(d.inside), color: "var(--c-fund)" }] : []);
+      });
+      links.forEach(function (l) {
+        var a = nodes[l.from], b = nodes[l.to];
+        l.title = l.kind === "stay" ? a.label : a.label + " \u2192 " + b.label;
+        l.rows = Object.keys(l.acct).map(function (n) { return { label: n, value: F.gbp(l.acct[n]), color: COL[l.kind] }; });
+      });
+      return nodes.length ? { nodes: nodes, links: links, label: "Now and after the trades" } : null;
+    }
+    function flowBar(small) {                            // the lens, and one account or all
+      var fs = flowState(), names = X.pf().platforms.map(function (p) { return p.name; });
+      return '<div class="x-flowbar">' + seg("flow.lens", LENSES, fs.lens, "sm") + (names.length > 1 ? '<select class="x-select" data-act="flow.acct" aria-label="Account"><option value="">' + (small ? "All" : "All accounts") + "</option>" +
+        names.map(function (n) { return '<option value="' + esc(n) + '"' + (n === fs.acct ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select>" : "") + "</div>";
+    }
     function sleeveNow(platform, sleeve) { return heldIn(platform, sleeve).reduce(function (t, h) { return t + h.value; }, 0); }
     function optPage() {
       var o = S.opt, prop = proposal(), cur = currentWeights(), a = mixStats(cur.w), b = prop.error ? null : mixStats(prop.weights), t = prop.error ? null : trades(prop.weights);
@@ -5856,7 +6043,8 @@ html[data-look="sand"][data-theme="dark"] {
         "</div>");
       var mid = '<div class="col">' + card("Risk and return", "", chart("frontier"), { expand: "frontier" }) +
         card("Outcomes", seg("opt.view", [["history", "History"], ["fan", "10 years"], ["year", "Next year"]], o.view, "sm"), chart("outcome"), { expand: "outcome" }) + "</div>";
-      var right = '<div class="col">' + card("Now \u2192 proposed", "", '<div class="x-body" data-fit="dumbbell"><div class="x-chart" data-chart="dumbbell"></div></div>', { expand: "dumbbell" }) +
+      var fl = flowState().mix === "flow";
+      var right = '<div class="col">' + card("Now \u2192 proposed", seg("flow.mix", [["flow", "Flow"], ["weights", "Weights"]], flowState().mix, "sm"), (fl ? flowBar(true) : "") + '<div class="x-body" data-fit="dumbbell"><div class="x-chart" data-chart="dumbbell"' + (fl ? ' data-empty="No trades"' : "") + "></div></div>", { expand: "dumbbell" }) +
         card("Trades", (changes().length ? '<button type="button" class="x-chip warn" data-act="sheet" data-arg="trades">' + changes().length + " edited</button>" : "") + (t && t.offTarget > Math.max(250, t.total * 0.002) ? '<span class="x-chip">Off target ' + esc(F.gbpCompact(t.offTarget)) + "</span>" : ""), '<div class="x-rows" data-fit="trades">' + tradeRows(t, S.fit.trades || 8) + "</div>", { expand: "trades" }) + "</div>";
       return '<main class="x-page pg-opt">' + kpis + '<div class="main">' + inputs + mid + right + "</div></main>";
     }
@@ -5969,6 +6157,7 @@ html[data-look="sand"][data-theme="dark"] {
       out.dumbbell = ["dumbbell", { rows: Object.keys(rowsW).filter(function (k) { return rowsW[k][0] > 0.004 || rowsW[k][1] > 0.004; }).sort(function (a, b) { return rowsW[b][1] - rowsW[a][1] || rowsW[b][0] - rowsW[a][0]; })
         .map(function (k) { return { label: k === CASH ? "Cash" : sleeveName[k] || k, a: rowsW[k][0], b: rowsW[k][1] }; }), fmt: function (v) { return F.pct(v, 0); } }];
       out.dumbbell[1].rows = out.dumbbell[1].rows.slice(0, big ? 40 : Math.max(S.fit.dumbbell || 11, 4));
+      if (flowState().mix === "flow") { var fsp = flowSpec(trades(prop.weights), big); if (fsp) { out.dumbbell = ["flow", fsp]; } else { delete out.dumbbell; } }
       var view = S.opt.view;
       try {
         if (view === "history") {
@@ -6008,7 +6197,8 @@ html[data-look="sand"][data-theme="dark"] {
     }
 
     return { tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
-      sleeveNow: sleeveNow, platformKey: platformKey, onPlatform: onPlatform, confirmedOn: confirmedOn, dealingFee: dealingFee, isEtf: isEtf, consolidating: consolidating, parts: parts, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet };
+      sleeveNow: sleeveNow, platformKey: platformKey, onPlatform: onPlatform, confirmedOn: confirmedOn, dealingFee: dealingFee, isEtf: isEtf, consolidating: consolidating, parts: parts, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet,
+      flowPieces: flowPieces, flowSpec: flowSpec, flowBar: flowBar };
   }
   PLXOpt2.LEVELS = LEVELS;
   PLXOpt2.DEFAULT_INCLUDE = ["eq_us_large", "eq_uk_large", "eq_europe_ex_uk", "eq_japan", "eq_asia_pacific_ex_japan", "eq_emerging_markets",   // sleeves that do not overlap
@@ -7185,7 +7375,7 @@ html[data-look="sand"][data-theme="dark"] {
       page: "performance", range: "ALL", mode: "pct", benches: { sp500: true, ftse100: true, global: false, sixty_forty: false }, hl: null, hidden: {}, sheet: null, pop: null,
       tiles: { risk: "dd", rets: "month", expo: "asset", hold: "gain" }, theme: theme, look: look,
       opt: { level: Opt.LEVELS.filter(function (l) { return l[0] === PY.level; })[0] ? PY.level : "growth", custom: 0.1, method: PY.base_method || "erc", cap: 40, cash: 0, band: 2, newMoney: {}, holdOnly: null, auto: true,
-        include: {}, pref: {}, view: "history" },
+        include: {}, pref: {}, view: "history" }, flow: { mix: "flow", lens: "sleeve", acct: "" },
       hold: { platform: pf.platforms.length ? pf.platforms[0].name : null, fund: null }, nf: {}, fit: { funds: 10, contrib: 8 }, dirty: false, version: 0
     };
     (Opt.DEFAULT_INCLUDE || B.universe.core11).forEach(function (id) { if (B.history.data[id]) { S.opt.include[id] = true; } });
@@ -7463,8 +7653,9 @@ html[data-look="sand"][data-theme="dark"] {
       var title = "", body = "", small = false;
       var big = { perfMain: "Performance", risk: tileTitle("risk"), rets: tileTitle("rets"), expo: tileTitle("expo"), hold: tileTitle("hold"), frontier: "Risk and return", outcome: "Outcomes", dumbbell: "Now \u2192 proposed" };
       if (big[sh]) {
-        body = '<div class="x-body" style="padding:0"><div class="x-chart" style="inset:0" data-chart="sheet:' + sh + '"></div></div>' + sheetTable(sh);
-        return frame(big[sh], body, false, "grid-template-rows:minmax(0,1fr) auto");
+        var bar = sh === "dumbbell" && S.flow.mix === "flow" ? O.flowBar() : "";
+        body = bar + '<div class="x-body" style="padding:0"><div class="x-chart" style="inset:0" data-chart="sheet:' + sh + '"' + (bar ? ' data-empty="No trades"' : "") + "></div></div>" + sheetTable(sh);
+        return frame(big[sh], body, false, bar ? "grid-template-rows:auto minmax(0,1fr) auto" : "grid-template-rows:minmax(0,1fr) auto");
       }
       if (sh === "funds") {
         title = "All funds";
@@ -7657,6 +7848,9 @@ html[data-look="sand"][data-theme="dark"] {
         case "opt.holdOnly": o.holdOnly = !!d.checked; return "full";
         case "opt.auto": o.auto = !!d.checked; return "full";
         case "opt.view": o.view = arg; return "full";
+        case "flow.mix": S.flow.mix = arg; return "full";
+        case "flow.lens": S.flow.lens = arg; return "full";
+        case "flow.acct": S.flow.acct = value; return "full";
         case "opt.include": o.include[arg] = !!d.checked; return "full";
         case "opt.pref": o.pref[arg] = +value; return "full";
         case "opt.reset": o.include = {}; (Opt.DEFAULT_INCLUDE || B.universe.core11).forEach(function (id) { if (B.history.data[id]) { o.include[id] = true; } }); o.pref = {}; o.cap = 40; o.cash = 0; o.band = 2; o.method = PY.base_method || "erc"; o.holdOnly = null; o.auto = true; return "full";
