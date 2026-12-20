@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="9584e35d9d7e"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="148a21a72236"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
 /* ui2.css - "Pink Paper": an editorial, financial-newspaper look. Salmon paper, hairline rules instead of boxes, Georgia headlines,
    Charter figures, oxford-blue portfolio line, claret accents; dark mode is "slate" (warm off-white ink on blue-grey).
    Three pages locked to the screen. Theme: system by default; <html data-theme="dark|light"> forces one. ASCII only. */
@@ -193,7 +193,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .c-lab.lh { paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; stroke-linejoin: round; } .x-sheet .c-lab.lh { stroke: var(--sheet); }
 /* the Worth it? window: two equal columns whatever the view, so nothing moves when it changes; a caption and a fixed-column table under the chart */
 .x-wbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: center; padding: 2px 0; } .x-wbar .x-seg { min-width: 0; }
-.x-wfoot { display: grid; gap: 4px; min-width: 0; } .x-wnote { color: var(--ink3); font-size: 12px; line-height: 16px; min-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x-wfoot { display: grid; gap: 4px; min-width: 0; } .x-wnote { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ink2); font-size: 12px; line-height: 16px; min-height: 32px; overflow: hidden; }
+.x-wnote .t { flex: 1; min-width: 0; } .x-wnote .x-btn, .x-wnote .x-chip { flex: none; } .x-wnote .x-btn { height: 28px; padding: 0 12px; font-size: 12px; }
+.x-sheet-body > .x-body.x-wchart { flex: 1; height: auto; min-height: 0; }      /* on a phone every chart body in a sheet is 58vh: this one takes only what the caption and table leave */
 .x-wempty { display: flex; align-items: center; justify-content: center; min-height: 0; color: var(--ink3); font-size: 13px; text-align: center; padding: 0 16px; }
 .x-wtable th, .x-wtable td { padding: 0 6px; } .x-wtable th { letter-spacing: 0.02em; text-transform: none; font-size: 11.5px; } .x-wtable col.k { width: 38%; }
 .c-val { fill: var(--ink); font: 13px var(--font-num); }
@@ -5959,6 +5961,10 @@ html[data-look="sand"][data-theme="dark"] {
       }
       capCache = { key: key, value: value }; return value;
     }
+    function applyLimit(arg) {                           // the Worth it? window's "Use this": the best sell limit becomes the Sell setting
+      var o = S.opt, c = arg === "any" ? null : +arg;
+      if (c === null || !isFinite(c)) { o.newOnly = false; o.sellMax = 0; } else if (c <= 0) { o.newOnly = true; o.sellMax = 0; } else { o.newOnly = false; o.sellMax = Math.round(c * 100); }
+    }
     function worthState() { return S.worthv || (S.worthv = { view: "moves", metric: "gain" }); }
     function capMine(cv) {                               // the point of the curve that the Sell setting selects
       var m = sellMode();
@@ -6306,28 +6312,33 @@ html[data-look="sand"][data-theme="dark"] {
     var METRICS = [["gain", "Bad year"], ["vol", "Risk"], ["tax", "Tax"]];
     function metricFmt(m, v) { return m === "gain" ? pts(v) : m === "vol" ? F.pct(v, 1) : F.gbpCompact(v); }
     function noTax(cv) { return cv.caps.concat([cv.full]).every(function (c) { return !(c.tax > 0.5); }); }      // no limit costs any tax: a flat line says nothing, so say it in words
+    function nb(text) { return '<span style="white-space:nowrap">' + esc(text) + "</span>"; }      // an amount never breaks across two lines
+    function gbpDelta(v) { return (v < 0 ? "\u2212" : "+") + F.gbpCompact(Math.abs(v)); }
     function worthSheet() {                              // the bad-year gain against the money moved, with Now, Recommended and the full proposal marked; or what each sell limit buys
       var prop = proposal(), r = prop.error ? null : prop.rec; if (!r) { return ""; }
-      var ws = worthState(), cv = r.state === "nodata" ? null : capCurve(), view = ws.view === "cap" && cv ? "cap" : "moves";
+      var ws = worthState(), cv = r.state === "nodata" ? null : capCurve(), view = ws.view === "cap" && cv ? "cap" : "moves", T2 = currentWeights().total + newTotal();      // pounds: a bad-year gain is a share of the portfolio after the new money
       var row = function (a, b, c) { return "<tr><td>" + esc(a) + "</td><td>" + esc(b) + "</td><td>" + esc(c) + "</td></tr>"; };
       var table = function (h1, h2, rows) { return '<table class="x-table x-wtable"><colgroup><col class="k"><col><col></colgroup><tr><th></th><th>' + esc(h1) + "</th><th>" + esc(h2) + "</th></tr>" + rows + "</table>"; };
-      var chartDiv = '<div class="x-body" style="padding:0"><div class="x-chart" style="inset:0" data-chart="sheet:worth" data-empty="Nothing to compare"></div></div>';
+      var chartDiv = '<div class="x-body x-wchart" style="padding:0"><div class="x-chart" style="inset:0" data-chart="sheet:worth" data-empty="Nothing to compare"></div></div>';
       var bar = function (left, right) { return '<div class="x-wbar">' + left + right + "</div>"; };            // always two equal columns: the header never moves or resizes between views
       var views = cv ? seg("worth.view", [["moves", "Moves"], ["cap", "Sell limit"]], view, "sm full") : "<span></span>";
       if (view === "cap") {
         var mine = capMine(cv), mode = sellMode(), nm = mode === "new" ? "New money" : mode === "cap" ? "At most " + S.opt.sellMax + "%" : "No limit";
         var top = Math.max.apply(null, cv.caps.map(function (c) { return c.gain; }).concat([cv.full.gain])), bestCap = cv.caps.filter(function (c) { return c.gain >= top - 0.0005; })[0];     // the smallest limit within 0.05 pt of the best
         var bp = bestCap || cv.full, bn = bestCap ? (bestCap.cap === 0 ? "new money" : F.pct(bestCap.cap, 0)) : "no limit";
+        var inUse = bestCap ? (bestCap.cap === 0 ? mode === "new" : mode === "cap" && Math.abs(S.opt.sellMax / 100 - bestCap.cap) < 1e-9) : mode === "any";
+        var verdict = esc("Best: " + (bestCap ? (bestCap.cap === 0 ? "new money only" : "sell at most " + F.pct(bestCap.cap, 0)) : "no limit") + ". A bad year is about ") + nb(gbpDelta(bp.gain * T2)) + " better, tax " + nb(F.gbpCompact(bp.tax)) + ".";
         var flat = ws.metric === "tax" && noTax(cv);
-        return bar(views, seg("worth.metric", METRICS, ws.metric, "sm full")) + (flat ? '<div class="x-body x-wempty">No tax at any limit: every sale is in a tax-free account or inside the allowance.</div>' : chartDiv) +
-          '<div class="x-wfoot"><div class="x-wnote">What each limit on selling buys, after tax.</div>' +
+        return bar(views, seg("worth.metric", METRICS, ws.metric, "sm full")) + (flat ? '<div class="x-body x-wchart x-wempty">No tax at any limit: every sale is in a tax-free account or inside the allowance.</div>' : chartDiv) +
+          '<div class="x-wfoot"><div class="x-wnote"><span class="t">' + verdict + "</span>" +
+          (inUse ? '<span class="x-chip">In use</span>' : '<button type="button" class="x-btn" data-act="worth.apply" data-arg="' + (bestCap ? bestCap.cap : "any") + '">Use this</button>') + "</div>" +
           table(nm, "Best \u00b7 " + bn, row("Bad-year gain", pts(mine.gain), pts(bp.gain)) + row("Risk", F.pct(mine.vol, 1), F.pct(bp.vol, 1)) + row("Tax", F.gbpCompact(mine.tax), F.gbpCompact(bp.tax)) + row("Sold", F.pct(mine.sold, 0), F.pct(bp.sold, 0))) + "</div>";
       }
       var share = r.movedFull > 0 ? Math.round(100 * r.movedRec / r.movedFull) : 0, of = r.gainFull > 0 ? Math.round(100 * r.gainRec / r.gainFull) : 0;
       var why = { leave: "Under 1 pt of bad-year gain: only new money moves.", trim: of + "% of the gain for " + share + "% of the money moved.", full: "Every move is worth making.",
         limited: "Your sell limit stops it short of the proposal.", more_risk: "The proposal takes more risk than today: no move is cut.", nodata: "Too little history to test the moves." }[r.state] || "";
       return bar(views, seg("opt.moves", [["rec", "Worth it"], ["full", "All moves"]], S.opt.moves === "full" ? "full" : "rec", "sm full")) + (r.state === "nodata" ? "<div></div>" : chartDiv) +
-        '<div class="x-wfoot"><div class="x-wnote">' + esc(why) + "</div>" +
+        '<div class="x-wfoot"><div class="x-wnote"><span class="t">' + esc(why) + (r.gainRec > 0 && r.state !== "leave" && r.state !== "nodata" ? esc(" A bad year is about ") + nb(gbpDelta(r.gainRec * T2)) + " better." : "") + "</span></div>" +
         (r.state === "nodata" ? "" : table(o_label(r), "All moves", row("Bad-year gain", pts(r.gainRec), pts(r.gainFull)) + row("Money moved", F.pct(r.movedRec, 0), F.pct(r.movedFull, 0)) + row("Sold", F.pct(r.soldRec, 0), F.pct(r.soldFull, 0)))) + "</div>";
     }
     function o_label(r) { return r.state === "full" || r.state === "more_risk" ? "Proposed" : "Recommended"; }
@@ -6528,7 +6539,7 @@ html[data-look="sand"][data-theme="dark"] {
         return vol === null ? null : { x: vol, y: mu }; } catch (e) { return null; }
     }
 
-    return { worthSheet: worthSheet, worthState: worthState, tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
+    return { worthSheet: worthSheet, worthState: worthState, applyLimit: applyLimit, tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
       sleeveNow: sleeveNow, platformKey: platformKey, onPlatform: onPlatform, confirmedOn: confirmedOn, dealingFee: dealingFee, isEtf: isEtf, consolidating: consolidating, parts: parts, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet,
       flowPieces: flowPieces, flowSpec: flowSpec, flowBar: flowBar };
   }
@@ -7849,7 +7860,7 @@ html[data-look="sand"][data-theme="dark"] {
       var sub = '<span class="x-key" aria-pressed="true"><i style="border-color:var(--c-port);border-top-width:3px"></i>Portfolio</span>' +
         '<button type="button" class="x-key" data-act="sheet" data-arg="fundpick" aria-pressed="' + (shown > 0) + '"><i style="border-color:var(--c-hl);opacity:0.45"></i>Funds ' + shown + "/" + nf + ' <span class="caret">\u25be</span></button>' +
         (S.mode === "gbp" ? '<span class="x-key" aria-pressed="true"><i class="dash" style="border-color:var(--ink3);border-top-style:dotted"></i>Money in</span>' : "") + keys;
-      var hero = card(S.range === "ALL" ? "Since your first purchase" : rangeTitle(), tools, chart("perfMain"), { expand: "perfMain", sub: sub });
+      var hero = card("Over time", tools, chart("perfMain"), { expand: "perfMain", sub: sub });
       var funds = card("Funds", (S.hl ? '<button type="button" class="x-link" data-act="sheet" data-arg="fund:' + esc(S.hl) + '">Details</button>' : "") + '<span class="x-chip">' + nf + "</span>",
         '<div class="x-rows fund-rows" data-fit="funds">' + fundRows(S.fit.funds) + "</div>", { expand: "funds" });
       var tiles = '<div class="tiles">' + TILES.map(function (t) {
@@ -8234,6 +8245,7 @@ html[data-look="sand"][data-theme="dark"] {
         case "opt.auto": o.auto = !!d.checked; return "full";
         case "opt.crash": o.crash = !!d.checked; return "full";
         case "opt.view": o.view = arg; return "full";
+        case "worth.apply": O.applyLimit(arg); return "full";
         case "worth.view": O.worthState().view = arg === "cap" ? "cap" : "moves"; return "full";
         case "worth.metric": O.worthState().metric = /^(gain|vol|tax)$/.test(arg) ? arg : "gain"; return "full";
         case "flow.mix": S.flow.mix = arg; return "full";
