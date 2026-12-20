@@ -1,0 +1,25 @@
+{
+ "background_color": "#FFF1E5",
+ "description": "Your portfolio, performance and optimiser.",
+ "display": "standalone",
+ "icons": [
+  {
+   "purpose": "any",
+   "sizes": "192x192",
+   "src": "icon-192.png",
+   "type": "image/png"
+  },
+  {
+   "purpose": "any",
+   "sizes": "512x512",
+   "src": "icon-512.png",
+   "type": "image/png"
+  }
+ ],
+ "name": "Portfolio Lab",
+ "orientation": "any",
+ "scope": "./",
+ "short_name": "Portfolio",
+ "start_url": "./",
+ "theme_color": "#990F3D"
+}

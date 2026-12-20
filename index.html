@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="bdb4fc940cee"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
 /* ui2.css - "Pink Paper": an editorial, financial-newspaper look. Salmon paper, hairline rules instead of boxes, Georgia headlines,
    Charter figures, oxford-blue portfolio line, claret accents; dark mode is "slate" (warm off-white ink on blue-grey).
    Three pages locked to the screen. Theme: system by default; <html data-theme="dark|light"> forces one. ASCII only. */
@@ -387,6 +387,7 @@ DARK {
 .x-asof { position: absolute; z-index: 2; top: 5px; right: 20px; display: flex; gap: 10px; align-items: center; font-size: 11px; line-height: 16px; color: var(--ink3); pointer-events: none; white-space: nowrap; }
 .x-asof b { color: var(--ink2); font-weight: 600; }
 .x-asof .x-chip { height: 16px; padding: 0 6px; font-size: 10px; }
+.x-asof .x-build { opacity: 0.7; }
 .x-mbar, .x-drawer-scrim { display: none; }
 .x-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 10px; background: var(--page-bg); border-right: 2px solid var(--rule); }
 .x-brand { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; padding: 6px 8px 14px; margin-bottom: 8px; border-bottom: 1px solid var(--sep); }
@@ -2675,7 +2676,7 @@ html[data-look="sand"][data-theme="dark"] {
  *   portfolioVolatility(cov, w)           -> sqrt(w'Sw) (matrix cov, array w).
  * 4. THE DIAL (history in, weights objects out)
  *   LEVELS = {aggressive: 0.14, growth: 0.11, balanced: 0.09, cautious: 0.06}
- *   covariance(history, ids, minMonths=120)       -> cov object, ANNUALISED (x12) Ledoit-Wolf-on-correlations covariance of
+ *   covariance(history, ids, minMonths=120, crash)  (crash optional: {market, share, extra}, see crashRows) -> cov object, ANNUALISED (x12) Ledoit-Wolf-on-correlations covariance of
  *                                                    the ids over their estimation window (>= 2 ids, sorted id order).
  *   portfolioVol(weights, cov)                    -> sqrt(w'Cw) for a weights object and a cov object.
  *   blend(growthW, defensiveW, a)                 -> weights object a*growth + (1-a)*defensive (sorted keys, sums to 1).
@@ -4058,12 +4059,63 @@ html[data-look="sand"][data-theme="dark"] {
         return minMonths;
     }
 
-    function covariance(history, ids, minMonths) {
+    // CRASH-AWARE correlations (optional; the default path above is the Python oracle's). In the months the market fell most, regions and sectors fall together,
+    // which a whole-history estimate averages away. crash = {market: sleeve id, share: the worst share of months (0.15), extra: how many more times they count (1)}:
+    // the correlations come from the rows with those months repeated `extra` times; every sleeve's own volatility stays the whole-history one, so a risk level
+    // keeps its meaning. null when the market sleeve has no return in every month of the window (then the plain estimate is used).
+    function crashRows(history, window, crash) {
+        var col = crash && history.data[crash.market];
+        if (!col) {
+            return null;
+        }
+        var off = history.months.length - window.months.length;
+        var n = window.rows.length;
+        var m = [];
+        var t;
+        for (t = 0; t < n; t++) {
+            if (!present(col[off + t])) {
+                return null;
+            }
+            m.push(col[off + t]);
+        }
+        var share = crash.share === undefined ? 0.15 : crash.share;
+        var extra = crash.extra === undefined ? 1 : Math.max(0, Math.floor(crash.extra));
+        var k = Math.min(n, Math.max(1, Math.ceil(share * n)));
+        var order = m.map(function (v, i) {
+            return i;
+        }).sort(function (a, b) {
+            return m[a] - m[b] || a - b;
+        });
+        var rows = window.rows.slice();
+        for (var r = 0; r < extra; r++) {
+            for (t = 0; t < k; t++) {
+                rows.push(window.rows[order[t]]);
+            }
+        }
+        return rows;
+    }
+
+    function crashAwareCov(history, window, crash) {
+        var base = ledoitWolfCorr(window.rows).cov;
+        var more = crashRows(history, window, crash);
+        if (more === null) {
+            return base;
+        }
+        var sigma = toCorr(base).sigma;
+        var corr = toCorr(ledoitWolfCorr(more).cov).corr;
+        return base.map(function (row, i) {
+            return row.map(function (v, j) {
+                return i === j ? v : sigma[i] * sigma[j] * corr[i][j];
+            });
+        });
+    }
+
+    function covariance(history, ids, minMonths, crash) {
         ids = checkedIds(ids, 2);
         minMonths = checkedMinMonths(minMonths);
         var order = sortedCopy(ids);
         var window = estimationWindow(history, order, minMonths);
-        var monthly = ledoitWolfCorr(window.rows).cov;
+        var monthly = crash ? crashAwareCov(history, window, crash) : ledoitWolfCorr(window.rows).cov;
         return {ids: order, matrix: monthly.map(function (row) {
             return row.map(function (v) {
                 return 12 * v;
@@ -4247,6 +4299,7 @@ html[data-look="sand"][data-theme="dark"] {
         }
         var canonical = sortedCopy(ids);
         var rows = null;
+        var win = null;
         if (method === 'ew') {
             var months = checkHistoryIds(history, canonical);
             var last = months.length - 1;
@@ -4256,7 +4309,8 @@ html[data-look="sand"][data-theme="dark"] {
                 }
             });
         } else {
-            rows = estimationWindow(history, canonical, minMonths).rows;
+            win = estimationWindow(history, canonical, minMonths);
+            rows = win.rows;
         }
         var out = {};
         if (canonical.length === 1) {
@@ -4268,7 +4322,7 @@ html[data-look="sand"][data-theme="dark"] {
         if (method === 'ew') {
             weights = equalWeight(canonical.length);
         } else {
-            weights = solve(method, ledoitWolfCorr(rows).cov, maxWeight);
+            weights = solve(method, options.crash ? crashAwareCov(history, win, options.crash) : ledoitWolfCorr(rows).cov, maxWeight);
         }
         var clean = weights.map(function (x) {
             return Math.max(0.0, x);
@@ -4293,9 +4347,9 @@ html[data-look="sand"][data-theme="dark"] {
     function blockInputs(history, growthIds, defensiveIds, method, options) {
         options = options || {};
         var minMonths = checkedMinMonths(options.minMonths);
-        var growth = blockWeights(history, growthIds, method, {maxWeight: 1.0, minMonths: minMonths});
-        var defensive = blockWeights(history, defensiveIds, method, {maxWeight: 1.0, minMonths: minMonths});
-        var cov = covariance(history, growthIds.concat(defensiveIds), minMonths);
+        var growth = blockWeights(history, growthIds, method, {maxWeight: 1.0, minMonths: minMonths, crash: options.crash});
+        var defensive = blockWeights(history, defensiveIds, method, {maxWeight: 1.0, minMonths: minMonths, crash: options.crash});
+        var cov = covariance(history, growthIds.concat(defensiveIds), minMonths, options.crash);
         return {growth: growth, defensive: defensive, cov: cov};
     }
 
@@ -5120,6 +5174,8 @@ html[data-look="sand"][data-theme="dark"] {
           'more_risk' (the proposal takes more risk than today: nothing trimmed), 'nodata' (too little history to judge: the full proposal).
    Also: gainFull, gainRec (bad-year improvement after tax, as a fraction), movedFull/movedRec and soldFull/soldRec (shares of the portfolio),
    curve [{x: money moved, y: gain}], capVol, months.
+   caps [shares of the portfolio] -> byCap [{cap, sold, moved, gain (bad-year, after tax), tax (pounds of CGT), vol}]: the outcome if selling stopped at each limit
+   (the path is greedy and does not depend on the limit), with nowVol, fullVol and fullTax (pounds) for the ends.
 */
 (function (root, factory) {
   "use strict";
@@ -5179,7 +5235,9 @@ html[data-look="sand"][data-theme="dark"] {
     function saleGain(k, a) { var f = tax[k]; if (!f) { return 0; } return Math.max(0, a - Math.max(0, (f.free || 0) - soldBy[k])) * (f.gr || 0); }
     function weights() { var w = {}; keys.forEach(function (k) { w[k] = (v[k] + pool * (cur[k] || 0)) / T2; }); return w; }
     function net(g) { return sc.p5(weights(), capVol) - base - tax_(g) / T2; }
-    function snap(path) { path.push({ x: bought / T2, sold: sold / total, net: net(gains), w: weights() }); }
+    function copy(o) { var c = {}; Object.keys(o).forEach(function (k) { c[k] = o[k]; }); return c; }
+    function snap(path) { path.push({ x: bought / T2, sold: sold / total, net: net(gains), w: weights(), st: { v: copy(v), soldBy: copy(soldBy), pool: pool, bought: bought, sold: sold, gains: gains } }); }
+    function load(st) { v = copy(st.v); soldBy = copy(st.soldBy); pool = st.pool; bought = st.bought; sold = st.sold; gains = st.gains; }
 
     var fullGains = 0; keys.forEach(function (k) { var ex = v[k] - tv[k]; if (ex > 0) { fullGains += (function () { var f = tax[k]; return f ? Math.max(0, ex - (f.free || 0)) * (f.gr || 0) : 0; })(); } });
     var movedFull = keys.reduce(function (t, k) { return t + Math.max(0, tv[k] - v[k]); }, 0) / T2, soldFull = keys.reduce(function (t, k) { return t + Math.max(0, v[k] - tv[k]); }, 0) / total;
@@ -5202,22 +5260,25 @@ html[data-look="sand"][data-theme="dark"] {
     afterNew = path.length - 1;
 
     // 2) sales and purchases toward the proposal, the best gain per pound first (cheapest tax first when more risk was asked for)
-    guard = 0;
-    while (sold < sellCap - DUST && guard++ < 2000) {
+    function sellLoop(limit, record) {
+    var guard = 0;
+    while (sold < limit - DUST && guard++ < 2000) {
       var nowNet = net(gains), pick = null;
       keys.forEach(function (s) {
         var ex = v[s] - tv[s]; if (ex <= DUST) { return; }
         keys.forEach(function (d) {
           var def = tv[d] - v[d]; if (d === s || def <= DUST) { return; }
-          var a = Math.min(ex, def, step, sellCap - sold); if (a <= DUST) { return; }
+          var a = Math.min(ex, def, step, limit - sold); if (a <= DUST) { return; }
           var g = saleGain(s, a); v[s] -= a; v[d] += a; var nt = net(gains + g); v[s] += a; v[d] -= a;
           var score = moreRisk ? -tax_(gains + g) / a + def / (T2 * 1e6) : (nt - nowNet) / a;
           if (!pick || score > pick.score + 1e-15) { pick = { s: s, d: d, a: a, g: g, score: score }; }
         });
       });
       if (!pick) { break; }
-      v[pick.s] -= pick.a; v[pick.d] += pick.a; soldBy[pick.s] += pick.a; sold += pick.a; bought += pick.a; gains += pick.g; snap(path);
+      v[pick.s] -= pick.a; v[pick.d] += pick.a; soldBy[pick.s] += pick.a; sold += pick.a; bought += pick.a; gains += pick.g; if (record) { snap(path); }
     }
+    }
+    sellLoop(sellCap, true);
 
     var last = path.length - 1, reached = keys.every(function (k) { return Math.abs(v[k] - tv[k]) <= DUST * 2; }), state, at;
     if (moreRisk) { at = last; state = reached ? "more_risk" : "limited"; }
@@ -5231,7 +5292,12 @@ html[data-look="sand"][data-theme="dark"] {
     Object.keys(w).forEach(function (k) { if (w[k] > 1e-5) { weightsOut[k] = w[k]; sum += w[k]; } });          // under 1 pound in 100,000: dust
     Object.keys(weightsOut).forEach(function (k) { weightsOut[k] /= sum || 1; });
     var every = Math.max(1, Math.ceil(path.length / 40));
-    return out(state, { weights: weightsOut, gainFull: gainFull, gainRec: path[at].net, movedFull: movedFull, movedRec: path[at].x, soldFull: soldFull, soldRec: path[at].sold,
+    var byCap = (o.caps || []).map(function (c) {             // what each sell limit buys: the greedy path does not depend on the limit, which only decides where it stops, so branch from the path at the limit
+      var j = 0, i; for (i = 0; i < path.length; i++) { if (path[i].sold <= c + 1e-9) { j = i; } }
+      load(path[j].st); sellLoop(c * total, false);
+      return { cap: c, sold: sold / total, moved: bought / T2, gain: net(gains), tax: tax_(gains), vol: sc.vol(weights()) };
+    });
+    return out(state, { byCap: byCap, nowVol: sc.vol(cur), fullVol: sc.vol(target), fullTax: tax_(fullGains), total: total, weights: weightsOut, gainFull: gainFull, gainRec: path[at].net, movedFull: movedFull, movedRec: path[at].x, soldFull: soldFull, soldRec: path[at].sold,
       curve: path.filter(function (p, j) { return j % every === 0 || j === at || j === last; }).map(function (p) { return { x: p.x, y: p.net }; }), capVol: capVol, months: sc.months, moreRisk: moreRisk, base: base, pathEnd: path[last].net });
   }
 
@@ -5760,7 +5826,7 @@ html[data-look="sand"][data-theme="dark"] {
   var METHODS = [["erc", "Equal risk"], ["invvol", "Inverse volatility"], ["minvar", "Minimum variance"], ["maxdiv", "Maximum diversification"], ["hrp", "Hierarchical risk parity"], ["ew", "Equal weight"]];
 
   function PLXOpt2(X) {
-    var S = X.S, B = X.B, H = B.history, PY = B.python, CASH = B.constants.cash_sleeve, MIN = B.constants.min_months;
+    var S = X.S, B = X.B, H = B.history, PY = B.python, CASH = B.constants.cash_sleeve, MIN = B.constants.min_months, CRASH_MARKET = "eq_global_all_cap";
     var F = X.F, C = X.C, E = X.E, P = X.P, PL = X.PL, esc = X.esc, sleeveName = X.sleeveName, sleeveGroup = X.sleeveGroup, BCOLOR = X.BCOLOR, GROUPS = X.GROUPS;
     var kpi = X.kpi, card = X.card, chart = X.chart, seg = X.seg, acctByName = X.acctByName, acctChip = X.acctChip, taxFree = X.taxFree, newTotal = X.newTotal, benchName = X.benchName;
     function model() { return X.model(); }
@@ -5821,12 +5887,13 @@ html[data-look="sand"][data-theme="dark"] {
       return { weights: w, used: used, unused: unused };
     }
     function cashOnly() { return onlyHeld() && !!H.data[CASH]; }
+    function crash() { return S.opt.crash === false || !H.data[CRASH_MARKET] ? null : { market: CRASH_MARKET, share: 0.15, extra: 1 }; }      // correlations that count the worst months of world shares twice (engine.js crashRows)
     function solveSet(ids, strict) {                     // the method, tilts, risk level and cap on one set of sleeves -> {weights, flag, g, d, cov} or null (strict: null when the cap cannot hold)
       var o = S.opt, growth = ids.filter(isGrowth), defensive = ids.filter(function (k) { return !isGrowth(k); });
       if (!defensive.length && cashOnly()) { defensive = [CASH]; }                 // only equity held and nothing new allowed: cash is the safe part
       if (!growth.length || !defensive.length) { return null; }
       try {
-        var inp = E.blockInputs(H, growth, defensive, o.method, { minMonths: MIN });
+        var inp = E.blockInputs(H, growth, defensive, o.method, { minMonths: MIN, crash: crash() });
         var tilt = function (block) { var out = {}, t = 0; Object.keys(block).forEach(function (k) { out[k] = block[k] * (+o.pref[k] || 1); t += out[k]; }); Object.keys(out).forEach(function (k) { out[k] /= t; }); return out; };
         var g = tilt(inp.growth), d = tilt(inp.defensive), r = E.solveLevel(g, d, inp.cov, targetVol(), H.data[CASH] ? o.cash : 0, growth, CASH), w = r.weights;
         if (o.cap < 100) {
@@ -5858,20 +5925,40 @@ html[data-look="sand"][data-theme="dark"] {
       Object.keys(by).forEach(function (k) { out[k] = { free: by[k].free, gr: by[k].val > 0 ? by[k].gain / by[k].val : 0 }; });
       return out;
     }
-    function recommend(weights) {                        // keep the moves that buy a lower bad-year loss and leave the rest (worth.js) -> {weights, rec}
+    function recommend(weights, extra) {                 // keep the moves that buy a lower bad-year loss and leave the rest (worth.js) -> {weights, rec}; extra overrides worth.js options
       var o = S.opt, cur = currentWeights(), target = positive(weights), want = {}, rec = null;
       Object.keys(cur.w).concat(Object.keys(target)).forEach(function (k) { want[k] = 1; });
       if (H.data[CASH]) { want[CASH] = 1; }
       var list = Object.keys(want).filter(function (k) { return H.data[k]; });
       try {
         var adj = list.length >= 2 ? adjusted(list) : null;
-        rec = WO.recommend({ cur: cur.w, target: target, ids: adj ? adj.ids : [], rows: adj ? adj.rows : [], cashId: H.data[CASH] ? CASH : null, total: cur.total, newMoney: newTotal(), tax: taxTable(),
-          sellMax: o.newOnly ? 0 : +o.sellMax > 0 ? o.sellMax / 100 : null, minGain: o.moves === "full" ? -Infinity : 0.01, capture: o.moves === "full" ? Infinity : 0.8 });
+        var args = { cur: cur.w, target: target, ids: adj ? adj.ids : [], rows: adj ? adj.rows : [], cashId: H.data[CASH] ? CASH : null, total: cur.total, newMoney: newTotal(), tax: taxTable(),
+          sellMax: o.newOnly ? 0 : +o.sellMax > 0 ? o.sellMax / 100 : null, minGain: o.moves === "full" ? -Infinity : 0.01, capture: o.moves === "full" ? Infinity : 0.8 };
+        Object.keys(extra || {}).forEach(function (k) { args[k] = extra[k]; });
+        rec = WO.recommend(args);
       } catch (e) { rec = null; }
       return rec && rec.state !== "nodata" ? { weights: rec.weights, rec: rec } : { weights: target, rec: rec || { state: "nodata" } };
     }
+    var CAPS = [0, 0.05, 0.1, 0.2, 0.3, 0.5], capCache = {};
+    function capCurve() {                                // what each sell limit buys: bad-year gain after tax, risk and tax, from one unlimited run of the same path (worth.js caps)
+      var prop = proposal(); if (prop.error || !prop.rec || prop.rec.state === "nodata") { return null; }
+      var key = optCache.key; if (capCache.key === key) { return capCache.value; }
+      var raw = recommend(prop.fullWeights, { sellMax: null, minGain: -Infinity, capture: Infinity, caps: CAPS }).rec, value = null;
+      if (raw && raw.byCap && raw.byCap.length && raw.state !== "nodata") {
+        value = { caps: raw.byCap.filter(function (c) { return c.cap < raw.soldFull - 0.005 || c.cap === 0; }), nowVol: raw.nowVol, full: { sold: raw.soldFull, moved: raw.movedFull, gain: raw.gainFull, tax: raw.fullTax, vol: raw.fullVol } };
+        if (!value.caps.length) { value = null; }
+      }
+      capCache = { key: key, value: value }; return value;
+    }
+    function worthState() { return S.worthv || (S.worthv = { view: "moves", metric: "gain" }); }
+    function capMine(cv) {                               // the point of the curve that the Sell setting selects
+      var m = sellMode();
+      if (m === "any") { return cv.full; }
+      var want = m === "new" ? 0 : S.opt.sellMax / 100, hit = cv.caps.filter(function (c) { return Math.abs(c.cap - want) < 1e-9; })[0];
+      return hit || cv.full;
+    }
     function proposal() {
-      var key = JSON.stringify([S.version, S.opt.level, S.opt.custom, S.opt.method, S.opt.cap, S.opt.cash, S.opt.include, S.opt.pref, onlyHeld(), S.opt.auto, S.opt.moves, S.opt.newOnly, S.opt.sellMax, newTotal()]);
+      var key = JSON.stringify([S.version, S.opt.level, S.opt.custom, S.opt.method, S.opt.cap, S.opt.cash, S.opt.include, S.opt.pref, onlyHeld(), S.opt.auto, S.opt.moves, S.opt.newOnly, S.opt.sellMax, S.opt.crash, newTotal()]);
       if (optCache.key === key && optCache.value) { return optCache.value; }
       var o = S.opt, ids = candidates(), res, tilts = [], all = ids;
       if (!onlyHeld()) {                                 // step 1 runs on sleeves that do not overlap; each carve-out brings its regions along
@@ -5906,7 +5993,7 @@ html[data-look="sand"][data-theme="dark"] {
       w = positive(w);
       var c = w[CASH] || 0, ids = Object.keys(w).filter(function (k) { return k !== CASH; }).sort(), rest = {}, vol = null, st = null, p5 = null;
       ids.forEach(function (k) { rest[k] = w[k] / (1 - c || 1); });
-      try { vol = ids.length > 1 ? (1 - c) * E.portfolioVol(rest, E.covariance(H, ids, MIN)) : null; } catch (e) { vol = null; }
+      try { vol = ids.length > 1 ? (1 - c) * E.portfolioVol(rest, E.covariance(H, ids, MIN, crash())) : null; } catch (e) { vol = null; }
       try { st = E.portfolioStats(H, w, "annual"); } catch (e) { st = null; }
       try { var r = E.mixReturns(H, w, "annual"), sim = E.simulate({ monthly: r.returns, months: 12, paths: 3000, start: 1, blockLength: 12, seed: 3 }); p5 = sim.p5[11] - 1; } catch (e) { p5 = null; }
       var eq = Object.keys(w).reduce(function (t, k) { return t + (sleeveGroup[k] === "Equity" ? w[k] : 0); }, 0);
@@ -6207,14 +6294,27 @@ html[data-look="sand"][data-theme="dark"] {
       var r = prop.error ? null : prop.rec; if (!r || r.state === "nodata") { return ""; }
       return '<button type="button" class="x-chip' + (r.state === "leave" || r.state === "limited" ? " warn" : "") + '" data-act="sheet" data-arg="worth" title="Is it worth it?">' + esc(WORTH[r.state] || "") + (r.state === "leave" ? "" : " \u00b7 " + esc(pts(r.gainRec))) + " \u203a</button>";
     }
-    function worthSheet() {                              // the bad-year gain against the money moved, with Now, Recommended and the full proposal marked
+    var METRICS = [["gain", "Bad year"], ["vol", "Risk"], ["tax", "Tax"]];
+    function metricFmt(m, v) { return m === "gain" ? pts(v) : m === "vol" ? F.pct(v, 1) : F.gbpCompact(v); }
+    function worthSheet() {                              // the bad-year gain against the money moved, with Now, Recommended and the full proposal marked; or what each sell limit buys
       var prop = proposal(), r = prop.error ? null : prop.rec; if (!r) { return ""; }
+      var ws = worthState(), cv = r.state === "nodata" ? null : capCurve(), view = ws.view === "cap" && cv ? "cap" : "moves";
+      var views = cv ? seg("worth.view", [["moves", "Moves"], ["cap", "Sell limit"]], view, "sm") : "";
+      var row = function (a, b, c) { return "<tr><td>" + esc(a) + "</td><td>" + esc(b) + "</td><td>" + esc(c) + "</td></tr>"; };
+      var chartDiv = '<div class="x-body" style="padding:0"><div class="x-chart" style="inset:0" data-chart="sheet:worth" data-empty="Nothing to compare"></div></div>';
+      if (view === "cap") {
+        var mine = capMine(cv), mode = sellMode(), nm = mode === "new" ? "New money" : mode === "cap" ? "At most " + S.opt.sellMax + "%" : "No limit";
+        var top = Math.max.apply(null, cv.caps.map(function (c) { return c.gain; }).concat([cv.full.gain])), bestCap = cv.caps.filter(function (c) { return c.gain >= top - 0.0005; })[0];     // the smallest limit within 0.05 pt of the best
+        var best = bestCap ? (bestCap.cap === 0 ? "New money" : "At most " + F.pct(bestCap.cap, 0)) : "No limit", bp = bestCap || cv.full;
+        return '<div class="x-field"><span class="lab">By limit</span>' + views + seg("worth.metric", METRICS, ws.metric, "sm") + "</div>" + chartDiv +
+          '<table class="x-table"><tr><th></th><th>' + esc(nm) + "</th><th>Best \u00b7 " + esc(bestCap ? (bestCap.cap === 0 ? "new money" : F.pct(bestCap.cap, 0)) : "no limit") + "</th></tr>" + row("Bad-year gain, after tax", pts(mine.gain), pts(bp.gain)) + row("Risk", F.pct(mine.vol, 1), F.pct(bp.vol, 1)) +
+          row("Tax", F.gbpCompact(mine.tax), F.gbpCompact(bp.tax)) + row("Sold", F.pct(mine.sold, 0), F.pct(bp.sold, 0)) + "</table>";
+      }
       var share = r.movedFull > 0 ? Math.round(100 * r.movedRec / r.movedFull) : 0, of = r.gainFull > 0 ? Math.round(100 * r.gainRec / r.gainFull) : 0;
       var why = { leave: "Under 1 pt of bad-year gain: only new money moves.", trim: of + "% of the gain for " + share + "% of the money moved.", full: "Every move is worth making.",
         limited: "Your sell limit stops it short of the proposal.", more_risk: "The proposal takes more risk than today: no move is cut.", nodata: "Too little history to test the moves." }[r.state] || "";
-      var row = function (a, b, c) { return "<tr><td>" + esc(a) + "</td><td>" + esc(b) + "</td><td>" + esc(c) + "</td></tr>"; };
-      var chart = r.state === "nodata" ? "" : '<div class="x-body" style="padding:0"><div class="x-chart" style="inset:0" data-chart="sheet:worth" data-empty="Nothing to compare"></div></div>';
-      return '<div class="x-field"><span class="lab">' + esc(why) + "</span>" + seg("opt.moves", [["rec", "Worth it"], ["full", "All moves"]], S.opt.moves === "full" ? "full" : "rec", "sm") + "</div>" + (chart || "<div></div>") +
+      var chart = r.state === "nodata" ? "" : chartDiv;
+      return '<div class="x-field"><span class="lab">' + esc(why) + "</span>" + views + seg("opt.moves", [["rec", "Worth it"], ["full", "All moves"]], S.opt.moves === "full" ? "full" : "rec", "sm") + "</div>" + (chart || "<div></div>") +
         '<table class="x-table"><tr><th></th><th>' + (o_label(r)) + "</th><th>All moves</th></tr>" +
         (r.state === "nodata" ? "" : row("Bad-year gain, after tax", pts(r.gainRec), pts(r.gainFull)) + row("Money moved", F.pct(r.movedRec, 0), F.pct(r.movedFull, 0)) + row("Sold", F.pct(r.soldRec, 0), F.pct(r.soldFull, 0))) + "</table>";
     }
@@ -6346,7 +6446,7 @@ html[data-look="sand"][data-theme="dark"] {
       if (prop.error) { return out; }
       var ids = prop.ids.slice().sort();
       try {
-        var rows = E.estimationRows(H, ids), mu = ids.map(function (k, j) { return rows.rows.reduce(function (t, r) { return t + r[j]; }, 0) / rows.rows.length * 12; }), cov = E.covariance(H, ids, MIN);
+        var rows = E.estimationRows(H, ids), mu = ids.map(function (k, j) { return rows.rows.reduce(function (t, r) { return t + r[j]; }, 0) / rows.rows.length * 12; }), cov = E.covariance(H, ids, MIN, crash());
         var muOf = function (w) { return ids.reduce(function (t, k, j) { return t + (w[k] || 0) * mu[j]; }, 0) + (w[CASH] || 0) * cashMu(); };
         var volOf = function (w) { var c = w[CASH] || 0, rest = {}; ids.forEach(function (k) { rest[k] = (w[k] || 0) / (1 - c || 1); }); return (1 - c) * E.portfolioVol(rest, cov); };
         var rp = E.randomPortfolios(cov.matrix, mu, big ? 2500 : 1200, 7, 1);
@@ -6358,7 +6458,16 @@ html[data-look="sand"][data-theme="dark"] {
           xfmt: function (v) { return F.pct(v, 0); }, yfmt: function (v) { return F.pct(v, 0); }, xLabel: "Risk", yLabel: "Return a year",
           legend: [{ label: "Best mixes for each risk", color: "var(--c-port)" }, { label: "Random mixes", color: "var(--c-fund)", box: true }] }];
       } catch (e) { /* leave the tile empty */ }
-      if (big && prop.rec && prop.rec.curve && prop.rec.curve.length > 1 && prop.rec.state !== "nodata") {
+      var cvv = big && worthState().view === "cap" ? capCurve() : null;
+      if (cvv) {                                         // what each sell limit buys, for the measure chosen
+        var mt = worthState().metric, val = function (c) { return c[mt]; }, mine = capMine(cvv), isMine = function (c) { return c === mine; };
+        var pt = function (c, label) { return { label: label, x: c.sold, y: val(c), color: isMine(c) ? "var(--c-port)" : "var(--c-ftse100)", big: isMine(c) }; };
+        var dots = cvv.caps.map(function (c) { return pt(c, c.cap === 0 ? "New money" : F.pct(c.cap, 0)); }).concat([pt(cvv.full, "No limit")]);
+        var now0 = mt === "vol" ? cvv.nowVol : 0;                 // today's mix: no gain, no tax, today's risk; drawn only when new money moves it
+        if (Math.abs(now0 - val(cvv.caps[0])) > 1e-9) { dots.unshift({ label: "Now", x: 0, y: now0, color: "var(--c-cur)", hollow: true, big: true }); }
+        out.worth = ["scatter", { curve: dots.filter(function (d) { return d.label !== "Now"; }).map(function (d) { return { x: d.x, y: d.y }; }), points: dots,
+          xfmt: function (v) { return F.pct(v, 0); }, yfmt: function (v) { return mt === "gain" ? F.signedPct(v, 1) : metricFmt(mt, v); }, xLabel: "Sold", yLabel: mt === "gain" ? "Bad-year gain" : mt === "vol" ? "Risk" : "Tax" }];
+      } else if (big && prop.rec && prop.rec.curve && prop.rec.curve.length > 1 && prop.rec.state !== "nodata") {
         var rr = prop.rec;
         out.worth = ["scatter", { curve: rr.curve, points: [{ label: "Now", x: 0, y: 0, color: "var(--c-cur)", hollow: true, big: true }, { label: o_label(rr), x: rr.movedRec, y: rr.gainRec, color: "var(--c-port)", big: true },
           { label: "All moves", x: rr.movedFull, y: rr.gainFull, color: "var(--c-ftse100)" }], xfmt: function (v) { return F.pct(v, 0); }, yfmt: function (v) { return F.signedPct(v, 1); }, xLabel: "Money moved", yLabel: "Bad-year gain" }];
@@ -6402,11 +6511,11 @@ html[data-look="sand"][data-theme="dark"] {
     function proxyPoint(w) {
       try { var ids = Object.keys(w).filter(function (k) { return w[k] > 1e-6 && k !== CASH; }).sort(), rows = E.estimationRows(H, ids), c = w[CASH] || 0;
         var mu = ids.reduce(function (t, k, j) { return t + w[k] * rows.rows.reduce(function (a, r) { return a + r[j]; }, 0) / rows.rows.length * 12; }, 0) + c * cashMu();
-        var vol = ids.length > 1 ? (1 - c) * E.portfolioVol(positive(Object.keys(w).filter(function (k) { return k !== CASH; }).reduce(function (o, k) { o[k] = w[k]; return o; }, {})), E.covariance(H, ids, MIN)) : (function () { var s = E.portfolioStats(H, w, "monthly"); return s.stats ? s.stats.vol : null; })();
+        var vol = ids.length > 1 ? (1 - c) * E.portfolioVol(positive(Object.keys(w).filter(function (k) { return k !== CASH; }).reduce(function (o, k) { o[k] = w[k]; return o; }, {})), E.covariance(H, ids, MIN, crash())) : (function () { var s = E.portfolioStats(H, w, "monthly"); return s.stats ? s.stats.vol : null; })();
         return vol === null ? null : { x: vol, y: mu }; } catch (e) { return null; }
     }
 
-    return { worthSheet: worthSheet, tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
+    return { worthSheet: worthSheet, worthState: worthState, tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
       sleeveNow: sleeveNow, platformKey: platformKey, onPlatform: onPlatform, confirmedOn: confirmedOn, dealingFee: dealingFee, isEtf: isEtf, consolidating: consolidating, parts: parts, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet,
       flowPieces: flowPieces, flowSpec: flowSpec, flowBar: flowBar };
   }
@@ -7377,7 +7486,8 @@ html[data-look="sand"][data-theme="dark"] {
       var pr = O.proposal(), unused = {}; (pr.dropped || []).forEach(function (k) { unused[k] = true; });
       var by = {}; list.forEach(function (s) { var g = X.sleeveGroup[s.id] || "Equity"; (by[g] = by[g] || []).push(s); });
       var top = '<div class="x-prefs-top"><div class="x-field"><label for="o-hold2">Only funds I hold</label><input id="o-hold2" type="checkbox" class="x-switch" data-act="opt.holdOnly"' + (O.onlyHeld() ? " checked" : "") + "></div>" +
-        '<div class="x-field"><label for="o-auto">Let it choose sleeves</label><input id="o-auto" type="checkbox" class="x-switch" data-act="opt.auto"' + (S.opt.auto ? " checked" : "") + "></div></div>";
+        '<div class="x-field"><label for="o-auto">Let it choose sleeves</label><input id="o-auto" type="checkbox" class="x-switch" data-act="opt.auto"' + (S.opt.auto ? " checked" : "") + "></div>" +
+        '<div class="x-field"><label for="o-crash">Count market falls double</label><input id="o-crash" type="checkbox" class="x-switch" data-act="opt.crash"' + (S.opt.crash !== false ? " checked" : "") + "></div></div>";
       return top + X.GROUPS.filter(function (g) { return by[g[0]]; }).map(function (g) {
         return '<div class="x-sec">' + esc(g[0]) + '</div><div class="x-prefs">' + by[g[0]].map(function (s) {
           var on = S.opt.include[s.id] === false ? false : !!(S.opt.include[s.id] || held[s.id]), p = String(S.opt.pref[s.id] || 1), id = "pf-" + s.id;
@@ -7610,7 +7720,7 @@ html[data-look="sand"][data-theme="dark"] {
     var S = {
       page: "performance", range: "ALL", mode: "pct", benches: { sp500: true, ftse100: true, global: false, sixty_forty: false }, hl: null, hidden: {}, sheet: null, pop: null,
       tiles: { risk: "dd", rets: "month", expo: "asset", hold: "gain" }, theme: theme, look: look,
-      opt: { level: Opt.LEVELS.filter(function (l) { return l[0] === PY.level; })[0] ? PY.level : "growth", custom: 0.1, method: PY.base_method || "erc", cap: 40, cash: 0, band: 2, moves: "rec", newOnly: false, sellMax: 0, newMoney: {}, holdOnly: null, auto: true,
+      opt: { level: Opt.LEVELS.filter(function (l) { return l[0] === PY.level; })[0] ? PY.level : "growth", custom: 0.1, method: PY.base_method || "erc", cap: 40, cash: 0, band: 2, moves: "rec", newOnly: false, sellMax: 0, crash: true, newMoney: {}, holdOnly: null, auto: true,
         include: {}, pref: {}, view: "history" }, flow: { mix: "flow", lens: "sleeve", acct: "" },
       hold: { platform: pf.platforms.length ? pf.platforms[0].name : null, fund: null }, nf: {}, fit: { funds: 10, contrib: 8 }, dirty: false, version: 0
     };
@@ -7691,14 +7801,15 @@ html[data-look="sand"][data-theme="dark"] {
       while (new Date(day).getUTCDay() === 0 || new Date(day).getUTCDay() === 6) { day -= 86400000; }
       var guess = day + 22 * 3600000; return guess - londonOffsetMs(guess - londonOffsetMs(guess));
     }
-    function asOf() {                                    // how recent every figure on the page is: the last price day, and when those prices were downloaded
-      var pfo = B.portfolio, t = Date.parse(pfo.fetched || ""), now = (env.now || Date.now)(), out = '<span>Prices to <b>' + esc(C.dateLabel(pfo.as_of, true)) + "</b></span>";
-      if (!isNaN(t)) {
-        var d = new Date(t), hrs = Math.max(0, (now - t) / 3600000), current = t >= lastClose(now);     // fetched after the latest close: nothing newer exists, however long ago that was
+    function asOf() {                                    // how recent every figure on the page is: the last price day, and when the prices were last checked
+      var pfo = B.portfolio, chk = Date.parse(pfo.checked || ""), t = isNaN(chk) ? Date.parse(pfo.fetched || "") : chk, now = (env.now || Date.now)(), out = '<span>Prices to <b>' + esc(C.dateLabel(pfo.as_of, true)) + "</b></span>";
+      if (!isNaN(t)) {                                   // checked: the last run that found every price current (a quiet weekend fetches nothing, so only this moves); else the oldest download
+        var d = new Date(t), hrs = Math.max(0, (now - t) / 3600000), current = t >= lastClose(now);     // after the latest close: nothing newer exists, however long ago that was
         var age = current ? "up to date" : hrs < 1 ? "just now" : hrs < 48 ? Math.round(hrs) + " h ago" : Math.round(hrs / 24) + " days ago";
-        out += "<span>Updated " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " \u00b7 " + age + "</span>" + (current ? "" : '<span class="x-chip warn">Update due</span>');
+        out += "<span>" + (isNaN(chk) ? "Updated " : "Checked ") + d.getDate() + " " + MONTHS[d.getMonth()] + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " \u00b7 " + age + "</span>" + (current ? "" : '<span class="x-chip warn">Update due</span>');
       }
-      return '<div class="x-asof" role="status">' + out + "</div>";
+      var meta = typeof document !== "undefined" && document.querySelector ? document.querySelector('meta[name="plx-build"]') : null, build = meta ? String(meta.getAttribute("content") || "").slice(0, 8) : "";
+      return '<div class="x-asof" role="status">' + out + (build ? '<span class="x-build" title="The code this page is running">Build ' + esc(build) + "</span>" : "") + "</div>";
     }
     function mbar() {                                    // phones only (CSS): the page name and the unsaved mark
       var name = PAGES.filter(function (p) { return p[0] === S.page; })[0][1];
@@ -8108,7 +8219,10 @@ html[data-look="sand"][data-theme="dark"] {
         case "opt.money": var nv = numIn(value); if (nv !== null && acctByName(arg)) { o.newMoney[arg] = nv; } return "full";
         case "opt.holdOnly": o.holdOnly = !!d.checked; return "full";
         case "opt.auto": o.auto = !!d.checked; return "full";
+        case "opt.crash": o.crash = !!d.checked; return "full";
         case "opt.view": o.view = arg; return "full";
+        case "worth.view": O.worthState().view = arg === "cap" ? "cap" : "moves"; return "full";
+        case "worth.metric": O.worthState().metric = /^(gain|vol|tax)$/.test(arg) ? arg : "gain"; return "full";
         case "flow.mix": S.flow.mix = arg; return "full";
         case "flow.lens": S.flow.lens = arg; return "full";
         case "flow.acct": S.flow.acct = value; return "full";
