@@ -7680,11 +7680,23 @@ html[data-look="sand"][data-theme="dark"] {
       }).join("") + '<button type="button" data-act="nav.menu" aria-pressed="' + !!S.drawer + '">' + ICONS.menu + "<span>More</span>" + ((S.dirty || S.planDirty) ? "<i></i>" : "") + "</button></nav>";
     }
     var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function londonOffsetMs(ms) {                         // how far London clocks are ahead of UTC at this instant (0 in winter, 1 h in summer)
+      var f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour12: false, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(ms)), g = {};
+      f.forEach(function (p) { g[p.type] = +p.value; });
+      return Date.UTC(g.year, g.month - 1, g.day, g.hour % 24, g.minute, g.second) - Math.floor(ms / 1000) * 1000;
+    }
+    function lastClose(ms) {                              // as data/prices.py price_boundary: the latest weekday 22:00 London time at or before ms, when no newer price can exist
+      var local = new Date(ms + londonOffsetMs(ms)), day = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+      if (local.getUTCHours() < 22) { day -= 86400000; }
+      while (new Date(day).getUTCDay() === 0 || new Date(day).getUTCDay() === 6) { day -= 86400000; }
+      var guess = day + 22 * 3600000; return guess - londonOffsetMs(guess - londonOffsetMs(guess));
+    }
     function asOf() {                                    // how recent every figure on the page is: the last price day, and when those prices were downloaded
-      var pfo = B.portfolio, t = Date.parse(pfo.fetched || ""), now = Date.now(), out ='<span>Prices to <b>' + esc(C.dateLabel(pfo.as_of, true)) + "</b></span>";
+      var pfo = B.portfolio, t = Date.parse(pfo.fetched || ""), now = (env.now || Date.now)(), out = '<span>Prices to <b>' + esc(C.dateLabel(pfo.as_of, true)) + "</b></span>";
       if (!isNaN(t)) {
-        var d = new Date(t), hrs = Math.max(0, (now - t) / 3600000), age = hrs < 1 ? "just now" : hrs < 48 ? Math.round(hrs) + " h ago" : Math.round(hrs / 24) + " days ago";
-        out += "<span>Updated " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " \u00b7 " + age + "</span>" + (hrs > 48 ? '<span class="x-chip warn">Old</span>' : "");
+        var d = new Date(t), hrs = Math.max(0, (now - t) / 3600000), current = t >= lastClose(now);     // fetched after the latest close: nothing newer exists, however long ago that was
+        var age = current ? "up to date" : hrs < 1 ? "just now" : hrs < 48 ? Math.round(hrs) + " h ago" : Math.round(hrs / 24) + " days ago";
+        out += "<span>Updated " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " \u00b7 " + age + "</span>" + (current ? "" : '<span class="x-chip warn">Update due</span>');
       }
       return '<div class="x-asof" role="status">' + out + "</div>";
     }
