@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="148a21a72236"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="34d0b5123890"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
 /* ui2.css - "Pink Paper": an editorial, financial-newspaper look. Salmon paper, hairline rules instead of boxes, Georgia headlines,
    Charter figures, oxford-blue portfolio line, claret accents; dark mode is "slate" (warm off-white ink on blue-grey).
    Three pages locked to the screen. Theme: system by default; <html data-theme="dark|light"> forces one. ASCII only. */
@@ -133,6 +133,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .x-table th { height: 24px; color: var(--ink3); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; }
 .x-table th:first-child, .x-table td:first-child { text-align: left; }
 .x-table tr.sel td { background: var(--accent-soft); }
+.x-table tr.past td { color: var(--ink3); } .x-table tr.x-pasthead { cursor: pointer; } .x-table tr.x-pasthead td { text-align: left; color: var(--ink2); font-weight: 600; }
 .x-table tr[data-act] { cursor: pointer; }
 
 /* ---------- controls */
@@ -196,6 +197,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .x-wfoot { display: grid; gap: 4px; min-width: 0; } .x-wnote { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ink2); font-size: 12px; line-height: 16px; min-height: 32px; overflow: hidden; }
 .x-wnote .t { flex: 1; min-width: 0; } .x-wnote .x-btn, .x-wnote .x-chip { flex: none; } .x-wnote .x-btn { height: 28px; padding: 0 12px; font-size: 12px; }
 .x-sheet-body > .x-body.x-wchart { flex: 1; height: auto; min-height: 0; }      /* on a phone every chart body in a sheet is 58vh: this one takes only what the caption and table leave */
+.x-mnote { color: var(--ink3); font-size: 12px; line-height: 16px; min-height: 32px; padding: 2px 0 6px; }      /* two lines reserved: choosing another method never moves what is below */
 .x-wempty { display: flex; align-items: center; justify-content: center; min-height: 0; color: var(--ink3); font-size: 13px; text-align: center; padding: 0 16px; }
 .x-wtable th, .x-wtable td { padding: 0 6px; } .x-wtable th { letter-spacing: 0.02em; text-transform: none; font-size: 11.5px; } .x-wtable col.k { width: 38%; }
 .c-val { fill: var(--ink); font: 13px var(--font-num); }
@@ -837,6 +839,36 @@ html, body, button, a, input, select, label, .x-row, .x-kpi, .x-tag, [data-act] 
 /* the price-date strip sits above the page, in the top padding */
 html[data-look] .x-content > .x-page { padding-top: 26px; }
 @media (max-width: 699px), (max-height: 520px) { html[data-look] .x-content > .x-page { padding-top: 8px; } }
+
+/* ---------------------------------------------------------------- the Briefing tab */
+.pg-brief { grid-template-rows: minmax(0, 1fr); }
+.pg-brief .main { display: grid; grid-template-columns: 336px minmax(0, 1fr); gap: 14px; min-height: 0; }
+.pg-brief .col { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; min-height: 0; }
+.pg-brief .col > .x-card:first-child { max-height: 100%; }
+.pg-brief .x-pane { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.x-bstate { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 8px; } .x-bstate b { font-size: 15px; } .x-bstate .muted { font-size: 12px; }
+.x-bbtns { display: flex; gap: 8px; padding: 0 0 8px; } .x-bbtns .x-btn { flex: 1; min-width: 0; justify-content: center; }
+.x-prior { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 0; border: 0; border-top: 1px solid var(--sep); background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.x-prior:first-child { border-top: 0; } .x-prior .two { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.x-prior .two span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .x-prior .sub { font-size: 12px; color: var(--ink3); }
+.x-btab { table-layout: fixed; width: 100%; font-size: 13px; } .x-btab col.n { width: 68px; }
+.x-btab th, .x-btab td { height: auto; padding: 5px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; vertical-align: top; }
+.x-btab td.r { white-space: nowrap; } .x-btab .two { display: flex; flex-direction: column; align-items: flex-end; } .x-btab .sub { font-size: 11px; color: var(--ink3); }
+.x-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; min-height: 160px; text-align: center; padding: 0 20px; }
+@media (max-width: 699px), (max-height: 520px) {
+  .x-tabs { grid-template-columns: repeat(5, 1fr); }
+  .x-tabs button { font-size: 10px; min-width: 0; } .x-tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .x-page.pg-brief { display: flex; flex-direction: column; }
+  .pg-brief .main, .pg-brief .col { display: flex; flex-direction: column; gap: 22px; }
+  .pg-brief .x-card { height: auto; } .pg-brief .x-card.x-bempty { display: none; } .pg-brief .x-pane { overflow: visible; flex: none; } .pg-brief .x-empty { height: auto; min-height: 120px; padding: 18px 20px; }
+}
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 521px) { .pg-brief .main { grid-template-columns: 300px minmax(0, 1fr); } }
+/* the holdings table on a mid-width screen (an 11-inch iPad is 1180 px): too narrow for seven columns, so the phone's four (fund, value, return, details) */
+@media (min-width: 700px) and (max-width: 1300px) {
+  .x-ftab { table-layout: auto; } .x-ftab col { width: auto !important; }
+  .x-ftab th:nth-child(2), .x-ftab td:nth-child(2), .x-ftab th:nth-child(3), .x-ftab td:nth-child(3), .x-ftab th:nth-child(4), .x-ftab td:nth-child(4) { display: none; }
+  .x-ftab td:first-child { white-space: normal; line-height: 1.25; padding-top: 6px; padding-bottom: 6px; }
+}
 
 /* looks.css - written by portfolio_lab/tools/make_looks.py from its LOOKS table; do not edit by hand. */
 
@@ -5834,6 +5866,9 @@ html[data-look="sand"][data-theme="dark"] {
 
   var BPROXY = { sp500: { eq_us_large: 1 }, ftse100: { eq_uk_large: 1 }, global: { eq_global_all_cap: 1 }, sixty_forty: { eq_global_all_cap: 0.6, bd_global_aggregate_gbp_hedged: 0.4 } };
   var LEVELS = [["cautious", 0.06], ["balanced", 0.09], ["growth", 0.11], ["aggressive", 0.14]];
+  var METHOD_NOTE = { erc: "Every sleeve adds the same amount of risk, so steadier sleeves get more money.", invvol: "Less money in the more volatile sleeves; ignores how sleeves move together.",
+    minvar: "Finds the mix with the smallest swings overall; can lean heavily on a few steady sleeves.", maxdiv: "Favours sleeves that behave differently from each other, to get the most from diversifying.",
+    hrp: "Groups similar sleeves, then shares risk across the groups; steadier than minimum variance.", ew: "The same amount in every sleeve; takes no account of risk." };
   var METHODS = [["erc", "Equal risk"], ["invvol", "Inverse volatility"], ["minvar", "Minimum variance"], ["maxdiv", "Maximum diversification"], ["hrp", "Hierarchical risk parity"], ["ew", "Equal weight"]];
 
   function PLXOpt2(X) {
@@ -6360,6 +6395,7 @@ html[data-look="sand"][data-theme="dark"] {
         '<div class="x-sec">Risk \u00b7 ' + esc(lvName) + flag + "</div>" + seg("opt.level", lv, o.level, "sm full") +
         (o.level === "custom" ? '<div class="x-field"><span class="lab">Yearly swings</span>' + stepper("opt.custom", F.pct(o.custom, 1)) + "</div>" : "") +
         '<div class="x-sec">Method</div><div class="x-field"><span class="lab">Weighting</span><select class="x-select" data-act="opt.method">' + METHODS.map(function (mm) { return '<option value="' + mm[0] + '"' + (mm[0] === o.method ? " selected" : "") + ">" + esc(mm[1]) + "</option>"; }).join("") + "</select></div>" +
+        '<div class="x-mnote">' + esc(METHOD_NOTE[o.method] || "") + "</div>" +
         '<div class="x-field"><label for="o-hold">Only funds I hold</label><input id="o-hold" type="checkbox" class="x-switch" data-act="opt.holdOnly"' + (onlyHeld() ? " checked" : "") + "></div>" +
         '<div class="x-field"><span class="lab">Largest sleeve</span>' + stepper("opt.cap", o.cap >= 100 ? "Any" : o.cap + "%") + "</div>" +
         '<div class="x-field"><span class="lab">Cash</span>' + stepper("opt.cash", o.cash + "%") + "</div>" +
@@ -6895,7 +6931,7 @@ html[data-look="sand"][data-theme="dark"] {
                       headlines: [{title, source, date, link, topic, tone}], ai: {status: ok|skipped|failed, message, model, summary, strengths,
                       risks, outlook, funds: [{name, view: supportive|mixed|against, why}], v, now: {verdict, points}, proposal: {verdict,
                       worth_it, points}, moves: [{sleeve, now, proposed, view, why}], adjustments: [{sleeve, action, why}]}}
-   PLXBrief2.create(X) -> {sheet(), act(name, value, d) -> mode | undefined}; ai.missing lists the sections the AI left out (shown as "Not written")
+   PLXBrief2.create(X) -> {page(), act(name, value, d) -> mode | undefined}; ai.missing lists the sections the AI left out (shown as "Not written")
 */
 (function (root, factory) {
   "use strict";
@@ -6946,16 +6982,27 @@ html[data-look="sand"][data-theme="dark"] {
       var ks = Object.keys(obj || {}).filter(function (k) { return obj[k] > 0.005; }).sort(function (a, b) { return obj[b] - obj[a]; });
       return ks.map(function (k) { return '<div class="x-bar"><span>' + esc(k) + '</span><i style="width:' + Math.round(obj[k] * 100) + '%"></i><b>' + esc(F.pct(obj[k], 0)) + "</b></div>"; }).join("");
     }
-    function sheet() {
-      var b = shown(), ai = b && b.ai, kept = recent(), run = env.cloud ? '<button type="button" class="x-btn primary" data-act="brief.run"' + (S.brief.busy ? " disabled" : "") + ">" + (S.brief.busy ? '<span data-tick="brief">' + esc(S.brief.msg || "Starting") + "</span>" : esc(b ? "Run again" : "Run briefing")) + "</button>" : "";
-      var when = function (d) { return X.C.dateLabel(String(d.generated).slice(0, 10), true) + " " + String(d.generated).slice(11, 16); };
-      var head = '<div class="x-field"><span class="muted">' + (b ? esc(when(b)) + (ai && ai.model ? " \u00b7 " + esc(ai.model) : "") : "No briefing yet") + "</span>" + run + "</div>" +
-        (kept.length > 1 ? '<div class="x-field x-brecent"><label class="lab" for="br-past">Past briefings</label><select id="br-past" class="x-select" data-act="brief.pick" aria-label="Past briefings">' + kept.map(function (d, i) {
-          return '<option value="' + esc(d.generated) + '"' + (d === b ? " selected" : "") + ">" + esc(when(d) + " \u00b7 " + (d.weights && d.weights.proposed ? "Proposed" : "Current") + (i === 0 ? " \u00b7 Latest" : "")) + "</option>"; }).join("") + "</select></div>" : "") +
-        (S.brief.note ? '<div class="x-field"><span class="muted">' + esc(S.brief.note) + '</span>' + (env.cloud ? '<button type="button" class="x-btn" data-act="brief.run" data-arg="force">Run a new one anyway</button>' : "") + "</div>" : "") +
-        (S.brief.err ? '<div class="x-field"><span class="neg">' + esc(S.brief.err) + "</span></div>" : "");
-      if (!b) { return { title: "Briefing", sub: "Strengths, risks and news for your portfolio", body: head + '<div class="x-field"><span class="muted">' + (env.cloud ? "Run a briefing to see it here" : "Open the hosted page to run a briefing") + "</span></div>" }; }
-      var body = head;
+    function sleeveName(id) { var hit = (B.sleeves || []).filter(function (x) { return x.id === id; })[0]; return hit ? hit.name : id; }
+    function shortName(id) { return sleeveName(id).replace(/\s*\([^)]*\)/g, "").trim(); }      // "Global equity all cap (developed + EM)" -> "Global equity all cap": a table cell never wraps
+    function when(d) { return X.C.dateLabel(String(d.generated).slice(0, 10), true) + " " + String(d.generated).slice(11, 16); }
+    function like(doc) {                                  // a briefing written for THIS selection: the same holdings and (within 5 points) the same mix asked about, however old
+      var w = (doc && doc.weights) || {}, cur = X.current(), ask = asked(), hkey = X.holdingsKey ? X.holdingsKey() : "";
+      var holdings = hkey && doc.holdings_key ? doc.holdings_key === hkey : distance(w.current, cur) <= SAME_MIX;
+      return holdings && distance(w.proposed || w.current, ask || cur) <= SAME_MIX;
+    }
+    function topNames(w, n) { w = w || {}; return Object.keys(w).filter(function (k) { return w[k] > 0.004; }).sort(function (a, b) { return w[b] - w[a]; }).slice(0, n).map(function (k) { return shortName(k) + " " + F.pct(w[k], 0); }).join(", "); }
+    function selectionTable(b) {                          // what was briefed, in rough terms: share and pounds in each sleeve, held then and proposed then
+      var w = b.weights || {}, cur = w.current || {}, prop = w.proposed || null, total = +b.total_gbp || 0, keys = {};
+      Object.keys(cur).concat(Object.keys(prop || {})).forEach(function (k) { keys[k] = 1; });
+      var ids = Object.keys(keys).filter(function (k) { return (cur[k] || 0) > 0.004 || ((prop || {})[k] || 0) > 0.004; }).sort(function (x, y) { return Math.max(cur[y] || 0, (prop || {})[y] || 0) - Math.max(cur[x] || 0, (prop || {})[x] || 0); });
+      var more = ids.length > 10 ? ids.length - 10 : 0; ids = ids.slice(0, 10);
+      var cell = function (v) { return '<td class="r"><span class="two"><span>' + esc(F.pct(v || 0, 0)) + "</span>" + (total ? '<span class="sub">' + esc(F.gbpCompact((v || 0) * total)) + "</span>" : "") + "</span></td>"; };
+      return '<table class="x-table x-btab"><colgroup><col>' + (prop ? '<col class="n"><col class="n">' : '<col class="n">') + "</colgroup><tr><th>Sleeve</th><th>Held</th>" + (prop ? "<th>Proposed</th>" : "") + "</tr>" +
+        ids.map(function (k) { return '<tr><td title="' + esc(sleeveName(k)) + '">' + esc(shortName(k)) + "</td>" + cell(cur[k]) + (prop ? cell(prop[k]) : "") + "</tr>"; }).join("") +
+        (more ? '<tr><td class="muted" colspan="' + (prop ? 3 : 2) + '">and ' + more + " smaller</td></tr>" : "") + "</table>" + (total ? '<div class="x-field"><span class="lab muted">Portfolio then</span><span>' + esc(F.gbp(total)) + "</span></div>" : "");
+    }
+    function content(b) {                                 // the written briefing and the figures under it
+      var ai = b.ai, body = "";
       if (ai && ai.status === "ok") {
         var older = !ai.now && ((ai.strengths || []).length || (ai.risks || []).length);      // briefings of the first version: strengths and risks
         body += (plain(ai.summary) ? '<p class="x-lead">' + esc(plain(ai.summary)) + "</p>" : "") + notWritten(ai) +
@@ -6985,26 +7032,47 @@ html[data-look="sand"][data-theme="dark"] {
           return '<a class="x-news" href="' + esc(h.link) + '" target="_blank" rel="noopener noreferrer"><i class="' + tone + '"></i><span class="two"><span>' + esc(h.title) + '</span><span class="sub">' + esc([h.topic, h.source, h.date].filter(Boolean).join(" \u00b7 ")) + "</span></span></a>";
         }).join("");
       }
-      body += '<div class="x-field"><span class="muted">Not advice. News tone and the written summary come from an AI model and can be wrong.</span></div>';
-      return { title: "Briefing", sub: "For the " + (b.weights && b.weights.proposed ? "proposed" : "current") + " portfolio", body: body };
+      return body + '<div class="x-field"><span class="muted">Not advice. News tone and the written summary come from an AI model and can be wrong.</span></div>';
+    }
+    function state() {                                    // which briefing is on show, and why
+      var all = recent(), aligned = all.filter(like)[0] || null, picked = S.brief.pick ? all.filter(function (d) { return d.generated === S.brief.pick; })[0] || null : null;
+      var doc = picked || aligned;
+      return { all: all, aligned: aligned, doc: doc, mode: !doc ? "empty" : like(doc) ? "aligned" : "prior" };
+    }
+    function page() {                                     // the Briefing tab: the briefing for the selection on screen, or an empty page that offers earlier ones
+      var st = state(), doc = st.doc, mode = st.mode, ask = asked(), canRun = !!env.cloud;
+      var runLabel = st.aligned ? "Run again" : "Run";   // "again" only when a briefing for this very selection exists
+      var run = canRun ? '<button type="button" class="x-btn primary" data-act="brief.run"' + (S.brief.busy ? " disabled" : "") + ">" + (S.brief.busy ? '<span data-tick="brief">' + esc(S.brief.msg || "Starting") + "</span>" : esc(runLabel)) + "</button>" : "";
+      var age = doc ? ageHours(doc, (X.now || Date.now)()) : 0, old = age > REUSE_HOURS;
+      var status = mode === "empty" ? '<div class="x-bstate"><b>No briefing for this selection yet</b><span class="muted">' + esc(ask ? "Your Optimise selection has not been briefed." : "There is nothing to brief yet.") + "</span></div>"
+        : mode === "aligned" ? '<div class="x-bstate"><b>For your current selection</b><span class="muted">' + esc(when(doc)) + (old ? " \u00b7 " + Math.round(age / 24) + " days old" : "") + (doc.ai && doc.ai.model ? " \u00b7 " + esc(doc.ai.model) : "") + "</span></div>"
+        : '<div class="x-bstate"><b>An earlier briefing</b><span class="muted">' + esc(when(doc)) + " \u00b7 not your current selection</span></div>";
+      var note = (S.brief.err ? '<div class="x-field"><span class="neg">' + esc(S.brief.err) + "</span></div>" : "") + (S.brief.note ? '<div class="x-field"><span class="muted">' + esc(S.brief.note) + "</span></div>" : "");
+      var buttons = '<div class="x-bbtns">' + (mode === "prior" ? '<button type="button" class="x-btn" data-act="brief.back">Back</button>' : "") + run + "</div>";
+      var left = '<div class="col">' + X.card("Selection", mode === "empty" ? "" : '<span class="x-chip' + (mode === "aligned" ? " ok" : " warn") + '">' + (mode === "aligned" ? "Current" : "Earlier") + "</span>", '<div class="x-pane">' + status + buttons + note +
+          (doc ? '<div class="x-sec">What was briefed</div>' + selectionTable(doc) : (canRun ? "" : '<div class="x-field"><span class="muted">Open the hosted page to run a briefing.</span></div>')) + "</div>");
+      var shown = doc ? doc.generated : "", others = st.all.filter(function (d) { return d.generated !== shown; });
+      left += X.card("Earlier briefings", '<span class="x-chip">' + st.all.length + "</span>", '<div class="x-pane">' + (others.length ? others.map(function (d) {
+        return '<button type="button" class="x-prior" data-act="brief.open" data-arg="' + esc(d.generated) + '"><span class="two"><span>' + esc(when(d)) + '</span><span class="sub">' + esc((d.weights && d.weights.proposed ? "Proposed" : "Current") + " \u00b7 " + (topNames(d.weights && (d.weights.proposed || d.weights.current), 2) || "")) + '</span></span><span class="muted">\u203a</span></button>';
+      }).join("") : '<div class="x-field"><span class="muted">' + (st.all.length ? "No others." : "None yet.") + "</span></div>") + "</div>") + "</div>";
+      var right = X.card("Briefing", doc ? '<span class="muted">' + esc(doc.weights && doc.weights.proposed ? "Proposed mix" : "Current mix") + "</span>" : "", '<div class="x-pane x-bbody">' + (doc ? content(doc) : '<div class="x-empty"><b>Nothing to show for this selection</b><span class="muted">' + (canRun ? "Tap Run to write a briefing, or open an earlier one." : "Open an earlier briefing from the list.") + "</span></div>") + "</div>", doc ? {} : { cls: "x-bempty" });
+      return '<main class="x-page pg-brief"><div class="main">' + left + right + "</div></main>";
     }
     function act(name, value, d) {
-      if (name === "brief.pick") { S.brief.pick = value || (d && d.arg); S.brief.note = ""; return "full"; }
+      var arg = value || (d && d.arg);
+      if (name === "brief.open" || name === "brief.pick") { S.brief.pick = arg || null; S.brief.note = ""; S.brief.err = ""; return "full"; }
+      if (name === "brief.back") { S.brief.pick = null; S.brief.note = ""; S.brief.err = ""; return "full"; }
       if (name !== "brief.run" || !env.cloud || S.brief.busy) { return undefined; }
-      var out = asked() || {}, force = d && d.arg === "force", now = (X.now || Date.now)();
-      if (!force) {                                       // the same mix was briefed lately: show that one, ask Google only when told to
-        var hit = recent().filter(function (doc) { return same(doc, X.current(), asked(), now, X.holdingsKey ? X.holdingsKey() : ""); })[0];
-        if (hit) { S.brief.pick = hit.generated; S.brief.err = ""; S.brief.note = "Same mix as the briefing of " + X.C.dateLabel(hit.generated.slice(0, 10), true) + " " + hit.generated.slice(11, 16) + ": shown instead of a new one."; return "full"; }
-      }
-      out._h = X.holdingsKey ? X.holdingsKey() : ""; if (force) { out._force = 1; }
-      S.brief.busy = true; S.brief.err = ""; S.brief.note = ""; S.brief.msg = "Starting";
+      var out = asked() || {}, st = state(), force = !!st.aligned || (d && d.arg === "force");
+      out._h = X.holdingsKey ? X.holdingsKey() : ""; if (X.total) { out._v = Math.round(X.total()); } if (force) { out._force = 1; }
+      S.brief.busy = true; S.brief.err = ""; S.brief.note = ""; S.brief.msg = "Starting"; S.brief.pick = null;
       return env.cloud.run("briefing", { weights: JSON.stringify(out) }, function (t) { S.brief.msg = t; if (env.tick) { env.tick("brief", t); } else if (env.rerender) { env.rerender(); } }).then(function (r) {
         S.brief.busy = false;
         if (!r.ok) { S.brief.err = r.message; return "full"; }
         env.cloud.reload(); return "none";
       });
     }
-    return { sheet: sheet, act: act, recent: recent };
+    return { page: page, act: act, recent: recent, like: like };
   }
 
   return { create: create, distance: distance, same: same };
@@ -7725,7 +7793,7 @@ html[data-look="sand"][data-theme="dark"] {
   var ICONS = { performance: icon('<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>'), optimise: icon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
     holdings: icon('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V4.5h7V7M3 12.5h18"/>'), update: icon('<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>'),
     save: icon('<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/>'), menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), fold: icon('<path d="M15 6l-6 6 6 6"/>'), close: icon('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'), brief: icon('<path d="M6 3.5h9l3 3v14H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/>'), unfold: icon('<path d="M9 6l6 6-6 6"/>') };
-  var PAGES = [["performance", "Performance"], ["optimise", "Optimise"], ["holdings", "Holdings"]];
+  var PAGES = [["performance", "Performance"], ["optimise", "Optimise"], ["brief", "Briefing"], ["holdings", "Holdings"]];
   var ICON_THEME = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 1 0 11.6z" fill="currentColor" stroke="none"/></svg>';
 
   function fingerprint(text) { var h = 2166136261; for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return text.length + ":" + h; }
@@ -7804,7 +7872,6 @@ html[data-look="sand"][data-theme="dark"] {
       return '<aside class="x-side"><div class="x-brand"><b>Portfolio</b><span>Lab</span><em>P</em></div><nav class="x-nav">' + nav + "</nav>" +
         '<div class="x-side-sp"></div><div class="x-side-status">' + label + '<span class="x-chip">Prices ' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>" + ((S.dirty || S.planDirty) ? '<span class="x-chip bad">Unsaved</span>' : "") + "</div>" + up +
         '<button type="button" class="x-nav-i act' + ((S.dirty || S.planDirty) ? " hot" : "") + '" data-act="sheet" data-arg="save" title="Save">' + ICONS.save + "<span>Save</span>" + ((S.dirty || S.planDirty) ? "<i></i>" : "") + "</button>" +
-        '<button type="button" class="x-nav-i act" data-act="sheet" data-arg="brief" title="Briefing">' + ICONS.brief + "<span>Briefing</span></button>" +
         '<button type="button" class="x-nav-i act" data-act="sheet" data-arg="look" title="Look">' + ICON_THEME + "<span>Look</span></button>" +
         '<button type="button" class="x-nav-i act fold" data-act="nav.toggle" aria-label="' + (S.nav === "open" ? "Collapse" : "Expand") + ' the side bar">' + (S.nav === "open" ? ICONS.fold : ICONS.unfold) + "<span>Collapse</span></button></aside>";
     }
@@ -7971,11 +8038,16 @@ html[data-look="sand"][data-theme="dark"] {
     var AJ = AD.create({ S: S, B: B, O: O, esc: esc, F: F, seg: seg, sleeveName: sleeveName, sleeveGroup: sleeveGroup, GROUPS: GROUPS, fundInfo: function (isin) { return FX.info(isin); }, store: store });
     var FU = Funds2.create({ S: S, B: B, esc: esc, F: F, sleeveName: sleeveName, pf: function () { return pf; }, seg: seg, card: card, kpi: kpi, touch: function () { touch(); }, explorer: FX,
       trades: function () { var p = O.proposal(); return p.error ? [] : O.recordable(O.trades(p.weights)); }, tradeKey: function (r) { return O.tradeKey(r); } });
-    var BR = Brief2.create({ S: S, B: B, esc: esc, F: F, C: C, env: env, proposal: function () { return O.proposal(); }, current: function () { return O.currentWeights().w; },
+    var BR = Brief2.create({ S: S, B: B, esc: esc, F: F, C: C, env: env, card: card, total: function () { return O.currentWeights().total; }, proposal: function () { return O.proposal(); }, current: function () { return O.currentWeights().w; },
       holdingsKey: function () { return fingerprint(JSON.stringify(pf.funds.map(function (f) { return [f.isin || f.name, f.platform, f.sleeve || "", (f.transactions || []).map(function (t) { return [t.date, t.type, t.amount_gbp, t.units || 0]; })]; }))); } });
     var proposal = O.proposal, trades = O.trades, mixStats = O.mixStats, currentWeights = O.currentWeights, optPage = O.optPage, optCharts = O.optCharts, moneyRows = O.moneyRows, tradesSheet = O.tradesSheet;
 
     // ---------------------------------------------------------------- HOLDINGS
+    function isPast(f) {                                  // sold out: no units left on the last day (a fund without prices yet: nothing bought net of sales)
+      var m = model(), e = m.n - 1, mf = m.funds.filter(function (x) { return x.id === f.id; })[0];
+      if (mf && mf.units) { return !(mf.units[e] > 1e-6); }
+      return (f.transactions || []).reduce(function (t, x) { return t + (x.type === "sell" ? -x.amount_gbp : x.amount_gbp); }, 0) <= 0.5;
+    }
     function holdPage() {
       var m = model(), e = m.n - 1, val = {}; m.funds.forEach(function (f) { val[f.platform] = (val[f.platform] || 0) + f.value[e]; });
       var cols = "grid-template-columns:minmax(0,1fr) auto 78px";
@@ -7990,15 +8062,18 @@ html[data-look="sand"][data-theme="dark"] {
       }
       var plat = acctByName(S.hold.platform), funds = pf.funds.filter(function (f) { return plat && f.platform === plat.name; });
       var fr = fundReturns(), stat = {}; fr.forEach(function (r) { stat[r.id] = r; });
+      var held = funds.filter(function (f) { return !isPast(f); }), past = funds.filter(isPast);          // sold-out funds stay in the figures and on the price graphs, but not in the list of what is held
+      var rowOf = function (f, old) { var st = stat[f.id];
+        return '<tr data-act="hold.fund" data-arg="' + esc(f.id) + '"' + (S.hold.fund === f.id ? ' class="sel' + (old ? " past" : "") + '"' : old ? ' class="past"' : "") + "><td>" + esc(f.short || f.name) + "</td><td>" + esc(f.isin || "") + "</td><td>" + esc(sleeveName[f.sleeve] || "Choose") + "</td>" +
+          (st ? "<td>" + esc(F.num(st.units || 0, 2)) + "</td><td>" + esc(F.gbp(st.value || 0)) + "</td><td>" + (st.ret === null || st.ret === undefined || old ? (old ? '<span class="muted">sold</span>' : "") : '<span class="x-pill ' + sign(st.ret) + '">' + esc(F.signedPct(st.ret, 1)) + "</span>") + "</td>"
+            : '<td colspan="3"><span class="x-chip">' + (old ? "Sold" : "Prices next run") + "</span></td>") +
+          "<td>" + (st ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(f.id) + '" aria-label="Performance">\u203a</button>' : "") + "</td></tr>"; };
+      var pastRows = past.length ? '<tr class="x-pasthead" data-act="hold.past"><td colspan="7" class="x-link" aria-expanded="' + !!S.hold.past + '">' + (S.hold.past ? "\u25be" : "\u25b8") + " Past holdings (" + past.length + ")</td></tr>" + (S.hold.past ? past.map(function (f) { return rowOf(f, true); }).join("") : "") : "";
       var table = '<div class="x-pane"><table class="x-table x-ftab"><colgroup><col><col style="width:128px"><col style="width:112px"><col style="width:72px"><col style="width:92px"><col style="width:84px"><col style="width:34px"></colgroup><tr><th>Fund</th><th>ISIN</th><th>Sleeve</th><th>Units</th><th>Value</th><th>Return</th><th></th></tr>' +
-        funds.map(function (f) { var st = stat[f.id];
-          return '<tr data-act="hold.fund" data-arg="' + esc(f.id) + '"' + (S.hold.fund === f.id ? ' class="sel"' : "") + "><td>" + esc(f.short || f.name) + "</td><td>" + esc(f.isin || "") + "</td><td>" + esc(sleeveName[f.sleeve] || "Choose") + "</td>" +
-            (st ? "<td>" + esc(F.num(st.units || 0, 2)) + "</td><td>" + esc(F.gbp(st.value || 0)) + "</td><td>" + (st.ret === null || st.ret === undefined ? "" : '<span class="x-pill ' + sign(st.ret) + '">' + esc(F.signedPct(st.ret, 1)) + "</span>") + "</td>"
-              : '<td colspan="3"><span class="x-chip">Prices next run</span></td>') +
-            "<td>" + (st ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(f.id) + '" aria-label="Performance">\u203a</button>' : "") + "</td></tr>"; }).join("") + "</table></div>";
+        held.map(function (f) { return rowOf(f, false); }).join("") + pastRows + "</table></div>";
       var mid = '<div class="right">' + card(plat ? plat.name : "No account", (plat ? acctChip(plat) + '<button type="button" class="x-link" data-act="sheet" data-arg="platform">Edit</button>' + '<button type="button" class="x-btn" data-act="nf.open" data-arg="account">Add fund</button>' : ""), table) +
         card("Value in this account", "", chart("platvalue")) + "</div>";
-      var f = fundById(S.hold.fund) || funds[0];
+      var f = fundById(S.hold.fund) || held[0] || funds[0];
       if (f && !S.hold.fund) { S.hold.fund = f.id; }
       var txs = f ? (f.transactions || []).map(function (t, i) { return [t, i]; }).sort(function (a, b) { return a[0].date < b[0].date ? 1 : -1; }) : [];
       var purchases = card(f ? f.short || f.name : "Purchases", f ? '<button type="button" class="x-btn" data-act="sheet" data-arg="addtx">Add purchase</button>' : "",
@@ -8084,8 +8159,6 @@ html[data-look="sand"][data-theme="dark"] {
       } else if (sh === "platform") {
         var pl = acctByName(S.hold.platform); small = true; title = "Account";
         body = pl ? '<div class="x-field"><label for="p-name">Name</label><input id="p-name" class="x-input wide" style="width:260px" data-act="plat.name" value="' + esc(pl.name) + '"></div><div class="x-field"><span class="lab">Type</span>' + seg("plat.kind", KINDS, pl.kind || "other", "sm") + '</div><div class="x-field"><span class="lab">Platform</span>' + seg("plat.provider", PROVIDERS, pl.platform || HF.providerOf(pl.name), "sm") + '</div><div class="x-field"><span></span><button type="button" class="x-btn danger" data-act="plat.del">Remove account</button></div>' + (S.hold.err ? '<div class="x-field"><span class="neg">' + esc(S.hold.err) + "</span></div>" : "") : "";
-      } else if (sh === "brief") {
-        var bs = BR.sheet(); return frame(bs.title, bs.body, false, "", true, bs.sub);
       } else if (sh === "look") {
         title = "Look"; small = true;
         var dark = S.theme === "dark";
@@ -8169,12 +8242,12 @@ html[data-look="sand"][data-theme="dark"] {
 
     // ---------------------------------------------------------------- public
     function html() {
-      var page = S.page === "optimise" ? optPage() : S.page === "holdings" ? holdPage() : perfPage();
+      var page = S.page === "optimise" ? optPage() : S.page === "holdings" ? holdPage() : S.page === "brief" ? BR.page() : perfPage();
       return '<div class="x-app" data-nav="' + S.nav + '"' + (S.drawer ? ' data-drawer="' + (S.shownDrawer ? "1" : "fresh") + '"' : "") + ">" + side() + '<div class="x-content">' + mbar() + asOf() + page + "</div>" + tabs() +
         (S.drawer ? '<div class="x-drawer-scrim" data-act="nav.menu"></div>' : "") + "</div>" + sheetHtml() + popHtml();
     }
     function charts() {
-      var c = S.page === "optimise" ? optCharts(false) : S.page === "holdings" ? holdCharts() : perfCharts(false), sh = S.sheet;
+      var c = S.page === "optimise" ? optCharts(false) : S.page === "holdings" ? holdCharts() : S.page === "brief" ? {} : perfCharts(false), sh = S.sheet;
       if (sh && /^(perfMain|risk|rets|expo|hold)$/.test(sh)) { c["sheet:" + sh] = perfCharts(true)[sh]; }
       if (sh && /^(frontier|outcome|dumbbell|worth)$/.test(sh)) { c["sheet:" + sh] = optCharts(true)[sh]; }
       if (sh && /^watch:/.test(sh)) { var wcs = FU.watchChart(sh.slice(6)); if (wcs) { c["sheet:" + sh] = wcs; } }
@@ -8207,13 +8280,14 @@ html[data-look="sand"][data-theme="dark"] {
       after(); return r;
     }
     function act1(name, value, d) {
-      if (name === "brief.run" || name === "brief.pick") { return BR.act(name, value, d || {}); }
+      if (/^brief\.(run|pick|open|back)$/.test(name)) { return BR.act(name, value, d || {}); }
       if (/^(adj\.|opt\.pick$|opt\.consol$)/.test(name)) { return AJ.act(name, value, d || {}); }
       if (/^fx\./.test(name)) { var xr = FX.act(name, value, d || {}); if (xr !== undefined) { return xr; } }
       if (/^(nf\.|watch\.|hold\.watch|rec\.)/.test(name)) { var fr = FU.act(name, value, d || {}); if (fr !== undefined) { return fr; } }
       d = d || {}; var arg = d.arg, o = S.opt;
       switch (name) {
         case "page": S.page = arg; S.sheet = null; S.drawer = false; return "full";
+        case "hold.past": S.hold.past = !S.hold.past; return "full";
         case "nav.toggle": S.nav = S.nav === "open" ? "closed" : "open"; try { store.setItem("plx2_nav", S.nav); } catch (e) { /* ignore */ } return "full";
         case "nav.menu": S.drawer = !S.drawer; return "full";
         case "range": S.range = arg; return "full";
@@ -8461,9 +8535,18 @@ html[data-look="sand"][data-theme="dark"] {
     env.rerender = render;
     applyTheme(); enter(); render();
     window.plxApp = app; window.plxRender = render;
+    window.plxSwap = function (fresh) {                     // new data arrived (prices, a briefing): build the app on it and keep this screen, its scroll, its choices and any open window, with no reload and no flash
+      var next = create(fresh, env); carryState(app.state, next.state); app = next; window.plxApp = app; lastHtml = "";
+      applyTheme(); render(true);
+    };
   }
 
-  return { start: start };
+  function carryState(from, to) {                           // everything the user set on screen carries over to the app built on the new data; only the counters tied to the old data do not
+    Object.keys(from).forEach(function (k) { if (k !== "version" && k !== "dirty") { to[k] = from[k]; } });
+    return to;
+  }
+
+  return { start: start, carryState: carryState };
 });
 
 </script>
@@ -8620,7 +8703,9 @@ html[data-look="sand"][data-theme="dark"] {
           update: function (tick) { return update(o, tick); },
           run: function (job, inputs, tick) { return update(Object.assign({}, o, { job: job, inputs: inputs }), tick); },
           funds: function () { return loadFunds(o); },
-          reload: function () { win.location.reload(); } } });
+          reload: function () {                       // new data is on GitHub: swap it into the running page (no flash); a full reload only if that cannot be done
+            return loadBundle(o).then(function (r) { if (r.ok && typeof win.plxSwap === "function") { try { win.plxSwap(r.bundle); return; } catch (e) { /* fall through */ } } win.location.reload(); });
+          } } });
       });
     }
     function form(message) {
