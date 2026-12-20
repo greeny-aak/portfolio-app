@@ -383,7 +383,10 @@ DARK {
 /* ---------- shell: a side bar on every screen (open: labels, closed: icons); phones: a drawer and one scrolling column */
 .x-app { --side-w: 192px; height: 100vh; height: 100dvh; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); position: relative; z-index: 1; }
 .x-app[data-nav="closed"] { --side-w: 62px; }
-.x-content { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+.x-content { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); position: relative; }
+.x-asof { position: absolute; z-index: 2; top: 5px; right: 20px; display: flex; gap: 10px; align-items: center; font-size: 11px; line-height: 16px; color: var(--ink3); pointer-events: none; white-space: nowrap; }
+.x-asof b { color: var(--ink2); font-weight: 600; }
+.x-asof .x-chip { height: 16px; padding: 0 6px; font-size: 10px; }
 .x-mbar, .x-drawer-scrim { display: none; }
 .x-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 10px; background: var(--page-bg); border-right: 2px solid var(--rule); }
 .x-brand { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; padding: 6px 8px 14px; margin-bottom: 8px; border-bottom: 1px solid var(--sep); }
@@ -418,7 +421,8 @@ DARK {
   html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
   .x-chart { touch-action: pan-y; }                                   /* a vertical swipe on a chart scrolls the page */
   .x-app, .x-app[data-nav="closed"] { display: block; height: auto; min-height: 100vh; min-height: 100dvh; }
-  .x-content { display: block; }
+  .x-content { display: block; position: static; }
+  .x-asof { position: static; justify-content: flex-end; padding: 4px 14px 0; pointer-events: auto; white-space: normal; flex-wrap: wrap; }
   .x-side, .x-app[data-nav="closed"] .x-side { position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: 256px; padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
     transform: translateX(-104%); transition: transform 0.22s ease; }
   .x-app[data-drawer] .x-side { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, 0.28); }
@@ -749,6 +753,8 @@ html, body, button, a, input, select, label, .x-row, .x-kpi, .x-tag, [data-act] 
 .x-pref .x-select { height: 30px; font-size: 13px; min-width: 104px; }
 .x-brecent { flex-wrap: wrap; }
 .x-brecent > .lab { flex: none; }
+.x-brecent { align-items: center; }
+.x-brecent .x-select { flex: 1 1 200px; max-width: none; min-width: 0; text-overflow: ellipsis; }
 .x-brs { flex: 1 1 auto; }
 .x-sheet-body .x-field > .muted { min-width: 0; flex: 1 1 auto; line-height: 1.35; }
 .x-sheet > .x-head { flex-shrink: 0; }                 /* the title and subtitle never squeeze under the window's contents */
@@ -817,6 +823,10 @@ html, body, button, a, input, select, label, .x-row, .x-kpi, .x-tag, [data-act] 
 .x-field.x-fact > .lab { white-space: normal; overflow: visible; color: var(--ink2); }
 .x-field.x-fact > span:last-child, .x-field.x-fact > b { text-align: right; min-width: 0; line-height: 1.35; }
 .x-outt th.l, .x-outt td.l { width: 30%; white-space: normal; overflow: visible; line-height: 1.25; }
+
+/* the price-date strip sits above the page, in the top padding */
+html[data-look] .x-content > .x-page { padding-top: 26px; }
+@media (max-width: 699px), (max-height: 520px) { html[data-look] .x-content > .x-page { padding-top: 8px; } }
 
 /* looks.css - written by portfolio_lab/tools/make_looks.py from its LOOKS table; do not edit by hand. */
 
@@ -4913,11 +4923,12 @@ html[data-look="sand"][data-theme="dark"] {
 /* plan.js - pure planning maths for the explorer: trades that stay inside each account, and what the holdings are exposed to. No DOM.
 
    trades({accounts: [{name, free (tax-free: ISA or pension), add (new money), holdings: {sleeve: {value, gain}}}], target: {sleeve: weight},
-           onlyHeld, cashId}) -> {accounts: [{name, free, add, bought, sold, cashLeft, gains, cgt, net: {sleeve: + buy / - sell}}], gains, cgt, bought, sold,
+           onlyHeld, cashId, noSell, sellMax}) -> {accounts: [{name, free, add, bought, sold, cashLeft, gains, cgt, net: {sleeve: + buy / - sell}}], gains, cgt, bought, sold,
            total, newMoney, offTarget}
      Money never moves between accounts. 1) new money buys the sleeves furthest below target that the account may hold; 2) inside each account
      (tax-free first) sell what is over target and buy what is under; 3) new money still unspent is spread over the account's allowed sleeves by
      target weight. "May hold": any sleeve, or with onlyHeld the sleeves the account already holds (an empty account may buy anything).
+     noSell: step 2 sells nothing (new money only); sellMax: the most pounds step 2 sells in all, across the accounts.
      Per account: bought - sold = add - cashLeft. CGT is a rough estimate: 24% of realised gains in taxable accounts above the 3,000 exemption.
    adjust(now, net, fixed, floors) -> {net, cash}   the user's own amount for some sleeves of one account, balanced inside it (see below)
    regionsOf(sleeve, group, regions) -> {region: share}   look-through for equity sleeves (bundle.regions), "Not equity" otherwise
@@ -4955,10 +4966,11 @@ html[data-look="sand"][data-theme="dark"] {
         var amt = Math.min(a.cash, need[k]); if (amt < MINT) { return; } move(a, k, amt); a.cash -= amt;
       });
     });
+    var budget = o.noSell ? 0 : o.sellMax > 0 ? o.sellMax : Infinity;                           // the most to sell in all (pounds); noSell: new money only
     accts.slice().sort(function (x, y) { return y.free - x.free; }).forEach(function (a) {     // 2) swaps inside the account
       Object.keys(a.cur).filter(function (k) { return a.cur[k] > MINT && need[k] < -MINT; }).sort(function (x, y) { return need[x] - need[y]; }).forEach(function (s) {
         under().filter(function (k) { return allowed(a, k); }).forEach(function (d) {
-          var amt = Math.min(a.cur[s], -need[s], need[d]); if (amt < MINT) { return; } sell(a, s, amt); move(a, d, amt);
+          var amt = Math.min(a.cur[s], -need[s], need[d], budget); if (amt < MINT) { return; } sell(a, s, amt); move(a, d, amt); budget -= amt;
         });
       });
     });
@@ -5083,6 +5095,147 @@ html[data-look="sand"][data-theme="dark"] {
   }
 
   return { trades: trades, adjust: adjust, regionsOf: regionsOf, exposure: exposure, select: select, resampled: resampled };
+});
+
+</script>
+<script>
+/* worth.js - is a move worth making? The Optimise page's proposal can sell a whole sleeve for others that fall with it in a crash: diversification
+   on paper, trades and tax paid, little gained. This module keeps the moves that buy a lower bad-year loss and leaves the rest alone.
+
+   The gain of a mix is its BAD YEAR: the 5th percentile of the 12-month returns over every 12-month window of the history (about 1 year in 20),
+   after the one-off tax of the sales it needs. Returns are the caller's adjusted rows (each sleeve's average pulled halfway to its group's), so
+   a sleeve's past lead counts only half. A mix riskier than the proposal is first diluted with cash down to the proposal's risk, so "keep what
+   you hold" is compared with the proposal at the SAME risk, not with a riskier portfolio. The numbers are deterministic (no random paths).
+
+   recommend({cur, target, ids, rows, cashId, total, newMoney, tax, sellMax, minGain, capture}) -> {weights, full, state, ...}
+     cur, target   {sleeve: weight} summing to 1 each (the weights after the new money is in, for the target)
+     ids, rows     the scorable sleeves and their monthly returns over one common window (rows[month][i] for ids[i])
+     total         the portfolio's value now (pounds); newMoney the pounds to add
+     tax           {sleeve: {free: pounds held in tax-free accounts, gr: taxable gain / taxable value}}: sales come from the tax-free part first;
+                   o.cgt = {rate, free} (default 24% over 3,000 a year)
+     sellMax       the most to sell, as a share of the portfolio (null: no limit; 0: new money only)
+     minGain       the full move must cut the bad-year loss by at least this much (default 0.01) or only new money is invested (-Infinity: never)
+     capture       the share of the full gain at which the moves stop (default 0.8; Infinity: make every move)
+   state: 'full' (all moves kept), 'trim' (stopped part-way), 'leave' (gain under minGain: new money only), 'limited' (a sell limit stopped it),
+          'more_risk' (the proposal takes more risk than today: nothing trimmed), 'nodata' (too little history to judge: the full proposal).
+   Also: gainFull, gainRec (bad-year improvement after tax, as a fraction), movedFull/movedRec and soldFull/soldRec (shares of the portfolio),
+   curve [{x: money moved, y: gain}], capVol, months.
+*/
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) { module.exports = factory(); } else { root.PLXWorth = factory(); }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var WINDOW = 12, TAIL = 0.05, MIN_MONTHS = 36, MORE_RISK = 0.015, DUST = 1;
+
+  function quantile(sorted, q) {
+    var pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+  }
+
+  function scorer(ids, rows, cashId) {
+    var K = ids.length, T = rows.length, n = T - WINDOW + 1, ci = cashId ? ids.indexOf(cashId) : -1;
+    function monthly(w) {
+      var wv = ids.map(function (k) { return w[k] || 0; }), r = new Array(T), m, j, s;
+      for (m = 0; m < T; m++) { s = 0; for (j = 0; j < K; j++) { s += wv[j] * rows[m][j]; } r[m] = s; }
+      return r;
+    }
+    function vol(r) {
+      var mean = 0, v = 0, i; for (i = 0; i < r.length; i++) { mean += r[i]; } mean /= r.length;
+      for (i = 0; i < r.length; i++) { v += (r[i] - mean) * (r[i] - mean); }
+      return Math.sqrt(v / (r.length - 1) * 12);
+    }
+    return {
+      n: n, months: T,
+      vol: function (w) { return vol(monthly(w)); },
+      p5: function (w, cap) {                          // the bad year; a mix above `cap` (yearly swings) is first diluted with cash down to it
+        var r = monthly(w), m;
+        if (cap && ci >= 0) { var v = vol(r); if (v > cap) { var a = cap / v; for (m = 0; m < T; m++) { r[m] = a * r[m] + (1 - a) * rows[m][ci]; } } }
+        var out = new Array(n), t, j, g;
+        for (t = 0; t < n; t++) { g = 1; for (j = 0; j < WINDOW; j++) { g *= 1 + r[t + j]; } out[t] = g - 1; }
+        out.sort(function (a, b) { return a - b; });
+        return quantile(out, TAIL);
+      }
+    };
+  }
+
+  function recommend(o) {
+    var cur = o.cur || {}, target = o.target || {}, total = +o.total || 0, N = Math.max(0, +o.newMoney || 0), T2 = total + N;
+    var minGain = o.minGain === undefined ? 0.01 : o.minGain, capture = o.capture === undefined ? 0.8 : o.capture;
+    var sellCap = o.sellMax === null || o.sellMax === undefined ? Infinity : Math.max(0, +o.sellMax) * total;
+    var cgt = o.cgt || { rate: 0.24, free: 3000 }, tax = o.tax || {};
+    var keys = {}; Object.keys(cur).concat(Object.keys(target)).forEach(function (k) { keys[k] = 1; }); keys = Object.keys(keys);
+    function out(state, extra) { var r = { weights: target, full: target, state: state, gainFull: null, gainRec: null, movedFull: null, movedRec: null, soldFull: null, soldRec: null, curve: [], capVol: null, months: 0 }; Object.keys(extra || {}).forEach(function (k) { r[k] = extra[k]; }); return r; }
+
+    var ids = o.ids || [], sc = ids.length && o.rows && o.rows.length ? scorer(ids, o.rows, o.cashId) : null;
+    if (!(T2 > 0) || !sc || sc.n < MIN_MONTHS - WINDOW + 1 || keys.some(function (k) { return ids.indexOf(k) < 0; })) { return out("nodata", { months: sc ? sc.months : 0 }); }
+
+    var capVol = sc.vol(target), moreRisk = capVol - sc.vol(cur) > MORE_RISK;
+    var base = sc.p5(cur, capVol);
+    var v = {}, tv = {}, soldBy = {}; keys.forEach(function (k) { v[k] = (cur[k] || 0) * total; tv[k] = (target[k] || 0) * T2; soldBy[k] = 0; });
+    var pool = N, sold = 0, bought = 0, gains = 0;
+    function tax_(g) { return Math.max(0, g - cgt.free) * cgt.rate; }
+    function saleGain(k, a) { var f = tax[k]; if (!f) { return 0; } return Math.max(0, a - Math.max(0, (f.free || 0) - soldBy[k])) * (f.gr || 0); }
+    function weights() { var w = {}; keys.forEach(function (k) { w[k] = (v[k] + pool * (cur[k] || 0)) / T2; }); return w; }
+    function net(g) { return sc.p5(weights(), capVol) - base - tax_(g) / T2; }
+    function snap(path) { path.push({ x: bought / T2, sold: sold / total, net: net(gains), w: weights() }); }
+
+    var fullGains = 0; keys.forEach(function (k) { var ex = v[k] - tv[k]; if (ex > 0) { fullGains += (function () { var f = tax[k]; return f ? Math.max(0, ex - (f.free || 0)) * (f.gr || 0) : 0; })(); } });
+    var movedFull = keys.reduce(function (t, k) { return t + Math.max(0, tv[k] - v[k]); }, 0) / T2, soldFull = keys.reduce(function (t, k) { return t + Math.max(0, v[k] - tv[k]); }, 0) / total;
+    var gainFull = sc.p5(target, capVol) - base - tax_(fullGains) / T2;
+    var step = Math.max(0.02 * T2, 25), path = [], afterNew;
+    snap(path);
+
+    // 1) new money goes where it helps most, free of tax; it is always invested
+    var guard = 0;
+    while (pool > DUST && guard++ < 500) {
+      var now = net(gains), best = null;
+      keys.forEach(function (d) {
+        var def = tv[d] - v[d]; if (def <= DUST) { return; }
+        var a = Math.min(pool, def, step); v[d] += a; pool -= a; var gain = (net(gains) - now) / a; v[d] -= a; pool += a;
+        if (!best || gain > best.gain + 1e-12) { best = { d: d, a: a, gain: gain }; }
+      });
+      if (!best) { break; }
+      v[best.d] += best.a; pool -= best.a; bought += best.a; snap(path);
+    }
+    afterNew = path.length - 1;
+
+    // 2) sales and purchases toward the proposal, the best gain per pound first (cheapest tax first when more risk was asked for)
+    guard = 0;
+    while (sold < sellCap - DUST && guard++ < 2000) {
+      var nowNet = net(gains), pick = null;
+      keys.forEach(function (s) {
+        var ex = v[s] - tv[s]; if (ex <= DUST) { return; }
+        keys.forEach(function (d) {
+          var def = tv[d] - v[d]; if (d === s || def <= DUST) { return; }
+          var a = Math.min(ex, def, step, sellCap - sold); if (a <= DUST) { return; }
+          var g = saleGain(s, a); v[s] -= a; v[d] += a; var nt = net(gains + g); v[s] += a; v[d] -= a;
+          var score = moreRisk ? -tax_(gains + g) / a + def / (T2 * 1e6) : (nt - nowNet) / a;
+          if (!pick || score > pick.score + 1e-15) { pick = { s: s, d: d, a: a, g: g, score: score }; }
+        });
+      });
+      if (!pick) { break; }
+      v[pick.s] -= pick.a; v[pick.d] += pick.a; soldBy[pick.s] += pick.a; sold += pick.a; bought += pick.a; gains += pick.g; snap(path);
+    }
+
+    var last = path.length - 1, reached = keys.every(function (k) { return Math.abs(v[k] - tv[k]) <= DUST * 2; }), state, at;
+    if (moreRisk) { at = last; state = reached ? "more_risk" : "limited"; }
+    else if (gainFull < minGain) { at = afterNew; state = "leave"; }
+    else {
+      at = last;
+      for (var i = afterNew; i <= last && isFinite(capture); i++) { if (path[i].net >= capture * gainFull - 1e-12) { at = i; break; } }      // capture Infinity: every move
+      state = at < last ? "trim" : reached ? "full" : "limited";
+    }
+    var w = at === last && reached && state !== "limited" ? target : path[at].w, sum = 0, weightsOut = {};      // a path that arrives gives the proposal itself, not its rounding
+    Object.keys(w).forEach(function (k) { if (w[k] > 1e-5) { weightsOut[k] = w[k]; sum += w[k]; } });          // under 1 pound in 100,000: dust
+    Object.keys(weightsOut).forEach(function (k) { weightsOut[k] /= sum || 1; });
+    var every = Math.max(1, Math.ceil(path.length / 40));
+    return out(state, { weights: weightsOut, gainFull: gainFull, gainRec: path[at].net, movedFull: movedFull, movedRec: path[at].x, soldFull: soldFull, soldRec: path[at].sold,
+      curve: path.filter(function (p, j) { return j % every === 0 || j === at || j === last; }).map(function (p) { return { x: p.x, y: p.net }; }), capVol: capVol, months: sc.months, moreRisk: moreRisk, base: base, pathEnd: path[last].net });
+  }
+
+  return { recommend: recommend, scorer: scorer, quantile: quantile, WINDOW: WINDOW };
 });
 
 </script>
@@ -5598,8 +5751,8 @@ html[data-look="sand"][data-theme="dark"] {
 */
 (function (root, factory) {
   "use strict";
-  if (typeof module === "object" && module.exports) { module.exports = factory(); } else { root.PLXOpt2 = factory(); }
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) { module.exports = factory(require("./worth.js")); } else { root.PLXOpt2 = factory(root.PLXWorth); }
+})(typeof self !== "undefined" ? self : this, function (WO) {
   "use strict";
 
   var BPROXY = { sp500: { eq_us_large: 1 }, ftse100: { eq_uk_large: 1 }, global: { eq_global_all_cap: 1 }, sixty_forty: { eq_global_all_cap: 0.6, bd_global_aggregate_gbp_hedged: 0.4 } };
@@ -5684,17 +5837,41 @@ html[data-look="sand"][data-theme="dark"] {
         return { weights: w, flag: r.flag, g: g, d: d, cov: inp.cov, growth: growth };
       } catch (e) { return null; }
     }
-    function evidence(ids) {                             // resampled histories of the candidates' common window (plan.js): is a smaller mix robustly better?
-      // each sleeve's mean is first moved halfway to the mean of its group (equity / defensive), so a past lead counts only half; risks and
-      // correlations are untouched
+    function adjusted(ids) {                             // the sleeves' monthly returns over their common window, each average pulled halfway to its group's (equity / defensive; cash stays)
+      // so a past lead counts only half; risks and correlations are untouched
       var sorted = ids.slice().sort(), rows = E.estimationRows(H, sorted).rows, T = rows.length, mu = sorted.map(function (k, j) { return rows.reduce(function (t, r) { return t + r[j]; }, 0) / T; });
-      var gm = {}; sorted.forEach(function (k, j) { var g = isGrowth(k) ? "g" : "d"; gm[g] = gm[g] || [0, 0]; gm[g][0] += mu[j]; gm[g][1]++; });
-      var shift = sorted.map(function (k, j) { var g = gm[isGrowth(k) ? "g" : "d"]; return 0.5 * (g[0] / g[1] - mu[j]); });
-      var adj = rows.map(function (r) { return r.map(function (v, j) { return v + shift[j]; }); });
-      return PL.resampled(adj, sorted, cashMu(), { paths: 200, block: 12, seed: 11 }).prefer;
+      var gm = {}; sorted.forEach(function (k, j) { if (k === CASH) { return; } var g = isGrowth(k) ? "g" : "d"; gm[g] = gm[g] || [0, 0]; gm[g][0] += mu[j]; gm[g][1]++; });
+      var shift = sorted.map(function (k, j) { if (k === CASH) { return 0; } var g = gm[isGrowth(k) ? "g" : "d"]; return 0.5 * (g[0] / g[1] - mu[j]); });
+      return { ids: sorted, rows: rows.map(function (r) { return r.map(function (v, j) { return v + shift[j]; }); }) };
+    }
+    function evidence(ids) {                             // resampled histories of the candidates' common window (plan.js): is a smaller mix robustly better?
+      var a = adjusted(ids);
+      return PL.resampled(a.rows, a.ids, cashMu(), { paths: 200, block: 12, seed: 11 }).prefer;
+    }
+    function taxTable() {                                // per sleeve: pounds in tax-free accounts, and the taxable gain as a share of the taxable value (what a sale would cost in tax)
+      var m = model(), e = m.n - 1, by = {}, out = {};
+      m.funds.forEach(function (f) {
+        if (!(f.value[e] > 0) || !f.sleeve) { return; }
+        var st = P.fundStats(m, f, m.first, e), x = by[f.sleeve] = by[f.sleeve] || { free: 0, val: 0, gain: 0 };
+        if (taxFree(acctByName(f.platform))) { x.free += st.value; } else { x.val += st.value; x.gain += Math.max(st.gain, 0); }
+      });
+      Object.keys(by).forEach(function (k) { out[k] = { free: by[k].free, gr: by[k].val > 0 ? by[k].gain / by[k].val : 0 }; });
+      return out;
+    }
+    function recommend(weights) {                        // keep the moves that buy a lower bad-year loss and leave the rest (worth.js) -> {weights, rec}
+      var o = S.opt, cur = currentWeights(), target = positive(weights), want = {}, rec = null;
+      Object.keys(cur.w).concat(Object.keys(target)).forEach(function (k) { want[k] = 1; });
+      if (H.data[CASH]) { want[CASH] = 1; }
+      var list = Object.keys(want).filter(function (k) { return H.data[k]; });
+      try {
+        var adj = list.length >= 2 ? adjusted(list) : null;
+        rec = WO.recommend({ cur: cur.w, target: target, ids: adj ? adj.ids : [], rows: adj ? adj.rows : [], cashId: H.data[CASH] ? CASH : null, total: cur.total, newMoney: newTotal(), tax: taxTable(),
+          sellMax: o.newOnly ? 0 : +o.sellMax > 0 ? o.sellMax / 100 : null, minGain: o.moves === "full" ? -Infinity : 0.01, capture: o.moves === "full" ? Infinity : 0.8 });
+      } catch (e) { rec = null; }
+      return rec && rec.state !== "nodata" ? { weights: rec.weights, rec: rec } : { weights: target, rec: rec || { state: "nodata" } };
     }
     function proposal() {
-      var key = JSON.stringify([S.version, S.opt.level, S.opt.custom, S.opt.method, S.opt.cap, S.opt.cash, S.opt.include, S.opt.pref, onlyHeld(), S.opt.auto]);
+      var key = JSON.stringify([S.version, S.opt.level, S.opt.custom, S.opt.method, S.opt.cap, S.opt.cash, S.opt.include, S.opt.pref, onlyHeld(), S.opt.auto, S.opt.moves, S.opt.newOnly, S.opt.sellMax, newTotal()]);
       if (optCache.key === key && optCache.value) { return optCache.value; }
       var o = S.opt, ids = candidates(), res, tilts = [], all = ids;
       if (!onlyHeld()) {                                 // step 1 runs on sleeves that do not overlap; each carve-out brings its regions along
@@ -5718,7 +5895,9 @@ html[data-look="sand"][data-theme="dark"] {
         if (tilts.length) { var co = carveOuts(sol.weights, tilts, evidence(all)); w2 = co.weights; kept = kept.concat(co.used); dropped = dropped.concat(co.unused); }
         var curve = [];
         for (var v = 0.05; v <= 0.165; v += 0.005) { try { var c = E.solveLevel(sol.g, sol.d, sol.cov, v, 0, sol.growth, CASH); if (!c.flag) { curve.push(c.weights); } } catch (e) { /* skip */ } }
-        res = { weights: w2, flag: sol.flag, ids: kept, considered: all, dropped: dropped, curve: curve };
+        var rc = recommend(w2), used = {};
+        kept.concat(Object.keys(rc.weights)).forEach(function (k) { used[k] = 1; });           // a sleeve left alone is still in the mix
+        res = { weights: rc.weights, fullWeights: positive(w2), rec: rc.rec, flag: sol.flag, ids: Object.keys(used).filter(function (k) { return k !== CASH; }), considered: all, dropped: dropped.filter(function (k) { return !used[k]; }), curve: curve };
       }
       optCache = { key: key, value: res }; return res;
     }
@@ -5761,7 +5940,7 @@ html[data-look="sand"][data-theme="dark"] {
       var t = PL.trades({ accounts: X.pf().platforms.map(function (p) {
         var can = {}; Object.keys(prop).forEach(function (k) { if (prop[k] > 1e-9) { can[k] = available(p.name, k); } });   // only what its platform offers
         return { name: p.name, free: taxFree(p), add: +S.opt.newMoney[p.name] || 0, holdings: hold[p.name] || {}, can: can };
-      }), target: prop, onlyHeld: onlyHeld(), cashId: CASH });
+      }), target: prop, onlyHeld: onlyHeld(), cashId: CASH, noSell: !!S.opt.newOnly, sellMax: !S.opt.newOnly && +S.opt.sellMax > 0 ? S.opt.sellMax / 100 * currentWeights().total : 0 });
       if (!pure) { applyEdits(t, hold); }
       t.rows = [];
       t.accounts.forEach(function (a) {
@@ -6021,6 +6200,25 @@ html[data-look="sand"][data-theme="dark"] {
         names.map(function (n) { return '<option value="' + esc(n) + '"' + (n === fs.acct ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select>" : "") + "</div>";
     }
     function sleeveNow(platform, sleeve) { return heldIn(platform, sleeve).reduce(function (t, h) { return t + h.value; }, 0); }
+    var WORTH = { full: "All moves", trim: "Part-way", leave: "Left alone", limited: "Limited", more_risk: "All moves", nodata: "Not tested" };
+    function pts(v) { return v === null || v === undefined ? "n/a" : (v < 0 ? "\u2212" : "+") + F.num(Math.abs(v) * 100, 1) + " pt"; }
+    function sellMode() { return S.opt.newOnly ? "new" : +S.opt.sellMax > 0 ? "cap" : "any"; }
+    function worthChip(prop) {                           // what the worth-it test decided; tap for the chart and the figures
+      var r = prop.error ? null : prop.rec; if (!r || r.state === "nodata") { return ""; }
+      return '<button type="button" class="x-chip' + (r.state === "leave" || r.state === "limited" ? " warn" : "") + '" data-act="sheet" data-arg="worth" title="Is it worth it?">' + esc(WORTH[r.state] || "") + (r.state === "leave" ? "" : " \u00b7 " + esc(pts(r.gainRec))) + " \u203a</button>";
+    }
+    function worthSheet() {                              // the bad-year gain against the money moved, with Now, Recommended and the full proposal marked
+      var prop = proposal(), r = prop.error ? null : prop.rec; if (!r) { return ""; }
+      var share = r.movedFull > 0 ? Math.round(100 * r.movedRec / r.movedFull) : 0, of = r.gainFull > 0 ? Math.round(100 * r.gainRec / r.gainFull) : 0;
+      var why = { leave: "Under 1 pt of bad-year gain: only new money moves.", trim: of + "% of the gain for " + share + "% of the money moved.", full: "Every move is worth making.",
+        limited: "Your sell limit stops it short of the proposal.", more_risk: "The proposal takes more risk than today: no move is cut.", nodata: "Too little history to test the moves." }[r.state] || "";
+      var row = function (a, b, c) { return "<tr><td>" + esc(a) + "</td><td>" + esc(b) + "</td><td>" + esc(c) + "</td></tr>"; };
+      var chart = r.state === "nodata" ? "" : '<div class="x-body" style="padding:0"><div class="x-chart" style="inset:0" data-chart="sheet:worth" data-empty="Nothing to compare"></div></div>';
+      return '<div class="x-field"><span class="lab">' + esc(why) + "</span>" + seg("opt.moves", [["rec", "Worth it"], ["full", "All moves"]], S.opt.moves === "full" ? "full" : "rec", "sm") + "</div>" + (chart || "<div></div>") +
+        '<table class="x-table"><tr><th></th><th>' + (o_label(r)) + "</th><th>All moves</th></tr>" +
+        (r.state === "nodata" ? "" : row("Bad-year gain, after tax", pts(r.gainRec), pts(r.gainFull)) + row("Money moved", F.pct(r.movedRec, 0), F.pct(r.movedFull, 0)) + row("Sold", F.pct(r.soldRec, 0), F.pct(r.soldFull, 0))) + "</table>";
+    }
+    function o_label(r) { return r.state === "full" || r.state === "more_risk" ? "Proposed" : "Recommended"; }
     function optPage() {
       var o = S.opt, prop = proposal(), cur = currentWeights(), a = mixStats(cur.w), b = prop.error ? null : mixStats(prop.weights), t = prop.error ? null : trades(prop.weights);
       function cmp(key, label, x, y, fmt, better) {
@@ -6034,7 +6232,7 @@ html[data-look="sand"][data-theme="dark"] {
       var lvName = o.level === "custom" ? "Your own level" : o.level.charAt(0).toUpperCase() + o.level.slice(1), flag = prop.flag === "above" ? '<span class="x-chip warn x-flag">Max ' + esc(b ? F.pct(b.vol, 1) : "") + "</span>" : prop.flag === "cash_added" ? '<span class="x-chip x-flag">Cash added</span>' : "";
       var nInc = prop.error ? "" : prop.ids.length + " of " + prop.considered.length + " used", nTilt = Object.keys(o.pref).filter(function (k) { return +o.pref[k] && +o.pref[k] !== 1; }).length;
       var money = X.pf().platforms.length <= 4 ? moneyRows() : '<button type="button" class="x-field x-linkrow" data-act="sheet" data-arg="money"><span class="lab">' + X.pf().platforms.length + ' accounts</span><span>' + esc(F.gbp(newTotal())) + ' <span class="muted">\u203a</span></span></button>';
-      var inputs = card("Plan", '<button type="button" class="x-link" data-act="opt.reset">Reset</button>', '<div class="x-pane">' +
+      var inputs = card("Plan", worthChip(prop) + '<button type="button" class="x-link" data-act="opt.reset">Reset</button>', '<div class="x-pane">' +
         '<div class="x-sec">New money<span class="sp" style="flex:1"></span><span class="muted">' + esc(F.gbp(newTotal())) + "</span></div>" + money +
         '<div class="x-sec">Risk \u00b7 ' + esc(lvName) + flag + "</div>" + seg("opt.level", lv, o.level, "sm full") +
         (o.level === "custom" ? '<div class="x-field"><span class="lab">Yearly swings</span>' + stepper("opt.custom", F.pct(o.custom, 1)) + "</div>" : "") +
@@ -6043,6 +6241,8 @@ html[data-look="sand"][data-theme="dark"] {
         '<div class="x-field"><span class="lab">Largest sleeve</span>' + stepper("opt.cap", o.cap >= 100 ? "Any" : o.cap + "%") + "</div>" +
         '<div class="x-field"><span class="lab">Cash</span>' + stepper("opt.cash", o.cash + "%") + "</div>" +
         '<div class="x-field"><span class="lab">Leave alone within</span>' + stepper("opt.band", +o.band ? o.band + " pts" : "Off") + "</div>" +
+        '<div class="x-field"><span class="lab">Sell</span>' + seg("opt.sellmode", [["any", "Any"], ["cap", "At most"], ["new", "New money"]], sellMode(), "sm") + "</div>" +
+        (sellMode() === "cap" ? '<div class="x-field"><span class="lab">At most</span>' + stepper("opt.sell", o.sellMax + "%") + "</div>" : "") +
         splitHtml(cur.w, prop.error ? null : prop.weights) +
         '<button type="button" class="x-field x-linkrow" data-act="sheet" data-arg="prefs"><span class="lab">Sleeves and preferences</span><span class="muted">' + nInc + (nTilt ? " \u00b7 " + nTilt + " tilted" : "") + " \u203a</span></button>" + (X.outsideLine ? X.outsideLine() : "") +
         "</div>");
@@ -6158,6 +6358,11 @@ html[data-look="sand"][data-theme="dark"] {
           xfmt: function (v) { return F.pct(v, 0); }, yfmt: function (v) { return F.pct(v, 0); }, xLabel: "Risk", yLabel: "Return a year",
           legend: [{ label: "Best mixes for each risk", color: "var(--c-port)" }, { label: "Random mixes", color: "var(--c-fund)", box: true }] }];
       } catch (e) { /* leave the tile empty */ }
+      if (big && prop.rec && prop.rec.curve && prop.rec.curve.length > 1 && prop.rec.state !== "nodata") {
+        var rr = prop.rec;
+        out.worth = ["scatter", { curve: rr.curve, points: [{ label: "Now", x: 0, y: 0, color: "var(--c-cur)", hollow: true, big: true }, { label: o_label(rr), x: rr.movedRec, y: rr.gainRec, color: "var(--c-port)", big: true },
+          { label: "All moves", x: rr.movedFull, y: rr.gainFull, color: "var(--c-ftse100)" }], xfmt: function (v) { return F.pct(v, 0); }, yfmt: function (v) { return F.signedPct(v, 1); }, xLabel: "Money moved", yLabel: "Bad-year gain" }];
+      }
       var rowsW = {}; Object.keys(cur.w).forEach(function (k) { rowsW[k] = [cur.w[k], 0]; }); Object.keys(prop.weights).forEach(function (k) { rowsW[k] = [(rowsW[k] || [0])[0], prop.weights[k]]; });
       out.dumbbell = ["dumbbell", { rows: Object.keys(rowsW).filter(function (k) { return rowsW[k][0] > 0.004 || rowsW[k][1] > 0.004; }).sort(function (a, b) { return rowsW[b][1] - rowsW[a][1] || rowsW[b][0] - rowsW[a][0]; })
         .map(function (k) { return { label: k === CASH ? "Cash" : sleeveName[k] || k, a: rowsW[k][0], b: rowsW[k][1] }; }), fmt: function (v) { return F.pct(v, 0); } }];
@@ -6201,7 +6406,7 @@ html[data-look="sand"][data-theme="dark"] {
         return vol === null ? null : { x: vol, y: mu }; } catch (e) { return null; }
     }
 
-    return { tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
+    return { worthSheet: worthSheet, tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
       sleeveNow: sleeveNow, platformKey: platformKey, onPlatform: onPlatform, confirmedOn: confirmedOn, dealingFee: dealingFee, isEtf: isEtf, consolidating: consolidating, parts: parts, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet,
       flowPieces: flowPieces, flowSpec: flowSpec, flowBar: flowBar };
   }
@@ -6557,7 +6762,7 @@ html[data-look="sand"][data-theme="dark"] {
                       headlines: [{title, source, date, link, topic, tone}], ai: {status: ok|skipped|failed, message, model, summary, strengths,
                       risks, outlook, funds: [{name, view: supportive|mixed|against, why}], v, now: {verdict, points}, proposal: {verdict,
                       worth_it, points}, moves: [{sleeve, now, proposed, view, why}], adjustments: [{sleeve, action, why}]}}
-   PLXBrief2.create(X) -> {sheet(), act(name, value, d) -> mode | undefined}
+   PLXBrief2.create(X) -> {sheet(), act(name, value, d) -> mode | undefined}; ai.missing lists the sections the AI left out (shown as "Not written")
 */
 (function (root, factory) {
   "use strict";
@@ -6569,7 +6774,7 @@ html[data-look="sand"][data-theme="dark"] {
   var NOW = { good: ["pos", "Good"], mixed: ["", "Mixed"], poor: ["neg", "Weak"] }, CHANGE = { better: ["pos", "Better"], similar: ["", "Similar"], worse: ["neg", "Worse"] };
   var WORTH = { yes: ["pos", "Worth the trades"], partly: ["warn", "Partly worth it"], no: ["neg", "Not worth the trades"] };
   var MOVE = { agree: ["pos", "Agree"], unsure: ["", "Unsure"], disagree: ["neg", "Disagree"] }, ACTION = { more: "More", less: "Less", keep: "Keep", add: "Add", drop: "Drop" };
-  var VERSION = 2;                                        // as briefing/run.py PROMPT_VERSION: an older summary is never offered in place of a new one
+  var VERSION = 3;                                        // as briefing/run.py PROMPT_VERSION: an older summary is never offered in place of a new one
   var REUSE_HOURS = 48, SAME_MIX = 0.05;                  // as briefing/run.py: a briefing this recent, for a mix this close, is shown instead of asking again
 
   function distance(a, b) { var t = 0, k, seen = {}; a = a || {}; b = b || {}; for (k in a) { seen[k] = 1; } for (k in b) { seen[k] = 1; } for (k in seen) { t += Math.abs((a[k] || 0) - (b[k] || 0)); } return t / 2; }
@@ -6577,7 +6782,7 @@ html[data-look="sand"][data-theme="dark"] {
   function same(doc, current, asked, now, hkey) {         // a usable earlier briefing: recent, with a summary, for the same holdings and the same mix asked about
     var w = (doc && doc.weights) || {}, ai = (doc && doc.ai) || {};
     var holdings = hkey && doc.holdings_key ? doc.holdings_key === hkey : distance(w.current, current) <= SAME_MIX;   // the fingerprint when both have one
-    return ai.status === "ok" && ai.v === VERSION && !(ai.reused_from && ai.reason !== "same_mix") && ageHours(doc, now) <= REUSE_HOURS && holdings && distance(w.proposed || w.current, asked || current) <= SAME_MIX;
+    return ai.status === "ok" && ai.v === VERSION && !(ai.missing && ai.missing.length) && !(ai.reused_from && ai.reason !== "same_mix") && ageHours(doc, now) <= REUSE_HOURS && holdings && distance(w.proposed || w.current, asked || current) <= SAME_MIX;
   }
 
   function create(X) {
@@ -6589,10 +6794,18 @@ html[data-look="sand"][data-theme="dark"] {
     }
     function shown() { var list = recent(); return list.filter(function (d) { return d.generated === S.brief.pick; })[0] || list[0] || null; }
     function asked() { var prop = X.proposal(), w = prop.error ? null : prop.weights, out = {}; if (!w) { return null; } Object.keys(w).forEach(function (k) { if (w[k] > 0.0005) { out[k] = Math.round(w[k] * 10000) / 10000; } }); return out; }
+    function plain(t) { t = String(t || "").trim(); return /^[\[{]/.test(t) ? "" : t; }     // text that is really an object printed as Python (older runs) is not shown
+    var SECTION = { summary: "Summary", now: "Now", proposal: "Proposed", moves: "The moves", outlook: "What could happen" };
     function chip(m, key) { var v = m[key]; return v ? '<span class="x-chip ' + v[0] + '">' + esc(v[1]) + "</span>" : ""; }
     function judged(title, j, map) {                      // a verdict and its good and bad points
       return "<div><div class=\"x-sec\">" + esc(title) + chip(map, j.verdict) + (j.worth_it ? chip(WORTH, j.worth_it) : "") + '</div><ul class="x-pts">' +
         (j.points || []).map(function (p) { return '<li class="' + (p.good ? "good" : "bad") + '">' + esc(p.text) + "</li>"; }).join("") + "</ul></div>";
+    }
+    function notWritten(ai) {                             // sections the AI left out: said once, in words, instead of empty headings
+      var gone = (ai.missing || []).slice();
+      if (ai.outlook && !plain(ai.outlook) && gone.indexOf("outlook") < 0) { gone.push("outlook"); }
+      gone = gone.filter(function (k) { return SECTION[k]; });
+      return gone.length ? '<div class="x-field"><span class="x-chip warn">Not written</span><span class="muted">' + esc(gone.map(function (k) { return SECTION[k]; }).join(", ")) + ". Run again to fill " + (gone.length > 1 ? "them" : "it") + ".</span></div>" : "";
     }
     function list(items) { return items && items.length ? "<ul class=\"x-list\">" + items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : ""; }
     function pct(v) { return v === null || v === undefined ? "\u2013" : '<span class="' + (v > 0 ? "pos" : v < 0 ? "neg" : "") + '">' + esc(F.signedPct(v, 0)) + "</span>"; }
@@ -6604,22 +6817,23 @@ html[data-look="sand"][data-theme="dark"] {
       var b = shown(), ai = b && b.ai, kept = recent(), run = env.cloud ? '<button type="button" class="x-btn primary" data-act="brief.run"' + (S.brief.busy ? " disabled" : "") + ">" + (S.brief.busy ? '<span data-tick="brief">' + esc(S.brief.msg || "Starting") + "</span>" : esc(b ? "Run again" : "Run briefing")) + "</button>" : "";
       var when = function (d) { return X.C.dateLabel(String(d.generated).slice(0, 10), true) + " " + String(d.generated).slice(11, 16); };
       var head = '<div class="x-field"><span class="muted">' + (b ? esc(when(b)) + (ai && ai.model ? " \u00b7 " + esc(ai.model) : "") : "No briefing yet") + "</span>" + run + "</div>" +
-        (kept.length > 1 ? '<div class="x-field x-brecent"><span class="lab">Recent</span><span class="x-brs">' + kept.slice(0, 6).map(function (d) {
-          return '<button type="button" class="x-tag' + (d === b ? " on" : "") + '" data-act="brief.pick" data-arg="' + esc(d.generated) + '">' + esc(when(d)) + "</button>"; }).join("") + "</span></div>" : "") +
+        (kept.length > 1 ? '<div class="x-field x-brecent"><label class="lab" for="br-past">Past briefings</label><select id="br-past" class="x-select" data-act="brief.pick" aria-label="Past briefings">' + kept.map(function (d, i) {
+          return '<option value="' + esc(d.generated) + '"' + (d === b ? " selected" : "") + ">" + esc(when(d) + " \u00b7 " + (d.weights && d.weights.proposed ? "Proposed" : "Current") + (i === 0 ? " \u00b7 Latest" : "")) + "</option>"; }).join("") + "</select></div>" : "") +
         (S.brief.note ? '<div class="x-field"><span class="muted">' + esc(S.brief.note) + '</span>' + (env.cloud ? '<button type="button" class="x-btn" data-act="brief.run" data-arg="force">Run a new one anyway</button>' : "") + "</div>" : "") +
         (S.brief.err ? '<div class="x-field"><span class="neg">' + esc(S.brief.err) + "</span></div>" : "");
       if (!b) { return { title: "Briefing", sub: "Strengths, risks and news for your portfolio", body: head + '<div class="x-field"><span class="muted">' + (env.cloud ? "Run a briefing to see it here" : "Open the hosted page to run a briefing") + "</span></div>" }; }
       var body = head;
       if (ai && ai.status === "ok") {
-        body += '<p class="x-lead">' + esc(ai.summary || "") + "</p>" +
+        var older = !ai.now && ((ai.strengths || []).length || (ai.risks || []).length);      // briefings of the first version: strengths and risks
+        body += (plain(ai.summary) ? '<p class="x-lead">' + esc(plain(ai.summary)) + "</p>" : "") + notWritten(ai) +
           (ai.now ? '<div class="x-cols2">' + judged("Now", ai.now, NOW) + (ai.proposal ? judged("Proposed", ai.proposal, CHANGE) : "") + "</div>"
-            : '<div class="x-cols2"><div><div class="x-sec">Strengths</div>' + list(ai.strengths) + '</div><div><div class="x-sec">Key risks</div>' + list(ai.risks) + "</div></div>") +
+            : older ? '<div class="x-cols2"><div><div class="x-sec">Strengths</div>' + list(ai.strengths) + '</div><div><div class="x-sec">Key risks</div>' + list(ai.risks) + "</div></div>" : "") +
           ((ai.moves || []).length ? '<div class="x-sec">The moves</div>' + ai.moves.map(function (m) {
             return '<div class="x-brow"><span class="two"><span>' + esc(m.sleeve) + '</span><span class="sub">' + esc(m.why || "") + '</span></span><span class="muted x-bw">' +
               esc(F.pct(m.now || 0, 0) + " \u2192 " + F.pct(m.proposed || 0, 0)) + "</span>" + chip(MOVE, m.view) + "</div>"; }).join("") : "") +
           ((ai.adjustments || []).length ? '<div class="x-sec">Worth considering</div>' + ai.adjustments.map(function (a) {
             return '<div class="x-brow"><span class="two"><span>' + esc(a.sleeve) + '</span><span class="sub">' + esc(a.why || "") + '</span></span><span class="x-chip">' + esc(ACTION[a.action] || "") + "</span></div>"; }).join("") : "") +
-          (ai.outlook ? '<div class="x-sec">What could happen</div><p>' + esc(ai.outlook) + "</p>" : "") +
+          (plain(ai.outlook) ? '<div class="x-sec">What could happen</div><p>' + esc(plain(ai.outlook)) + "</p>" : "") +
           ((ai.funds || []).length ? '<div class="x-sec">Your funds</div>' + ai.funds.map(function (f) { var v = VIEW[f.view] || VIEW.mixed; return '<div class="x-brow"><span class="two"><span>' + esc(f.name) + '</span><span class="sub">' + esc(f.why || "") + '</span></span><span class="x-chip ' + v[0] + '">' + v[1] + "</span></div>"; }).join("") : "");
       } else if (ai) {
         body += '<div class="x-field"><span class="x-chip warn">Summary not written</span><span class="muted">' + esc(ai.message || "") + "</span></div>";
@@ -6642,7 +6856,7 @@ html[data-look="sand"][data-theme="dark"] {
       return { title: "Briefing", sub: "For the " + (b.weights && b.weights.proposed ? "proposed" : "current") + " portfolio", body: body };
     }
     function act(name, value, d) {
-      if (name === "brief.pick") { S.brief.pick = d && d.arg; S.brief.note = ""; return "full"; }
+      if (name === "brief.pick") { S.brief.pick = value || (d && d.arg); S.brief.note = ""; return "full"; }
       if (name !== "brief.run" || !env.cloud || S.brief.busy) { return undefined; }
       var out = asked() || {}, force = d && d.arg === "force", now = (X.now || Date.now)();
       if (!force) {                                       // the same mix was briefed lately: show that one, ask Google only when told to
@@ -7077,7 +7291,7 @@ html[data-look="sand"][data-theme="dark"] {
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var PLAN = ["level", "custom", "method", "cap", "cash", "band", "newMoney", "holdOnly", "auto", "include", "pref", "pick", "amt", "keep", "consol", "done"];
+  var PLAN = ["level", "custom", "method", "cap", "cash", "band", "moves", "newOnly", "sellMax", "newMoney", "holdOnly", "auto", "include", "pref", "pick", "amt", "keep", "consol", "done"];
   var PNAME = { barclays: "Barclays", trading212: "Trading 212", ig: "IG" };
   var TILTS = [["0.25", "Avoid"], ["0.5", "Less"], ["1", "Neutral"], ["1.5", "More"], ["2", "Much more"]];
 
@@ -7088,10 +7302,10 @@ html[data-look="sand"][data-theme="dark"] {
     var planBase = B.plan_raw ? JSON.stringify(B.plan_raw) : null;
     function fp(t) { var h = 2166136261; t = String(t || ""); for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return t.length + ":" + h; }
     function sane(k, v) {
-      if (/^(custom|cap|cash|band)$/.test(k)) { return typeof v === "number" && isFinite(v); }
-      if (k === "level" || k === "method") { return typeof v === "string" && /^[a-z0-9_]{1,20}$/.test(v); }
+      if (/^(custom|cap|cash|band|sellMax)$/.test(k)) { return typeof v === "number" && isFinite(v); }
+      if (k === "level" || k === "method" || k === "moves") { return typeof v === "string" && /^[a-z0-9_]{1,20}$/.test(v); }
       if (k === "holdOnly") { return v === null || typeof v === "boolean"; }
-      if (k === "auto") { return typeof v === "boolean"; }
+      if (k === "auto" || k === "newOnly") { return typeof v === "boolean"; }
       return v !== null && typeof v === "object" && !Array.isArray(v);
     }
     function apply(p) { if (p && typeof p === "object") { PLAN.forEach(function (k) { if (k in p && sane(k, p[k])) { S.opt[k] = JSON.parse(JSON.stringify(p[k])); } }); } }
@@ -7350,6 +7564,7 @@ html[data-look="sand"][data-theme="dark"] {
   var esc = C.esc;
   var BCOLOR = { sp500: "var(--c-sp500)", ftse100: "var(--c-ftse100)", global: "var(--c-global)", sixty_forty: "var(--c-6040)" };
   var RANGES = ["YTD", "1Y", "3Y", "5Y", "ALL"];
+  var SELLS = [5, 10, 20, 30, 50];                                     // "Sell: At most" steps, percent of the portfolio
   var KINDS = [["isa", "ISA"], ["gia", "GIA"], ["pension", "Pension"], ["other", "Other"]];
   var KCOLOR = { isa: "var(--c-port)", gia: "var(--c-sp500)", pension: "var(--c-global)", other: "var(--c-6040)" };
   var GROUPS = [["Equity", "var(--c-port)"], ["Multi-asset", "var(--c-6040)"], ["Bonds", "var(--c-ftse100)"], ["Gold & commodities", "var(--c-sp500)"], ["Property", "var(--c-global)"], ["Cash", "var(--c-cur)"]];
@@ -7395,7 +7610,7 @@ html[data-look="sand"][data-theme="dark"] {
     var S = {
       page: "performance", range: "ALL", mode: "pct", benches: { sp500: true, ftse100: true, global: false, sixty_forty: false }, hl: null, hidden: {}, sheet: null, pop: null,
       tiles: { risk: "dd", rets: "month", expo: "asset", hold: "gain" }, theme: theme, look: look,
-      opt: { level: Opt.LEVELS.filter(function (l) { return l[0] === PY.level; })[0] ? PY.level : "growth", custom: 0.1, method: PY.base_method || "erc", cap: 40, cash: 0, band: 2, newMoney: {}, holdOnly: null, auto: true,
+      opt: { level: Opt.LEVELS.filter(function (l) { return l[0] === PY.level; })[0] ? PY.level : "growth", custom: 0.1, method: PY.base_method || "erc", cap: 40, cash: 0, band: 2, moves: "rec", newOnly: false, sellMax: 0, newMoney: {}, holdOnly: null, auto: true,
         include: {}, pref: {}, view: "history" }, flow: { mix: "flow", lens: "sleeve", acct: "" },
       hold: { platform: pf.platforms.length ? pf.platforms[0].name : null, fund: null }, nf: {}, fit: { funds: 10, contrib: 8 }, dirty: false, version: 0
     };
@@ -7464,11 +7679,19 @@ html[data-look="sand"][data-theme="dark"] {
         return '<button type="button" data-act="page" data-arg="' + p[0] + '" aria-pressed="' + (S.page === p[0]) + '">' + ICONS[p[0]] + "<span>" + p[1] + "</span></button>";
       }).join("") + '<button type="button" data-act="nav.menu" aria-pressed="' + !!S.drawer + '">' + ICONS.menu + "<span>More</span>" + ((S.dirty || S.planDirty) ? "<i></i>" : "") + "</button></nav>";
     }
+    var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function asOf() {                                    // how recent every figure on the page is: the last price day, and when those prices were downloaded
+      var pfo = B.portfolio, t = Date.parse(pfo.fetched || ""), now = Date.now(), out ='<span>Prices to <b>' + esc(C.dateLabel(pfo.as_of, true)) + "</b></span>";
+      if (!isNaN(t)) {
+        var d = new Date(t), hrs = Math.max(0, (now - t) / 3600000), age = hrs < 1 ? "just now" : hrs < 48 ? Math.round(hrs) + " h ago" : Math.round(hrs / 24) + " days ago";
+        out += "<span>Updated " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " \u00b7 " + age + "</span>" + (hrs > 48 ? '<span class="x-chip warn">Old</span>' : "");
+      }
+      return '<div class="x-asof" role="status">' + out + "</div>";
+    }
     function mbar() {                                    // phones only (CSS): the page name and the unsaved mark
       var name = PAGES.filter(function (p) { return p[0] === S.page; })[0][1];
       return '<header class="x-mbar"><span class="x-mtitle">' + name + "</span>" + (env.cloud && !S.up.busy ? '<button type="button" class="x-icon" data-act="cloud.update" aria-label="Update prices">' + ICONS.update + "</button>" : "") +
-        (S.up.busy ? '<span class="x-chip warn" data-tick="up">' + esc(S.up.msg || "Starting") + "</span>" : (S.dirty || S.planDirty) ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' :
-          '<span class="x-chip">' + esc(C.dateLabel(B.portfolio.as_of, true)) + "</span>") + "</header>";
+        (S.up.busy ? '<span class="x-chip warn" data-tick="up">' + esc(S.up.msg || "Starting") + "</span>" : (S.dirty || S.planDirty) ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' : "") + "</header>";
     }
 
     // ---------------------------------------------------------------- PERFORMANCE
@@ -7704,6 +7927,8 @@ html[data-look="sand"][data-theme="dark"] {
       } else if (sh === "prefs") {
         title = "Sleeves and preferences"; body = AJ.prefs();
         return frame(title, body, false, "", true);
+      } else if (sh === "worth") {
+        return frame("Worth it?", O.worthSheet(), false, "grid-template-rows:auto minmax(0,1fr) auto");
       } else if (sh === "trades") {
         return frame("Trades by account", tradesSheet(proposal().error ? null : trades(proposal().weights)), false, "", true);
       } else if (sh === "money") {
@@ -7798,13 +8023,13 @@ html[data-look="sand"][data-theme="dark"] {
     // ---------------------------------------------------------------- public
     function html() {
       var page = S.page === "optimise" ? optPage() : S.page === "holdings" ? holdPage() : perfPage();
-      return '<div class="x-app" data-nav="' + S.nav + '"' + (S.drawer ? ' data-drawer="' + (S.shownDrawer ? "1" : "fresh") + '"' : "") + ">" + side() + '<div class="x-content">' + mbar() + page + "</div>" + tabs() +
+      return '<div class="x-app" data-nav="' + S.nav + '"' + (S.drawer ? ' data-drawer="' + (S.shownDrawer ? "1" : "fresh") + '"' : "") + ">" + side() + '<div class="x-content">' + mbar() + asOf() + page + "</div>" + tabs() +
         (S.drawer ? '<div class="x-drawer-scrim" data-act="nav.menu"></div>' : "") + "</div>" + sheetHtml() + popHtml();
     }
     function charts() {
       var c = S.page === "optimise" ? optCharts(false) : S.page === "holdings" ? holdCharts() : perfCharts(false), sh = S.sheet;
       if (sh && /^(perfMain|risk|rets|expo|hold)$/.test(sh)) { c["sheet:" + sh] = perfCharts(true)[sh]; }
-      if (sh && /^(frontier|outcome|dumbbell)$/.test(sh)) { c["sheet:" + sh] = optCharts(true)[sh]; }
+      if (sh && /^(frontier|outcome|dumbbell|worth)$/.test(sh)) { c["sheet:" + sh] = optCharts(true)[sh]; }
       if (sh && /^watch:/.test(sh)) { var wcs = FU.watchChart(sh.slice(6)); if (wcs) { c["sheet:" + sh] = wcs; } }
       if (sh && /^fxf:/.test(sh)) { var fxc = FX.chart(sh.slice(4)); if (fxc) { c["sheet:" + sh] = fxc; } }
       if (sh === "fxc") { var cc = FX.compareChart(); if (cc) { c["sheet:fxc"] = cc; } }
@@ -7864,6 +8089,9 @@ html[data-look="sand"][data-theme="dark"] {
         case "opt.cap": o.cap = Math.min(100, Math.max(10, o.cap + 5 * +arg)); return "full";
         case "opt.cash": o.cash = Math.min(50, Math.max(0, o.cash + 5 * +arg)); return "full";
         case "opt.band": o.band = Math.min(5, Math.max(0, (+o.band || 0) + +arg)); return "full";
+        case "opt.moves": o.moves = arg === "full" ? "full" : "rec"; return "full";
+        case "opt.sellmode": o.newOnly = arg === "new"; if (arg === "cap") { o.sellMax = +o.sellMax > 0 ? o.sellMax : 10; } else { o.sellMax = 0; } return "full";
+        case "opt.sell": var si = Math.max(0, Math.min(SELLS.length - 1, (SELLS.indexOf(+o.sellMax) < 0 ? 1 : SELLS.indexOf(+o.sellMax)) + +arg)); o.sellMax = SELLS[si]; return "full";
         case "opt.method": o.method = value; return "full";
         case "opt.money": var nv = numIn(value); if (nv !== null && acctByName(arg)) { o.newMoney[arg] = nv; } return "full";
         case "opt.holdOnly": o.holdOnly = !!d.checked; return "full";
@@ -7874,7 +8102,7 @@ html[data-look="sand"][data-theme="dark"] {
         case "flow.acct": S.flow.acct = value; return "full";
         case "opt.include": o.include[arg] = !!d.checked; return "full";
         case "opt.pref": o.pref[arg] = +value; return "full";
-        case "opt.reset": o.include = {}; (Opt.DEFAULT_INCLUDE || B.universe.core11).forEach(function (id) { if (B.history.data[id]) { o.include[id] = true; } }); o.pref = {}; o.cap = 40; o.cash = 0; o.band = 2; o.method = PY.base_method || "erc"; o.holdOnly = null; o.auto = true; return "full";
+        case "opt.reset": o.include = {}; (Opt.DEFAULT_INCLUDE || B.universe.core11).forEach(function (id) { if (B.history.data[id]) { o.include[id] = true; } }); o.pref = {}; o.cap = 40; o.cash = 0; o.band = 2; o.moves = "rec"; o.newOnly = false; o.sellMax = 0; o.method = PY.base_method || "erc"; o.holdOnly = null; o.auto = true; return "full";
         case "hold.platform": S.hold.platform = arg; S.hold.fund = null; S.hold.watch = false; return "full";
         case "hold.fund": S.hold.fund = arg; S.hold.warn = ""; return "full";
         case "plat.add": var k = 1; while (pf.platforms.some(function (p) { return p.name === "New account " + k; })) { k++; } pf.platforms.push({ name: "New account " + k, kind: "isa", platform: "other" }); S.hold.platform = "New account " + k; S.sheet = "platform"; touch(); return "full";
