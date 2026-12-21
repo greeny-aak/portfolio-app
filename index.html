@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="b8002a9b0135"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="34023a67b139"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
 /* ui2.css - "Pink Paper": an editorial, financial-newspaper look. Salmon paper, hairline rules instead of boxes, Georgia headlines,
    Charter figures, oxford-blue portfolio line, claret accents; dark mode is "slate" (warm off-white ink on blue-grey).
    Three pages locked to the screen. Theme: system by default; <html data-theme="dark|light"> forces one. ASCII only. */
@@ -862,7 +862,6 @@ html[data-look] .x-content > .x-page { padding-top: 26px; }
 .x-btab td.r { white-space: nowrap; } .x-btab .two { display: flex; flex-direction: column; align-items: flex-end; } .x-btab .sub { font-size: 11px; color: var(--ink3); }
 .x-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; min-height: 160px; text-align: center; padding: 0 20px; }
 @media (max-width: 699px), (max-height: 520px) {
-  .x-tabs { grid-template-columns: repeat(5, 1fr); }
   .x-tabs button { font-size: 10px; min-width: 0; } .x-tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .x-page.pg-brief { display: flex; flex-direction: column; }
   .pg-brief .main, .pg-brief .col { display: flex; flex-direction: column; gap: 22px; }
@@ -874,6 +873,36 @@ html[data-look] .x-content > .x-page { padding-top: 26px; }
   .x-ftab { table-layout: auto; } .x-ftab col { width: auto !important; }
   .x-ftab th:nth-child(2), .x-ftab td:nth-child(2), .x-ftab th:nth-child(3), .x-ftab td:nth-child(3), .x-ftab th:nth-child(4), .x-ftab td:nth-child(4) { display: none; }
   .x-ftab td:first-child { white-space: normal; line-height: 1.25; padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* a tablet or laptop Home Screen web app: the status bar (clock, Wi-Fi) is drawn over the page, so the page starts below it; the phone layout has its own bars */
+@media (min-width: 700px) and (min-height: 521px) {
+  .x-app { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; }
+}
+/* mid-width screens (an 11-inch iPad is 1180 px): the small cards at the bottom of Performance are about 190 px wide, so a title and its buttons cannot share a row: the title keeps its row and the buttons go under it */
+@media (min-width: 700px) and (max-width: 1300px) {
+  .pg-perf .tiles .x-head { flex-wrap: wrap; row-gap: 2px; }
+  .pg-perf .tiles .x-head .x-title { flex: 1 0 auto; overflow: visible; }
+  .pg-perf .tiles .x-head .sp { display: none; }
+  .pg-perf .tiles .x-head .x-seg { order: 3; }
+  .pg-perf .tiles .x-head .x-icon { margin-left: auto; }
+}
+
+/* weighting picker: a button that opens a small sheet listing each method with its note */
+.x-mpick { display: inline-flex; align-items: center; gap: 6px; text-align: left; cursor: pointer; color: inherit; font: inherit; font-weight: 600; max-width: 190px; }
+.x-mpick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .x-mpick i { font-style: normal; color: var(--ink3); line-height: 1; }
+.x-mlist { display: flex; flex-direction: column; }
+.x-mrow { display: grid; grid-template-columns: 1fr 20px; column-gap: 8px; text-align: left; border: 0; border-top: 1px solid var(--sep); background: transparent; color: inherit; padding: 10px 2px; }
+.x-mrow:first-child { border-top: 0; } .x-mrow:active { background: var(--fill2); }
+.x-mrow .x-mname { font-weight: 600; font-size: 15px; } .x-mrow .x-mdesc { grid-column: 1; color: var(--ink3); font-size: 12px; line-height: 16px; margin-top: 2px; }
+.x-mrow[aria-pressed="true"] .x-mname { color: var(--accent); }
+.x-mrow[aria-pressed="true"]::after { content: "\2713"; grid-column: 2; grid-row: 1; color: var(--accent); font-weight: 700; }
+/* phones: the menu button is at the top right, so the menu slides in from the right */
+@keyframes slide-in-r { from { transform: translateX(104%); } to { transform: none; } }
+@media (max-width: 699px), (max-height: 520px) {
+  .x-side, .x-app[data-nav="closed"] .x-side { left: auto; right: 0; transform: translateX(104%); border-right: 0; border-left: 1px solid var(--card-line); padding-top: calc(12px + env(safe-area-inset-top)); }
+  .x-app[data-drawer] .x-side { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, 0.28); }
+  .x-app[data-drawer="fresh"] .x-side { animation: slide-in-r 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 }
 
 /* looks.css - written by portfolio_lab/tools/make_looks.py from its LOOKS table; do not edit by hand. */
@@ -5877,6 +5906,8 @@ html[data-look="sand"][data-theme="dark"] {
     hrp: "Groups similar sleeves, then shares risk across the groups; steadier than minimum variance.", ew: "The same amount in every sleeve; takes no account of risk." };
   var METHODS = [["erc", "Equal risk"], ["invvol", "Inverse volatility"], ["minvar", "Minimum variance"], ["maxdiv", "Maximum diversification"], ["hrp", "Hierarchical risk parity"], ["ew", "Equal weight"]];
 
+  function methodName(id) { return (METHODS.filter(function (m) { return m[0] === id; })[0] || ["", id])[1]; }
+
   function PLXOpt2(X) {
     var S = X.S, B = X.B, H = B.history, PY = B.python, CASH = B.constants.cash_sleeve, MIN = B.constants.min_months, CRASH_MARKET = "eq_global_all_cap";
     var F = X.F, C = X.C, E = X.E, P = X.P, PL = X.PL, esc = X.esc, sleeveName = X.sleeveName, sleeveGroup = X.sleeveGroup, BCOLOR = X.BCOLOR, GROUPS = X.GROUPS;
@@ -6400,7 +6431,7 @@ html[data-look="sand"][data-theme="dark"] {
         '<div class="x-sec">New money<span class="sp" style="flex:1"></span><span class="muted">' + esc(F.gbp(newTotal())) + "</span></div>" + money +
         '<div class="x-sec">Risk \u00b7 ' + esc(lvName) + flag + "</div>" + seg("opt.level", lv, o.level, "sm full") +
         (o.level === "custom" ? '<div class="x-field"><span class="lab">Yearly swings</span>' + stepper("opt.custom", F.pct(o.custom, 1)) + "</div>" : "") +
-        '<div class="x-sec">Method</div><div class="x-field"><span class="lab">Weighting</span><select class="x-select" data-act="opt.method">' + METHODS.map(function (mm) { return '<option value="' + mm[0] + '"' + (mm[0] === o.method ? " selected" : "") + ">" + esc(mm[1]) + "</option>"; }).join("") + "</select></div>" +
+        '<div class="x-sec">Method</div><div class="x-field"><span class="lab">Weighting</span><button type="button" class="x-select x-mpick" data-act="sheet" data-arg="method"><span>' + esc(methodName(o.method)) + '</span><i aria-hidden="true">\u2304</i></button></div>' +
         '<div class="x-mnote">' + esc(METHOD_NOTE[o.method] || "") + "</div>" +
         '<div class="x-field"><label for="o-hold">Only funds I hold</label><input id="o-hold" type="checkbox" class="x-switch" data-act="opt.holdOnly"' + (onlyHeld() ? " checked" : "") + "></div>" +
         '<div class="x-field"><span class="lab">Largest sleeve</span>' + stepper("opt.cap", o.cap >= 100 ? "Any" : o.cap + "%") + "</div>" +
@@ -6581,7 +6612,13 @@ html[data-look="sand"][data-theme="dark"] {
         return vol === null ? null : { x: vol, y: mu }; } catch (e) { return null; }
     }
 
-    return { worthSheet: worthSheet, worthState: worthState, applyLimit: applyLimit, tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
+    function methodSheet() {                             // the weighting choices, each with its short note, so the choice is informed where it is made
+      var cur = X.S.opt.method;
+      return '<div class="x-mlist">' + METHODS.map(function (mm) {
+        return '<button type="button" class="x-mrow" data-act="opt.method" data-arg="' + mm[0] + '" aria-pressed="' + (mm[0] === cur) + '"><span class="x-mname">' + esc(mm[1]) + '</span><span class="x-mdesc">' + esc(METHOD_NOTE[mm[0]] || "") + "</span></button>";
+      }).join("") + "</div>";
+    }
+    return { methodSheet: methodSheet, worthSheet: worthSheet, worthState: worthState, applyLimit: applyLimit, tradeKey: tradeKey, recordable: recordable, banded: banded, choicesFor: choicesFor, chosen: chosen, heldIn: heldIn, kept: kept, edited: edited, changes: changes, yours: yours,
       sleeveNow: sleeveNow, platformKey: platformKey, onPlatform: onPlatform, confirmedOn: confirmedOn, dealingFee: dealingFee, isEtf: isEtf, consolidating: consolidating, parts: parts, onlyHeld: onlyHeld, proposal: proposal, trades: trades, mixStats: mixStats, currentWeights: currentWeights, optPage: optPage, optCharts: optCharts, moneyRows: moneyRows, tradesSheet: tradesSheet,
       flowPieces: flowPieces, flowSpec: flowSpec, flowBar: flowBar };
   }
@@ -7909,7 +7946,7 @@ html[data-look="sand"][data-theme="dark"] {
     function tabs() {                                    // phones only (CSS): the bottom tab bar
       return '<nav class="x-tabs">' + PAGES.map(function (p) {
         return '<button type="button" data-act="page" data-arg="' + p[0] + '" aria-pressed="' + (S.page === p[0]) + '">' + ICONS[p[0]] + "<span>" + p[1] + "</span></button>";
-      }).join("") + '<button type="button" data-act="nav.menu" aria-pressed="' + !!S.drawer + '">' + ICONS.menu + "<span>More</span>" + ((S.dirty || S.planDirty) ? "<i></i>" : "") + "</button></nav>";
+      }).join("") + "</nav>";
     }
     var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     function londonOffsetMs(ms) {                         // how far London clocks are ahead of UTC at this instant (0 in winter, 1 h in summer)
@@ -7936,7 +7973,8 @@ html[data-look="sand"][data-theme="dark"] {
     function mbar() {                                    // phones only (CSS): the page name and the unsaved mark
       var name = PAGES.filter(function (p) { return p[0] === S.page; })[0][1];
       return '<header class="x-mbar"><span class="x-mtitle">' + name + "</span>" + (env.cloud && !S.up.busy ? '<button type="button" class="x-icon" data-act="cloud.update" aria-label="Update prices">' + ICONS.update + "</button>" : "") +
-        (S.up.busy ? '<span class="x-chip warn" data-tick="up">' + esc(S.up.msg || "Starting") + "</span>" : (S.dirty || S.planDirty) ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' : "") + "</header>";
+        (S.up.busy ? '<span class="x-chip warn" data-tick="up">' + esc(S.up.msg || "Starting") + "</span>" : (S.dirty || S.planDirty) ? '<button type="button" class="x-chip bad" data-act="sheet" data-arg="save">Unsaved</button>' : "") +
+        '<button type="button" class="x-icon x-menubtn" data-act="nav.menu" aria-label="Menu" aria-pressed="' + !!S.drawer + '">' + ICONS.menu + "</button></header>";
     }
 
     // ---------------------------------------------------------------- PERFORMANCE
@@ -8184,6 +8222,8 @@ html[data-look="sand"][data-theme="dark"] {
         return frame("Worth it?", O.worthSheet(), false, "grid-template-rows:auto minmax(0,1fr) auto");
       } else if (sh === "trades") {
         return frame("Trades by account", tradesSheet(proposal().error ? null : trades(proposal().weights)), false, "", true);
+      } else if (sh === "method") {
+        small = true; title = "Weighting"; body = O.methodSheet();
       } else if (sh === "money") {
         small = true; title = "New money";
         body = moneyRows() + '<div class="x-field"><span class="lab muted">Total</span><b class="num">' + esc(F.gbp(newTotal())) + "</b></div>";
@@ -8344,7 +8384,7 @@ html[data-look="sand"][data-theme="dark"] {
         case "opt.moves": o.moves = arg === "full" ? "full" : "rec"; return "full";
         case "opt.sellmode": o.newOnly = arg === "new"; if (arg === "cap") { o.sellMax = +o.sellMax > 0 ? o.sellMax : 10; } else { o.sellMax = 0; } return "full";
         case "opt.sell": var si = Math.max(0, Math.min(SELLS.length - 1, (SELLS.indexOf(+o.sellMax) < 0 ? 1 : SELLS.indexOf(+o.sellMax)) + +arg)); o.sellMax = SELLS[si]; return "full";
-        case "opt.method": o.method = value; return "full";
+        case "opt.method": o.method = arg || value; if (S.sheet === "method") { S.sheet = S.back.length ? S.back.pop() : null; } return "full";
         case "opt.money": var nv = numIn(value); if (nv !== null && acctByName(arg)) { o.newMoney[arg] = nv; } return "full";
         case "opt.holdOnly": o.holdOnly = !!d.checked; return "full";
         case "opt.auto": o.auto = !!d.checked; return "full";
