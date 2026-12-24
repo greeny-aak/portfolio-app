@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="e766011d1875"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)){d.setAttribute("data-standalone","1");var g=localStorage.getItem("plx2_top");if(/^[0-9]{2}$/.test(g||"")){d.style.setProperty("--topgap",g+"px");}}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="1b91bd8fed31"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)){d.setAttribute("data-standalone","1");var g=localStorage.getItem("plx2_top");if(/^[0-9]{2}$/.test(g||"")){d.style.setProperty("--topgap",g+"px");}}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
 /* ui2.css - "Pink Paper": an editorial, financial-newspaper look. Salmon paper, hairline rules instead of boxes, Georgia headlines,
    Charter figures, oxford-blue portfolio line, claret accents; dark mode is "slate" (warm off-white ink on blue-grey).
    Three pages locked to the screen. Theme: system by default; <html data-theme="dark|light"> forces one. ASCII only. */
@@ -4860,6 +4860,8 @@ html[data-look="sand"][data-theme="dark"] {
                             prices: {dates: ['YYYY-MM-DD' trading days, ascending], funds: {id: [price|null]}, benchmarks: {id: [price|null]}},
                             benchmarks: [{id, name}]}
      A transaction lands on the first trading day on or after its date (on the last day when it is later than every price day). Units missing -> amount / price that day. A price gap carries the last price.
+     A fund with NO price on any day is `unpriced`: it is held at cost (price 1, units = money paid, typed units ignored), so its value is what was paid in less what was sold and a missing price never
+     shows as a fall to zero (the money in and the value move together); the fund carries `unpriced: true` and the page says so.
      model: {dates, n, value[], flow[] (money in, + buy, - sell, per day), invested[] (running net money in), twr[] (time-weighted index, 1 at
              the first day with money; a day's flow is bought or sold at that day's close), funds: [{id, ..., units[], value[], flow[], first}], bench: {id: {name, price[], same[] (the value had every
              purchase and sale gone into this benchmark instead)}}, first (first day with money)}
@@ -4895,17 +4897,19 @@ html[data-look="sand"][data-theme="dark"] {
     var dates = P.prices.dates, n = dates.length, value = new Array(n).fill(0), flow = new Array(n).fill(0), funds = [], first = n;
     (P.funds || []).forEach(function (f) {
       var price = filled(P.prices.funds[f.id], n), dUnits = new Array(n).fill(0), fFlow = new Array(n).fill(0), fFirst = n;
+      var unpriced = !price.some(function (p) { return p > 0; });
+      if (unpriced) { price = new Array(n).fill(1); }
       (f.transactions || []).forEach(function (t) {
         var i = dayIndex(dates, t.date);
         if (i < 0) { i = n - 1; }                          // after the last price day (a weekend run): it lands on the last day, never dropped
         if (i < 0 || !(t.amount_gbp > 0)) { return; }
-        var px = price[i], u = typeof t.units === "number" && t.units > 0 ? t.units : (px ? t.amount_gbp / px : 0), sign = t.type === "sell" ? -1 : 1;
+        var px = price[i], u = !unpriced && typeof t.units === "number" && t.units > 0 ? t.units : (px ? t.amount_gbp / px : 0), sign = t.type === "sell" ? -1 : 1;
         dUnits[i] += sign * u; fFlow[i] += sign * t.amount_gbp; if (sign > 0 && i < fFirst) { fFirst = i; }
       });
       var units = new Array(n), val = new Array(n), u = 0;
       for (var i = 0; i < n; i++) { u += dUnits[i]; if (u < 1e-9) { u = Math.max(u, 0); } units[i] = u; val[i] = price[i] ? u * price[i] : 0; value[i] += val[i]; flow[i] += fFlow[i]; }
       if (fFirst < first) { first = fFirst; }
-      funds.push({ id: f.id, name: f.name, short: f.short || f.name, isin: f.isin, platform: f.platform, sleeve: f.sleeve, price: price, units: units, value: val, flow: fFlow, first: fFirst });
+      funds.push({ id: f.id, name: f.name, short: f.short || f.name, isin: f.isin, platform: f.platform, sleeve: f.sleeve, price: price, units: units, value: val, flow: fFlow, first: fFirst, unpriced: unpriced });
     });
     var invested = new Array(n), twr = new Array(n), run = 0;
     for (var t = 0; t < n; t++) {
@@ -7212,6 +7216,22 @@ html[data-look="sand"][data-theme="dark"] {
 
   function nextMonth(m) { var y = +m.slice(0, 4), k = +m.slice(5, 7) + 1; if (k > 12) { y++; k = 1; } return y + "-" + (k < 10 ? "0" : "") + k; }
 
+  function monthlyFromPrices(dates, prices, thisMonth) {   // {start, r: [basis points]} from a held fund's daily prices (last price of each month); the month in progress and any break in the months are left out; null when under 2 months
+    var last = {}, order = [];
+    for (var i = 0; i < dates.length; i++) {
+      var v = prices ? prices[i] : null;
+      if (typeof v === "number" && isFinite(v) && v > 0) { var m = dates[i].slice(0, 7); if (!(m in last)) { order.push(m); } last[m] = v; }
+    }
+    if (order.length && order[order.length - 1] === thisMonth) { order.pop(); }
+    var start = null, r = [];
+    for (var k = 1; k < order.length; k++) {
+      if (order[k] !== nextMonth(order[k - 1])) { start = null; r = []; continue; }          // a hole: keep only what follows it
+      if (start === null) { start = order[k]; }
+      r.push(Math.round((last[order[k]] / last[order[k - 1]] - 1) * 10000));
+    }
+    return r.length ? { start: start, r: r } : null;
+  }
+
   function create(X) {
     var S = X.S, B = X.B, esc = X.esc, F = X.F, H = X.H, CASH = X.CASH, sleeveName = X.sleeveName;
     S.fx = S.fx || { q: "", period: "5y", kind: "all", plat: "any", tags: {}, sort: "ret", dir: -1 };
@@ -7252,8 +7272,29 @@ html[data-look="sand"][data-theme="dark"] {
         var h = (B.fund_history || {})[c.isin];
         out.push({ isin: c.isin, name: c.name, sleeve: null, sector: c.sector || "", kind: c.kind, cost: null, ticker: c.ticker || "", platforms: c.platforms || [], wide: true, start: h ? h.start : null, r: h ? h.r.map(function (x) { return x / 10000; }) : [], held: !!held[c.isin], watching: !!watching[c.isin] });
       });
+      var heldSym = {}, watchSym = {};
+      X.pf().funds.forEach(function (f) { if (f.symbol) { heldSym[f.symbol] = true; } });
+      (X.pf().watch || []).forEach(function (f) { if (f.symbol) { watchSym[f.symbol] = true; } });
+      (B.equities || []).forEach(function (c) {          // listed shares (the index lists): no ISIN, a "YH:<symbol>" key; offered on Trading 212 (assumed, as London ETFs are)
+        if (!c.key || seen[c.key]) { return; } seen[c.key] = true;
+        var h = (B.fund_history || {})[c.key];
+        out.push({ isin: c.key, name: c.name, sleeve: null, sector: c.sector || "", kind: "stock", cost: null, ticker: c.symbol || "", index: c.index || "", platforms: ["trading212"], wide: true, start: h ? h.start : null,
+          r: h ? h.r.map(function (x) { return x / 10000; }) : [], held: !!heldSym[c.symbol], watching: !!watchSym[c.symbol] });
+      });
+      var pr = B.portfolio && B.portfolio.prices || {}, nowD = new Date((X.env && X.env.now || Date.now)()), thisMonth = nowD.getUTCFullYear() + "-" + ("0" + (nowD.getUTCMonth() + 1)).slice(-2);
+      var heldId = {}; X.pf().funds.forEach(function (f) { if (f.isin && !heldId[f.isin]) { heldId[f.isin] = f.id; } });
+      out.forEach(function (e) {                       // a held fund the histories do not carry: its own daily prices (months since the first purchase) stand in
+        if (e.held && e.r.length < 2 && heldId[e.isin]) { var d = monthlyFromPrices(pr.dates || [], (pr.funds || {})[heldId[e.isin]], thisMonth); if (d) { e.start = d.start; e.r = d.r.map(function (x) { return x / 10000; }); } }
+      });
+      X.pf().funds.forEach(function (f) {              // every holding is in the explorer, even one no fund list carries (an FT-priced fund, one added by hand)
+        var key = f.isin || f.symbol || f.id;
+        if (seen[key] || (f.symbol && seen["YH:" + f.symbol])) { return; } seen[key] = true;
+        var d = monthlyFromPrices(pr.dates || [], (pr.funds || {})[f.id], thisMonth);
+        out.push({ isin: key, name: f.name, sleeve: f.sleeve || null, kind: /\bETFs?\b/i.test(f.name || "") ? "etf" : "fund", cost: null, ticker: f.symbol || "", platforms: [], start: d ? d.start : null, r: d ? d.r.map(function (x) { return x / 10000; }) : [], held: true, watching: !!watching[f.isin] });
+      });
       (X.pf().watch || []).forEach(function (f) {
         if (f.isin && seen[f.isin]) { return; } if (f.isin) { seen[f.isin] = true; }
+        if (!f.isin && f.symbol && seen["YH:" + f.symbol]) { return; }
         var mo = f.monthly, r = [], start = null;
         if (mo && mo.values && mo.values.length > 1) { start = mo.months[1]; for (var i = 1; i < mo.values.length; i++) { r.push(mo.values[i] / mo.values[i - 1] - 1); } }
         out.push({ isin: f.isin || f.symbol || f.id, name: f.name, sleeve: f.sleeve, kind: /\bETFs?\b/i.test(f.name || "") ? "etf" : "fund", cost: null, ticker: f.symbol || "", platforms: [], start: start, r: r, held: !!held[f.isin], watching: true });
@@ -7357,7 +7398,7 @@ html[data-look="sand"][data-theme="dark"] {
           cost: function () { return e.cost === null || e.cost === undefined ? num(null) : esc(F.pct(e.cost / 100, 2)); } };
         var split = X.env && X.env.split;                // a wide screen: the fund opens beside the list, not over it
         return '<tr class="tap' + (split && S.fx.sel === e.isin ? " sel" : "") + '" data-act="' + (split ? "fx.sel" : "sheet") + '" data-arg="' + (split ? "" : "fxf:") + esc(e.isin) + '"><td class="l"><div class="x-fxname"><span class="two"><span>' + esc(e.name) + "</span>" +
-          '<span class="sub">' + esc([sleeveName[e.sleeve] || e.sector || "No sleeve", e.kind === "etf" ? "ETF" : "Fund", e.ticker].filter(Boolean).join(" \u00b7 ")) + "</span></span>" + tag(e) + "</div></td>" +
+          '<span class="sub">' + esc([sleeveName[e.sleeve] || e.sector || "No sleeve", kindLabel(e), e.ticker].filter(Boolean).join(" \u00b7 ")) + "</span></span>" + tag(e) + "</div></td>" +
           cols.slice(1).map(function (c) { return "<td>" + cell[c[0]]() + "</td>"; }).join("") + "</tr>";
       }).join("");
       return '<table class="x-table x-fxt"><thead>' + head + "</thead><tbody>" + (body || '<tr><td class="l" colspan="' + cols.length + '"><span class="muted">No fund matches these filters</span></td></tr>') + "</tbody></table>" +
@@ -7382,7 +7423,7 @@ html[data-look="sand"][data-theme="dark"] {
       }).join("");
       var picked = Object.keys(S.fx.tags).filter(function (k) { return S.fx.tags[k]; });
       return '<div class="x-fxbar">' + X.seg("fx.period", PERIODS.map(function (p) { return [p[0], p[1]]; }), S.fx.period, "sm") +
-        X.seg("fx.kind", [["all", "All"], ["etf", "ETFs"], ["fund", "Funds"]], S.fx.kind, "sm") +
+        X.seg("fx.kind", [["all", "All"], ["etf", "ETFs"], ["fund", "Funds"]].concat((B.equities || []).length ? [["stock", "Shares"]] : []), S.fx.kind, "sm") +
         X.seg("fx.plat", [["any", "Any platform"], ["barclays", "Barclays"], ["trading212", "Trading 212"], ["ig", "IG"]], S.fx.plat, "sm") +
         '<button type="button" class="x-tag' + (S.fx.open ? " open" : "") + (picked.length ? " on" : "") + '" data-act="fx.open" aria-expanded="' + !!S.fx.open + '">Sleeves' + (picked.length ? "<b>" + picked.length + "</b>" : "") + ' <span class="chev">\u203a</span></button>' +
         '<button type="button" class="x-tag' + (S.fx.colsOpen ? " open" : "") + '" data-act="fx.colsOpen" aria-expanded="' + !!S.fx.colsOpen + '">Columns <span class="chev">\u203a</span></button>' +
@@ -7405,6 +7446,7 @@ html[data-look="sand"][data-theme="dark"] {
         : '<div class="x-fxempty"><span class="muted">Choose a fund to see its chart and figures</span></div>';
       return { title: "Fund explorer", sub: sub, split: true, body: '<div class="x-fxsplit"><div class="x-fxleft">' + list + '</div><div class="x-fxright">' + detail + "</div></div>" };
     }
+    function kindLabel(e) { return e.kind === "etf" ? "ETF" : e.kind === "stock" ? "Share" : "Fund"; }
     function find(isin) { pool(); return cache.by[isin] || null; }
     function meta(isin) { var e = find(isin); return e ? { name: e.name, ticker: e.ticker, kind: e.kind, cost: e.cost } : null; }
     function fundSheet(isin) {
@@ -7420,7 +7462,7 @@ html[data-look="sand"][data-theme="dark"] {
         ["treynor", "Treynor", function (v) { return v === null ? num(null) : esc(F.signedPct(v, 1)); }], ["alpha", "Alpha a year", pill]].map(function (m) {
         return '<tr><td class="l">' + esc(m[1]) + "</td>" + PERIODS.map(function (p) { return "<td>" + m[2](by[p[0]][m[0]]) + "</td>"; }).join("") + "</tr>";
       }).join("");
-      return { title: e.name, sub: [sleeveName[e.sleeve] || "No sleeve", e.kind === "etf" ? "ETF" : "Fund", e.cost !== null && e.cost !== undefined ? F.pct(e.cost / 100, 2) + " a year" : ""].filter(Boolean).join(" \u00b7 "),
+      return { title: e.name, sub: [sleeveName[e.sleeve] || e.sector || "No sleeve", kindLabel(e), e.cost !== null && e.cost !== undefined ? F.pct(e.cost / 100, 2) + " a year" : ""].filter(Boolean).join(" \u00b7 "),
         body: '<div class="x-fxdetail"><div class="x-field x-fxtop"><button type="button" class="x-link" data-act="sheet" data-arg="fx">\u2039 All funds</button><span class="sp"></span>' + actions + "</div>" +
           '<div class="x-kpis">' + kp("ret", "1 year", by["1y"].ret === null ? "\u2013" : esc(F.signedPct(by["1y"].ret, 1)), "Last 12 months") + kp("ret", "3 years", by["3y"].ret === null ? "\u2013" : esc(F.signedPct(by["3y"].ret, 1)), "A year") +
           kp("ret", "5 years", by["5y"].ret === null ? "\u2013" : esc(F.signedPct(by["5y"].ret, 1)), "A year") + kp("ret", "10 years", by["10y"].ret === null ? "\u2013" : esc(F.signedPct(by["10y"].ret, 1)), "A year") +
@@ -7461,7 +7503,7 @@ html[data-look="sand"][data-theme="dark"] {
         case "fx.clear": S.fx = { q: "", period: fx.period, kind: "all", plat: "any", tags: {}, sort: fx.sort, dir: fx.dir, open: false, sel: fx.sel, cols: fx.cols, for: fx.for, cmp: fx.cmp, cmpPeriod: fx.cmpPeriod }; return parts;
         case "fx.add":
           var e = find(d.arg); if (!e) { return "none"; }
-          S.nf = { dest: value === "account" ? "account" : "watch", name: e.name, isin: /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(e.isin) ? e.isin : "", sleeve: e.sleeve || "" };
+          S.nf = { dest: value === "account" ? "account" : "watch", name: e.name, isin: /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(e.isin) ? e.isin : "", sleeve: e.sleeve || "", symbol: e.kind === "stock" ? e.ticker : "" };
           S.sheet = "addfund"; return "full";
       }
       return undefined;
@@ -7473,7 +7515,7 @@ html[data-look="sand"][data-theme="dark"] {
     return { compareSheet: compareSheet, compareChart: compareChart, meta: meta, info: info, count: function () { return pool().length; }, sheet: sheet, fundSheet: fundSheet, chart: chart, part: part, act: act, stats: stats, pool: pool };
   }
 
-  return { create: create, metrics: metrics, PERIODS: PERIODS };
+  return { create: create, metrics: metrics, monthlyFromPrices: monthlyFromPrices, PERIODS: PERIODS };
 });
 
 </script>
@@ -7975,7 +8017,7 @@ html[data-look="sand"][data-theme="dark"] {
           return "full";
         case "wg.find": S.wgq = String(value || "").slice(0, 60); return "part:wg-found";
         case "wg.pick": {
-          var hit = (X.universe() || []).filter(function (e) { return e.isin === d.arg; })[0], e = hit && cleanEq({ name: hit.name, isin: hit.isin });
+          var hit = (X.universe() || []).filter(function (e) { return e.isin === d.arg; })[0], e = hit && cleanEq(/^YH:/.test(hit.isin || "") ? { name: hit.name, symbol: hit.ticker } : { name: hit.name, isin: hit.isin });     // a listed share has no ISIN: its Yahoo symbol is the pick
           if (e) { add(c, e); S.wgq = ""; } return "full";
         }
         case "wg.link": {
@@ -8258,11 +8300,11 @@ html[data-look="sand"][data-theme="dark"] {
 
     // ---------------------------------------------------------------- model caches
     var cache = {};
-    function priced(f) { return (B.portfolio.prices.funds[f.id] || []).some(function (v) { return typeof v === "number" && v > 0; }); }
-    function model() {
-      if (cache.v !== S.version) { cache = { v: S.version, m: P.build({ funds: pf.funds.filter(priced), prices: B.portfolio.prices, benchmarks: B.portfolio.benchmarks }) }; }
+    function model() {                                    // a fund no price source carries yet is held AT COST (perf.js `unpriced`): it counts, and a missing price is never a fall to zero
+      if (cache.v !== S.version) { cache = { v: S.version, m: P.build({ funds: pf.funds, prices: B.portfolio.prices, benchmarks: B.portfolio.benchmarks }) }; }
       return cache.m;
     }
+    function unpricedHeld() { var m = model(); return m.funds.filter(function (f) { return f.unpriced && f.value[m.n - 1] > 0; }); }
     function period() { var m = model(); return { m: m, s: P.startIndex(m, S.range), e: m.n - 1 }; }
     function fundById(id) { return pf.funds.filter(function (f) { return f.id === id; })[0]; }
     function acctByName(n) { return pf.platforms.filter(function (p) { return p.name === n; })[0]; }
@@ -8328,6 +8370,8 @@ html[data-look="sand"][data-theme="dark"] {
         var age = current ? "up to date" : hrs < 1 ? "just now" : hrs < 48 ? Math.round(hrs) + " h ago" : Math.round(hrs / 24) + " days ago";
         out += "<span>" + (isNaN(chk) ? "Updated " : "Checked ") + d.getDate() + " " + MONTHS[d.getMonth()] + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " \u00b7 " + age + "</span>" + (current ? "" : '<span class="x-chip warn">Update due</span>');
       }
+      var un = unpricedHeld().length;                    // holdings no price source carries: counted at what was paid, said here so the figures are not trusted blindly
+      if (un) { out += '<span class="x-chip warn" title="No price could be found for ' + (un === 1 ? "one holding" : un + " holdings") + ': it is counted at what you paid">' + un + (un === 1 ? " holding" : " holdings") + " unpriced</span>"; }
       var meta = typeof document !== "undefined" && document.querySelector ? document.querySelector('meta[name="plx-build"]') : null, build = meta ? String(meta.getAttribute("content") || "").slice(0, 8) : "";
       return '<div class="x-asof" role="status">' + out + (build ? '<span class="x-build" title="The code this page is running">Build ' + esc(build) + "</span>" : "") + "</div>";
     }
@@ -8378,7 +8422,7 @@ html[data-look="sand"][data-theme="dark"] {
       var p = period(), m = p.m;
       return m.funds.map(function (f) {
         var st = P.fundStats(m, f, p.s, p.e);
-        return { id: f.id, short: f.short, platform: f.platform, value: st.value, ret: st.ret, cost: st.cost, gain: st.gain, units: st.units, price: st.price };
+        return { id: f.id, short: f.short, platform: f.platform, value: st.value, ret: f.unpriced ? null : st.ret, cost: st.cost, gain: st.gain, units: st.units, price: f.unpriced ? null : st.price, unpriced: !!f.unpriced };
       }).sort(function (a, b) { return b.value - a.value; });
     }
     function eye(id) { return '<button type="button" class="x-eye" data-act="fund.eye" data-arg="' + esc(id) + '" aria-pressed="' + !S.hidden[id] + '" aria-label="Show on the chart"><i></i></button>'; }
@@ -8386,7 +8430,7 @@ html[data-look="sand"][data-theme="dark"] {
       var rows = fundReturns(), shown = rows.length > limit ? rows.slice(0, Math.max(limit - 1, 1)) : rows;
       return '<div class="x-row hdr"><span></span><span>Fund</span><span class="r">Value</span><span class="r">Return' + (S.range === "ALL" ? "" : " " + S.range) + "</span></div>" + shown.map(function (r) {
         return '<div class="x-row tap' + (S.hl === r.id ? " is-sel" : "") + '" data-act="sheet" data-arg="fund:' + esc(r.id) + '">' + eye(r.id) + '<span class="two"><span>' + esc(r.short) + '</span><span class="sub">' + esc(r.platform) + "</span></span>" +
-          '<span class="r">' + esc(F.gbp(r.value)) + '</span><span class="r">' + (r.ret === null || r.value <= 0 ? '<span class="muted">sold</span>' : '<span class="x-pill ' + sign(r.ret) + '">' + esc(F.signedPct(r.ret, 1)) + "</span>") + "</span></div>";
+          '<span class="r">' + esc(F.gbp(r.value)) + '</span><span class="r">' + (r.unpriced ? '<span class="x-chip warn" title="No price yet: shown at what you paid">At cost</span>' : r.ret === null || r.value <= 0 ? '<span class="muted">sold</span>' : '<span class="x-pill ' + sign(r.ret) + '">' + esc(F.signedPct(r.ret, 1)) + "</span>") + "</span></div>";
       }).join("") + (shown.length < rows.length ? '<button type="button" class="x-row more" data-act="sheet" data-arg="funds"><span>All ' + rows.length + ' funds</span><span class="r">\u203a</span></button>' : "");
     }
     function exposure(view) {
@@ -8502,7 +8546,7 @@ html[data-look="sand"][data-theme="dark"] {
       var held = funds.filter(function (f) { return !isPast(f); }), past = funds.filter(isPast);          // sold-out funds stay in the figures and on the price graphs, but not in the list of what is held
       var rowOf = function (f, old) { var st = stat[f.id];
         return '<tr data-act="hold.fund" data-arg="' + esc(f.id) + '"' + (S.hold.fund === f.id ? ' class="sel' + (old ? " past" : "") + '"' : old ? ' class="past"' : "") + "><td>" + esc(f.short || f.name) + "</td><td>" + esc(f.isin || "") + "</td><td>" + esc(sleeveName[f.sleeve] || "Choose") + "</td>" +
-          (st ? "<td>" + esc(F.num(st.units || 0, 2)) + "</td><td>" + esc(F.gbp(st.value || 0)) + "</td><td>" + (st.ret === null || st.ret === undefined || old ? (old ? '<span class="muted">sold</span>' : "") : '<span class="x-pill ' + sign(st.ret) + '">' + esc(F.signedPct(st.ret, 1)) + "</span>") + "</td>"
+          (st ? "<td>" + esc(F.num(st.units || 0, 2)) + "</td><td>" + esc(F.gbp(st.value || 0)) + "</td><td>" + (st.unpriced && !old ? '<span class="x-chip warn" title="No price yet: shown at what you paid">At cost</span>' : st.ret === null || st.ret === undefined || old ? (old ? '<span class="muted">sold</span>' : "") : '<span class="x-pill ' + sign(st.ret) + '">' + esc(F.signedPct(st.ret, 1)) + "</span>") + "</td>"
             : '<td colspan="3"><span class="x-chip">' + (old ? "Sold" : "Prices next run") + "</span></td>") +
           "<td>" + (st ? '<button type="button" class="x-icon x-go" data-act="sheet" data-arg="fund:' + esc(f.id) + '" aria-label="Performance">\u203a</button>' : "") + "</td></tr>"; };
       var pastRows = past.length ? '<tr class="x-pasthead" data-act="hold.past"><td colspan="7" class="x-link" aria-expanded="' + !!S.hold.past + '">' + (S.hold.past ? "\u25be" : "\u25b8") + " Past holdings (" + past.length + ")</td></tr>" + (S.hold.past ? past.map(function (f) { return rowOf(f, true); }).join("") : "") : "";
@@ -8544,7 +8588,7 @@ html[data-look="sand"][data-theme="dark"] {
           fmt: function (v) { return F.gbpCompact(v); }, gradient: true, axisTag: true, legend: [{ label: "Value", color: "var(--c-port)", thick: true }, { label: "Money in", color: "var(--ink3)", dash: true }] }];
       }
       var mf = f ? m.funds.filter(function (x) { return x.id === f.id; })[0] : null;
-      if (mf) { out.price = priceChart(mf, f); }
+      if (mf && !mf.unpriced) { out.price = priceChart(mf, f); }
       if (S.hold.watch) { var w0 = (pf.watch || []).filter(function (x) { return x.id === S.hold.wsel; })[0] || (pf.watch || [])[0]; var wc = w0 && FU.watchChart(w0.id); if (wc) { out.wprice = wc; } }
       return out;
     }
@@ -8577,7 +8621,7 @@ html[data-look="sand"][data-theme="dark"] {
         var id = sh.slice(5), r = fundReturns().filter(function (x) { return x.id === id; })[0], f = fundById(id);
         if (!r || !f) { return ""; }
         body = '<div class="x-kpis" style="box-shadow:none;background:var(--fill2)">' + kpi("value", "Value", esc(F.gbp(r.value)), esc(f.platform)) + kpi("gain", "Gain", '<span class="' + sign(r.gain) + '">' + esc(F.signedGbp(r.gain)) + "</span>", "Cost " + esc(F.gbp(r.cost))) +
-          kpi("ret", "Return", esc(r.ret === null ? "n/a" : F.signedPct(r.ret, 1)), "Since first purchase") + kpi("value", "Units", esc(F.num(r.units, 2)), "Price " + esc(F.num(r.price, 2))) + kpi("value", "Sleeve", esc(sleeveName[f.sleeve] || "Not set"), esc(f.isin || "")) + "</div>" +
+          kpi("ret", "Return", esc(r.ret === null ? "n/a" : F.signedPct(r.ret, 1)), "Since first purchase") + kpi("value", "Units", esc(r.unpriced ? "n/a" : F.num(r.units, 2)), r.unpriced ? "No price yet: held at cost" : "Price " + esc(F.num(r.price, 2))) + kpi("value", "Sleeve", esc(sleeveName[f.sleeve] || "Not set"), esc(f.isin || "")) + "</div>" +
           '<div class="x-card" style="box-shadow:none"><div class="x-body" style="padding:6px"><div class="x-chart" style="inset:6px" data-chart="sheet:fundchart:' + esc(id) + '"></div></div></div>';
         return frame(f.name, body, false, "grid-template-rows:auto minmax(0,1fr)", false, f.platform + (f.sleeve ? " \u00b7 " + (sleeveName[f.sleeve] || "") : ""));
       } else if (/^pick:/.test(sh)) {
@@ -8699,7 +8743,7 @@ html[data-look="sand"][data-theme="dark"] {
       if (sh === "fx" && S.fx && S.fx.sel) { var fxs2 = FX.chart(S.fx.sel); if (fxs2) { c["sheet:fxf:" + S.fx.sel] = fxs2; } }   // the explorer's split view
       if (sh && /^fund:/.test(sh)) {
         var id = sh.slice(5), mf = model().funds.filter(function (x) { return x.id === id; })[0];
-        if (mf) { c["sheet:fundchart:" + id] = priceChart(mf, fundById(id)); }
+        if (mf && !mf.unpriced) { c["sheet:fundchart:" + id] = priceChart(mf, fundById(id)); }
       }
       return c;
     }
