@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="b2633382cf1a"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)){d.setAttribute("data-standalone","1");var g=localStorage.getItem("plx2_top");if(/^[0-9]{2}$/.test(g||"")){d.style.setProperty("--topgap",g+"px");}}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="eadc3b070b53"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)){d.setAttribute("data-standalone","1");var g=localStorage.getItem("plx2_top");if(/^[0-9]{2}$/.test(g||"")){d.style.setProperty("--topgap",g+"px");}}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
 /* ui2.css - "Pink Paper": an editorial, financial-newspaper look. Salmon paper, hairline rules instead of boxes, Georgia headlines,
    Charter figures, oxford-blue portfolio line, claret accents; dark mode is "slate" (warm off-white ink on blue-grey).
    Three pages locked to the screen. Theme: system by default; <html data-theme="dark|light"> forces one. ASCII only. */
@@ -7996,7 +7996,7 @@ html[data-look="sand"][data-theme="dark"] {
         '<div class="x-field"><input class="x-input wide x-search" type="search" data-act="wg.find" data-live="1" placeholder="Search the fund list" autocomplete="off" autocapitalize="none" value="' + esc(S.wgq || "") + '"></div><div data-part="wg-found">' + found() + "</div>" +
         '<div class="x-field"><input class="x-input wide" data-act="wg.link" placeholder="Or paste a Yahoo Finance or FT link" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' + msg +
         '<button type="button" class="x-link" data-act="col.widget">Widget colours</button><div class="x-sec">On the iPhone</div>' + install(c);
-      return { title: "Widgets", sub: "Set once here. Save, then update prices.", body: body };
+      return { title: "Widgets", sub: "Save and the widgets rebuild within a minute.", body: body };
     }
 
     function scriptFor(key) {
@@ -8879,31 +8879,48 @@ html[data-look="sand"][data-theme="dark"] {
         case "gh.push": case "gh.force":
           if (S.gh.busy) { return "none"; }
           var problem = holdingsProblem(); if (problem) { S.gh.msg = problem; S.gh.ok = false; return "full"; }
-          var text = savedText(); S.gh.busy = true; S.gh.conflict = false; S.gh.msg = "Saving...";
+          var text = savedText(), pushPlan = function (both) {                                  // the plan (settings, widgets, colours): its own file, saved the same way
+            var ptext = AJ.planText(), before = AJ.planBase(); S.gh.busy = true; S.gh.conflict = false; S.gh.msg = "Saving the plan...";
+            return G.push({ user: S.gh.user, repo: "portfolio-data", token: S.gh.token, path: "config/plan.json", text: ptext, expect: before, force: name === "gh.force", message: "plan from the explorer", fetchImpl: env.fetch }).then(function (p2) {
+              S.gh.busy = false; S.gh.conflict = !!p2.conflict; S.gh.ok = p2.ok; S.gh.msg = p2.ok ? (both ? "Holdings and plan saved." : "Plan saved.") : p2.message;
+              if (p2.ok) {
+                AJ.saved(ptext);
+                if (env.cloud && !S.up.busy && widgetPart(before) !== widgetPart(ptext)) { S.gh.msg += " The widgets are being rebuilt now (about a minute)."; jobKicked = true; runJob(); }      // the widgets only change when the job runs
+              }
+              return "full";
+            });
+          };
+          if (!S.dirty && S.planDirty && name === "gh.push") { return pushPlan(false); }                 // only the plan changed: nothing to send for the holdings
+          S.gh.busy = true; S.gh.conflict = false; S.gh.msg = "Saving...";
           return G.push({ user: S.gh.user, repo: "portfolio-data", token: S.gh.token, path: "config/holdings.json", text: text, expect: baseText, force: name === "gh.force", message: "holdings from the explorer", fetchImpl: env.fetch }).then(function (r) {
             S.gh.busy = false; S.gh.conflict = !!r.conflict; S.gh.msg = r.message; S.gh.ok = r.ok;
             if (r.ok) { baseText = text; S.dirty = false; try { store.removeItem("plx2_draft"); } catch (e) { /* ignore */ } }
             if (!r.ok || !S.planDirty) { return "full"; }
-            var ptext = AJ.planText(); S.gh.busy = true; S.gh.msg = "Saving the plan...";          // then the plan, the same way
-            return G.push({ user: S.gh.user, repo: "portfolio-data", token: S.gh.token, path: "config/plan.json", text: ptext, expect: AJ.planBase(), force: name === "gh.force", message: "plan from the explorer", fetchImpl: env.fetch }).then(function (p2) {
-              S.gh.busy = false; S.gh.conflict = !!p2.conflict; S.gh.ok = p2.ok; S.gh.msg = p2.ok ? "Holdings and plan saved." : p2.message;
-              if (p2.ok) { AJ.saved(ptext); }
-              return "full";
-            });
+            return pushPlan(true);
           });
         case "cloud.update":
           if (!env.cloud || S.up.busy) { return "none"; }
           var fail = function (message) { S.up.busy = false; S.gh.msg = message; S.gh.ok = false; S.sheet = "save"; return "full"; };
-          var go = function () {
-            S.up.busy = true; S.up.msg = "Starting";
-            return env.cloud.update(function (t) { S.up.msg = t; if (env.tick) { env.tick("up", t); } else if (env.rerender) { env.rerender(); } }).then(function (r) { if (!r.ok) { return fail(r.message); } S.up.busy = false; env.cloud.reload(); return "none"; });
-          };
-          if (!S.dirty) { return go(); }
+          if (!S.dirty && !S.planDirty) { return runJob(); }
           var bad = holdingsProblem(); if (bad) { return fail(bad); }
-          var pushed = act("gh.push", "", {});                                                                // unsaved edits go to GitHub first
-          return (pushed && pushed.then ? pushed : Promise.resolve()).then(function () { return S.gh.ok && !S.dirty ? go() : fail(S.gh.msg || "Save first."); });
+          jobKicked = false;
+          var pushed = act("gh.push", "", {});                                                                // unsaved edits (holdings AND plan: widgets, colours, settings) go to GitHub first, or the job would use the old ones
+          return (pushed && pushed.then ? pushed : Promise.resolve()).then(function () { return S.gh.ok && !S.dirty && !S.planDirty ? (jobKicked ? "none" : runJob()) : fail(S.gh.msg || "Save first."); });
         default: return "none";
       }
+    }
+    var jobKicked = false;                                // saving a widget change already started the job: Update prices must not start a second one
+    function widgetPart(planText) {                       // the part of config/plan.json the widgets are built from, as text (null or damaged: nothing)
+      try { var o = JSON.parse(planText || "null") || {}; return JSON.stringify({ widgets: o.widgets || null, colours: o.colours || null }); } catch (e) { return ""; }
+    }
+    function runJob() {                                   // the GitHub job (prices, widgets, data), followed to its end; the page then swaps the new data in
+      if (!env.cloud || S.up.busy) { return Promise.resolve("none"); }
+      S.up.busy = true; S.up.msg = "Starting";
+      return env.cloud.update(function (t) { S.up.msg = t; if (env.tick) { env.tick("up", t); } else if (env.rerender) { env.rerender(); } }).then(function (r) {
+        S.up.busy = false;
+        if (!r.ok) { S.gh.msg = r.message; S.gh.ok = false; S.sheet = "save"; if (env.rerender) { env.rerender(); } return "full"; }
+        env.cloud.reload(); return "none";
+      });
     }
     function part(key) { var w = WG.part(key); if (typeof w === "string") { return w; } var h = FU.part(key); return typeof h === "string" ? h : FX.part(key); }
     return { state: S, html: html, part: part, charts: charts, act: act, model: model, proposal: proposal, trades: trades, mixStats: mixStats, portfolio: function () { return pf; } };
