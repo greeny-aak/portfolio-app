@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="8dd8187c98c5"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)){d.setAttribute("data-standalone","1");var g=localStorage.getItem("plx2_top");if(/^[0-9]{2}$/.test(g||"")){d.style.setProperty("--topgap",g+"px");}}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="d48c4d81538c"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)){d.setAttribute("data-standalone","1");var g=localStorage.getItem("plx2_top");if(/^[0-9]{2}$/.test(g||"")){d.style.setProperty("--topgap",g+"px");}}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
 /* ui2.css - "Pink Paper": an editorial, financial-newspaper look. Salmon paper, hairline rules instead of boxes, Georgia headlines,
    Charter figures, oxford-blue portfolio line, claret accents; dark mode is "slate" (warm off-white ink on blue-grey).
    Three pages locked to the screen. Theme: system by default; <html data-theme="dark|light"> forces one. ASCII only. */
@@ -7984,11 +7984,19 @@ html[data-look="sand"][data-theme="dark"] {
     function install(c) {
       var rows = c.slots.map(function (s, i) { return '<div class="x-field"><span class="lab">Portfolio ' + (i + 1) + ' <span class="muted">' + esc(label(s)) + "</span></span>" + copyBtn("slot:" + (i + 1), "Copy") + "</div>"; }).join("");
       var ver = /const VERSION = (\d+);/.exec(String(X.scriptSrc() || "")); ver = ver ? ver[1] : "";
-      return '<div class="x-mnote x-wgsteps">1. Install Scriptable (free) once, and copy the Portfolio Lab script below into it as a new script named <b>Portfolio Lab</b>. Run it once and paste your GitHub token when asked.<br>' +
+      return '<div class="x-mnote x-wgsteps"><b>Only the first time, and again when the script version below goes up.</b> Changing a widget above never needs a copy: Save, and the widgets read the new settings themselves.<br>' +
+        "1. Install Scriptable (free). Copy the Portfolio Lab script below and paste it into a new Scriptable script named <b>Portfolio Lab</b> (to update it: open that script, select all, paste). Run it once: it asks for your GitHub token the first time, then says which script version it is and what is saved on GitHub.<br>" +
         "2. For each widget copy its launcher below into Scriptable as a new script with exactly that name.<br>" +
         "3. On the Home Screen add a Scriptable widget, medium size. Edit widget: Script = the launcher. Drag the widgets onto each other to make a stack.</div>" +
-        '<div class="x-field"><span class="lab">Portfolio Lab <span class="muted">the script' + (ver ? ", version " + ver : "") + '</span></span>' + copyBtn("core", "Copy") + "</div>" +
-        '<div class="x-mnote">After each update that changes the widgets, copy the script again and paste it over the old one: run Portfolio Lab inside Scriptable once; it says which version it is and what the dashboard has saved.</div>' + rows;
+        '<div class="x-field"><span class="lab">Portfolio Lab <span class="muted">the script' + (ver ? ", version " + ver : "") + '</span></span>' + copyBtn("core", "Copy") + "</div>" + rows;
+    }
+    function saveBlock() {                              // step 2: save the settings to GitHub (and the job rebuilds the widgets); the script copy below is a separate, rare step
+      var busy = !!(S.up && S.up.busy), dirty = !!S.planDirty;
+      var status = busy ? '<span class="x-chip warn">Rebuilding</span><span class="muted" data-tick="up">' + esc(S.up.msg || "Starting") + "</span>" : dirty ? '<span class="x-chip bad">Not saved yet</span>' : '<span class="x-chip ok">Saved</span>';
+      var note = busy ? "The widgets are being rebuilt on GitHub (about a minute). Nothing to copy." : dirty ? "Your changes are only on this device until you save them." :
+        "These settings are on GitHub. Each widget picks them up the next time iOS refreshes it (often within 30 minutes; iOS decides). Nothing to copy.";
+      var said = S.gh && S.gh.msg && !busy ? '<div class="x-mnote">' + esc(S.gh.msg) + "</div>" : "";
+      return '<div class="x-field">' + status + (dirty && !busy ? '<button type="button" class="x-btn primary" data-act="wg.save">Save to GitHub and rebuild widgets</button>' : "") + '</div><div class="x-mnote">' + note + "</div>" + said;
     }
     function sheet() {
       var c = config(), msg = S.wgmsg ? '<div class="x-mnote">' + esc(S.wgmsg) + "</div>" : "";
@@ -7997,8 +8005,9 @@ html[data-look="sand"][data-theme="dark"] {
         '<div class="x-sec">Markets equity</div>' + eqRows(c) +
         '<div class="x-field"><input class="x-input wide x-search" type="search" data-act="wg.find" data-live="1" placeholder="Search the fund list" autocomplete="off" autocapitalize="none" value="' + esc(S.wgq || "") + '"></div><div data-part="wg-found">' + found() + "</div>" +
         '<div class="x-field"><input class="x-input wide" data-act="wg.link" placeholder="Or paste a Yahoo Finance or FT link" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' + msg +
-        '<button type="button" class="x-link" data-act="col.widget">Widget colours</button><div class="x-sec">On the iPhone</div>' + install(c);
-      return { title: "Widgets", sub: "Save and the widgets rebuild within a minute.", body: body };
+        '<button type="button" class="x-link" data-act="col.widget">Widget colours</button><div class="x-sec">Step 2: save</div>' + saveBlock() +
+        '<div class="x-sec">Step 3: the script on the iPhone (first time only)</div>' + install(c);
+      return { title: "Widgets", sub: "Step 1: choose below. Step 2: save. Step 3 is only for the first setup.", body: body };
     }
 
     function scriptFor(key) {
@@ -8788,6 +8797,10 @@ html[data-look="sand"][data-theme="dark"] {
     }
     function act1(name, value, d) {
       if (/^brief\.(run|pick|open|back|earlier|evidence)$/.test(name)) { return BR.act(name, value, d || {}); }
+      if (name === "wg.save") {                            // the Widgets window's own Save: the plan (widgets, colours, settings) goes to GitHub and the job rebuilds the widgets
+        if (!S.planDirty && !S.dirty) { S.gh.msg = "Nothing to save: these settings are already on GitHub."; S.gh.ok = true; return "full"; }
+        return act("gh.push", "", {});
+      }
       if (/^wg\./.test(name)) { return WG.act(name, value, d || {}); }
       if (/^col\./.test(name)) { var cr = COLS.act(name, value, d || {}); if (cr !== undefined) { return cr; } }
       if (/^(adj\.|opt\.pick$|opt\.consol$)/.test(name)) { return AJ.act(name, value, d || {}); }
