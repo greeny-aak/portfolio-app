@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="d48c4d81538c"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)){d.setAttribute("data-standalone","1");var g=localStorage.getItem("plx2_top");if(/^[0-9]{2}$/.test(g||"")){d.style.setProperty("--topgap",g+"px");}}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#FFF1E5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1E2128" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="plx-build" content="45d394a7c93a"><title>Portfolio Lab</title><script>try{var d=document.documentElement,l=localStorage.getItem("plx2_look"),t=localStorage.getItem("plx2_theme");d.setAttribute("data-look",/^[a-z]{2,12}$/.test(l||"")?l:"cobalt");if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);}if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)){d.setAttribute("data-standalone","1");var g=localStorage.getItem("plx2_top");if(/^[0-9]{2}$/.test(g||"")){d.style.setProperty("--topgap",g+"px");}}}catch(e){document.documentElement.setAttribute("data-look","cobalt");}</script><style>
 /* ui2.css - "Pink Paper": an editorial, financial-newspaper look. Salmon paper, hairline rules instead of boxes, Georgia headlines,
    Charter figures, oxford-blue portfolio line, claret accents; dark mode is "slate" (warm off-white ink on blue-grey).
    Three pages locked to the screen. Theme: system by default; <html data-theme="dark|light"> forces one. ASCII only. */
@@ -7278,7 +7278,7 @@ html[data-look="sand"][data-theme="dark"] {
       (B.equities || []).forEach(function (c) {          // listed shares (the index lists): no ISIN, a "YH:<symbol>" key; offered on Trading 212 (assumed, as London ETFs are)
         if (!c.key || seen[c.key]) { return; } seen[c.key] = true;
         var h = (B.fund_history || {})[c.key];
-        out.push({ isin: c.key, name: c.name, sleeve: null, sector: c.sector || "", kind: "stock", cost: null, ticker: c.symbol || "", index: c.index || "", platforms: ["trading212", "revolut", "ibkr"], wide: true, start: h ? h.start : null,
+        out.push({ isin: c.key, name: c.name, sleeve: null, sector: c.sector || "", kind: c.kind === "etf" ? "etf" : "stock", cost: null, ticker: c.symbol || "", index: c.index || "", platforms: c.reference ? ["none"] : ["trading212", "revolut", "ibkr"], reference: !!c.reference, wide: true, start: h ? h.start : null,
           r: h ? h.r.map(function (x) { return x / 10000; }) : [], held: !!heldSym[c.symbol], watching: !!watchSym[c.symbol] });
       });
       var pr = B.portfolio && B.portfolio.prices || {}, nowD = new Date((X.env && X.env.now || Date.now)()), thisMonth = nowD.getUTCFullYear() + "-" + ("0" + (nowD.getUTCMonth() + 1)).slice(-2);
@@ -7337,7 +7337,7 @@ html[data-look="sand"][data-theme="dark"] {
       var d = g.map(function (v, i) { return (i ? "L" : "M") + (i * sx).toFixed(1) + " " + (Hh - 1.5 - (v - lo) * sy).toFixed(1); }).join("");
       return '<svg class="x-spark" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none"><path d="' + d + '" class="' + (g[g.length - 1] >= 1 ? "up" : "dn") + '"/></svg>';
     }
-    function tag(e) { return (e.held ? '<span class="x-chip acct">Held</span>' : e.watching ? '<span class="x-chip">Watching</span>' : "") + (cmpHas(e.isin) ? '<span class="x-chip cmp">Compare</span>' : ""); }
+    function tag(e) { return (e.reference ? '<span class="x-chip warn" title="US-listed: UK retail platforms cannot sell it. For comparison only; look for the UCITS equivalent.">Not buyable</span>' : "") + (e.held ? '<span class="x-chip acct">Held</span>' : e.watching ? '<span class="x-chip">Watching</span>' : "") + (cmpHas(e.isin) ? '<span class="x-chip cmp">Compare</span>' : ""); }
     // ---- compare: up to CMP_MAX funds on one chart and side by side (S.fx.cmp, a list of ISINs)
     var CMP_MAX = 4, CMP_COLORS = ["var(--c-port)", "var(--c-sp500)", "var(--c-global)", "var(--c-6040)"];
     function cmpHas(isin) { return (S.fx.cmp || []).indexOf(isin) >= 0; }
@@ -7446,7 +7446,7 @@ html[data-look="sand"][data-theme="dark"] {
         : '<div class="x-fxempty"><span class="muted">Choose a fund to see its chart and figures</span></div>';
       return { title: "Fund explorer", sub: sub, split: true, body: '<div class="x-fxsplit"><div class="x-fxleft">' + list + '</div><div class="x-fxright">' + detail + "</div></div>" };
     }
-    function kindLabel(e) { return e.kind === "etf" ? "ETF" : e.kind === "stock" ? "Share" : "Fund"; }
+    function kindLabel(e) { return e.reference ? "US-listed ETF" : e.kind === "etf" ? "ETF" : e.kind === "stock" ? "Share" : "Fund"; }
     function find(isin) { pool(); return cache.by[isin] || null; }
     function meta(isin) { var e = find(isin); return e ? { name: e.name, ticker: e.ticker, kind: e.kind, cost: e.cost } : null; }
     function fundSheet(isin) {
